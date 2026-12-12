@@ -12,7 +12,7 @@
     "check": "node render.mjs --check"
   },
   "devDependencies": {
-    "@mermaid-js/mermaid-cli": "11.16.0",
+    "@mermaid-js/mermaid-cli": "12.2.0",
     "puppeteer": "^25.0.0"
   },
   "overrides": {
