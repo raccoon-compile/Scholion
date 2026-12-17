@@ -94,7 +94,7 @@ Do not upgrade a `Partial` row to qualified based only on browser mocks or hoste
 
 Qualify at least one Wayland and one X11 session. Record whether WebKitGTK requires the per-launch `WEBKIT_DISABLE_DMABUF_RENDERER=1` workaround. Do not silently persist that environment variable system-wide.
 
-The current GTK3-era Tauri graph is separately release-blocked by issue #135 because of the tracked GLib unsoundness. Passing this functional checklist does not waive that dependency gate.
+Official Linux packaging remains separately blocked by issue #135 pending unexempted audit and native qualification of the stable Tauri 2.13 GTK3/GLib remediation. Passing hosted functional checks alone does not waive representative Linux device qualification.
 
 ## Hostile-media containment
 

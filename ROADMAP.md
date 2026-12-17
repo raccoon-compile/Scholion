@@ -183,7 +183,7 @@ After #168 is complete, the remaining release gates are explicitly ordered:
 
 Packaging must not silently move/delete user evidence. Uninstall should remove application/runtime/cache state only according to explicit rules while preserving original recordings, canonical transcript evidence, and authoritative research unless the user separately requests destruction.
 
-Public **Linux** binary packaging remains blocked by issue #135 while the supported Tauri Linux graph contains the tracked GTK3/GLib security debt. Windows/macOS packaging should proceed independently. Do not force unsupported GTK/GLib overrides or maintain a Scholion-specific Tauri fork merely to make the advisory disappear.
+Public **Linux** binary packaging remains blocked by issue #135 pending unexempted RustSec and native Linux qualification of the supported Tauri 2.13 GTK3/GLib remediation. GTK4/WebKitGTK 6 remains separate upstream migration work. Windows/macOS packaging should proceed independently. Do not force unsupported GTK/GLib overrides or maintain a Scholion-specific Tauri fork merely to make the advisory disappear.
 
 ## 6. Representative release qualification
 

@@ -87,8 +87,8 @@ jobs:
       - name: Pin native Rust toolchain
         shell: bash
         run: |
-          rustup toolchain install 1.90.0 --profile minimal
-          rustup default 1.90.0
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
           rustc --version
           cargo --version
 
