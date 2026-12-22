@@ -38,7 +38,7 @@ Keeping those roles explicit matters for export, deletion, backup, search, and p
 
 ### Future freeform notebook pages
 
-A general scratchpad or notebook is a useful later Research capability, but it should be a
+A general scratchpad or notebook is the next targeted Research capability (#308), but it should be a
 **second knowledge primitive**, not an evidence note with a nullable anchor.
 
 Conceptually, a future `ResearchDocument` or `ResearchMemo` would be authoritative SQLite
@@ -59,9 +59,7 @@ A future export can then render a memo to Markdown, plain text, HTML, or a porta
 bundle while preserving explicit evidence references as structured provenance. The export
 format should be a derived presentation, not the authority for the note itself.
 
-This is deliberately post-first-release work. Before backup/restore and research
-portability are frozen, their manifests should be extensible enough to carry a future
-research-document class without pretending it exists today.
+This is planned active product development under the [Living Research Dossiers workbench](architecture/research-dossiers.md) (#312), independent of first-release qualification. Before backup/restore and research portability are frozen, their manifests must account for the future research-document class and historical references without pretending it exists today.
 
 ## The short version
 
