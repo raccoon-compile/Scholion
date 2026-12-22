@@ -52,6 +52,12 @@ Select an explicit candidate, freeze its scope and qualify the exact candidate b
 features do not waive or retrospectively inherit release evidence. No production artifact
 is called ready before its real gates pass.
 
+## Next flagship milestone: Living Research Dossiers (#312)
+
+The next big product target is the [Living Research Dossiers workbench](architecture/research-dossiers.md), tracked by [#312](https://github.com/raccoon-compile/Scholion/issues/312). A durable research project brings question intent, sources, notebooks, evidence citations, human claims and their counterevidence, research revisions and publication together. Project scope is relational and organizational (not a security ACL); sources can belong to multiple projects without duplicating canonical authority. Existing libraries remain usable unfiled. Projects, membership links and manuscript/report exports must not become a second evidence authority.
+
+The first concrete target is **#308: notebooks with exact-generation evidence insertion, revision/reopen and readable export**, coordinated with #307 backup/restore. This proves a human-authored document can retain exact historical references independent of the changing corpus, without requiring inference, and is a visible foundation for #309 citations, #311 investigations, #310 exchange and the project scope. Use a default/unfiled workspace until project migration is qualified. The complete flagship acceptance scenario is collect → journal → cite → investigate/compare → write → export → restore and verify the original evidence. Distribution qualification does not wait for this entire milestone.
+
 ## Implementation tracking
 
 The initial implementation epics are intentionally grouped by dependency rather than one issue per speculative feature. Slice them into reviewed PRs and narrower issues as needed.
