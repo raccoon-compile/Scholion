@@ -18,9 +18,9 @@ Scholion's intent is a free, accessible, local-first research workbench, includi
 
 Neither track blocks ordinary work on the other. A release candidate must have an explicit scope and complete exact-byte qualification; later product capabilities do not become new #175 prerequisites or inherit prior qualification. Source builds remain the supported user path until distribution is qualified. The product roadmap's historical filename is retained for links, not as a scheduling constraint.
 
-![Scholion release-foundation milestone diagram](./docs/diagrams/generated/scholion-roadmap.svg)
+![Scholion roadmap 🗺️✨ diagram](./docs/diagrams/generated/scholion-roadmap.svg)
 
-[Release-foundation diagram source (Mermaid)](./docs/diagrams/src/scholion-roadmap.mmd)
+[Diagram source (Mermaid)](./docs/diagrams/src/scholion-roadmap.mmd)
 
 This is the historical release-foundation milestone map, not the sequencing of current feature work.
 
