@@ -12,6 +12,7 @@ from rich.table import Table
 
 from scholion.app.app_container import AppContainer
 from scholion.cli_custody import register_custody_commands
+from scholion.cli_notebooks import register_notebook_commands
 from scholion.cli_saved_searches import register_saved_search_commands
 from scholion.core.errors import ScholionError
 from scholion.library.research_projector import ResearchProjectionSyncReport
@@ -514,3 +515,4 @@ def register_research_commands(
     library_app.add_typer(_build_projection_app(container_factory), name="research")
     register_saved_search_commands(library_app, container_factory)
     register_custody_commands(library_app, container_factory)
+    register_notebook_commands(library_app, container_factory)

@@ -1,0 +1,61 @@
+name: Notebook Mutation Qualification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/scholion/library/notebook_*.py"
+      - "src/scholion/library/sqlite_notebook_state.py"
+      - "src/scholion/library/tests/test_notebook_state.py"
+      - "src/scholion/desktop/notebook_bridge.py"
+      - "src/scholion/cli_notebooks.py"
+      - "tools/poodle-notebooks.toml"
+      - ".github/workflows/notebook-qualification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebook-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notebooks:
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.33"
+          enable-cache: true
+
+      - name: Install locked development dependencies
+        run: uv sync --locked --all-groups --extra transcription
+
+      - name: Establish notebook authority baseline
+        run: >-
+          uv run pytest
+          src/scholion/library/tests/test_notebook_state.py
+          src/scholion/library/tests/test_research_state_contracts.py
+          src/scholion/library/tests/test_research_anchor_state.py
+          --cov=scholion
+          --cov-context=test
+          --cov-report=
+          --cov-fail-under=0
+
+      - name: Mutate notebook integrity, concurrency and protocol decisions
+        run: uv run poodle -c tools/poodle-notebooks.toml

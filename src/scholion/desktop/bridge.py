@@ -6,6 +6,7 @@ provide arbitrary shell, filesystem, SQL, or database access to the frontend.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -20,6 +21,7 @@ from scholion.desktop.host_protocol import (
     run_stdio_bridge,
     success_response,
 )
+from scholion.desktop.notebook_bridge import dispatch_notebook
 from scholion.desktop.processing_bridge import dispatch_processing
 from scholion.desktop.research_anchor_bridge import dispatch_research_anchor
 from scholion.desktop.research_search_bridge import dispatch_research_search
@@ -29,6 +31,7 @@ from scholion.library.locations import (
     LibraryLocationService,
     RecordingProcessingPolicy,
 )
+from scholion.library.notebook_service import NotebookService
 from scholion.library.research_search_controls import ResearchSearchControlService
 from scholion.library.research_workspace import (
     ResearchNoteEvidenceView,
@@ -49,6 +52,7 @@ class DesktopServices:
     workspace: ResearchWorkspaceService
     research_search: ResearchSearchControlService
     processing: ProcessingCenterService
+    notebook_factory: Callable[[], NotebookService] | None = None
 
 
 class _DesktopRequest(BaseModel):
@@ -70,6 +74,14 @@ class _DesktopRequest(BaseModel):
         "workspace.research.note.evidence",
         "workspace.research.note.anchor.review",
         "workspace.research.note.anchor.reanchor",
+        "workspace.research.notebook.list",
+        "workspace.research.notebook.create",
+        "workspace.research.notebook.read",
+        "workspace.research.notebook.history",
+        "workspace.research.notebook.save",
+        "workspace.research.notebook.cite",
+        "workspace.research.notebook.verify",
+        "workspace.research.notebook.export",
         "workspace.research.search.execute",
         "workspace.research.search.saved.list",
         "workspace.research.search.saved.create",
@@ -425,6 +437,12 @@ def _dispatch_control_plane(
             request.params,
             services.research_search,
         )
+    if request.method.startswith("workspace.research.notebook."):
+        if services.notebook_factory is None:
+            raise ResearchStateError("Notebook workspace is unavailable")
+        return dispatch_notebook(
+            request.method, request.params, services.notebook_factory()
+        )
     if request.method.startswith("workspace.research.note."):
         return _dispatch_research_note(request, services.workspace)
     raise ValueError("Unsupported desktop control-plane method")
@@ -532,6 +550,7 @@ def _handle_with_application_services(payload: object) -> dict[str, object]:
         workspace=container.research_workspace(),
         research_search=container.research_search_control(),
         processing=container.processing_center(),
+        notebook_factory=container.notebook_service,
     )
     return handle_request(payload, services)
 
