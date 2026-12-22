@@ -1,0 +1,26 @@
+flowchart TD
+    S[Source recordings and canonical transcript evidence] --> V[Verified exact-generation evidence anchor]
+    V --> N[Existing evidence note authority]
+    W[Human-authored freeform text] --> B[Notebook revisions - draft PR #313]
+    N --> B
+    B --> Q[Persistent reference and saved verified segment text]
+    V --> Q
+    B --> E[Plain-text publication - draft]
+    Q --> E
+    Q -.-> C[Formal citations and quotation review #309 - planned]
+    B -.-> D[Project scope and research dossier #312 - planned]
+    C -.-> I[Claims counterevidence and comparisons #311 - planned]
+    I -.-> D
+    D -.-> X[Open publication and exchange #310 - planned]
+    D -.-> P[Portable backup and verified restore #307 - planned]
+
+    classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
+    classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
+    classDef inspect fill:#D8EEFF,stroke:#2E617B,stroke-width:2px,color:#12222A
+    classDef view fill:#DDF5E3,stroke:#347A46,stroke-width:2px,color:#142719
+    classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
+    class S,V evidence
+    class N,W source
+    class B,Q inspect
+    class E view
+    class C,D,I,X,P process

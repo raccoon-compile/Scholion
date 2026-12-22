@@ -2,6 +2,11 @@
   "version": 2,
   "diagrams": [
     {
+      "id": "active-development-tracks",
+      "document": "ROADMAP.md",
+      "alt": "Independent release and active research development tracks diagram"
+    },
+    {
       "id": "adaptive-execution-overview",
       "document": "docs/architecture/adaptive-heterogeneous-execution.md",
       "alt": "The human version diagram"
@@ -65,6 +70,11 @@
       "id": "library-locations",
       "document": "docs/architecture/library-locations.md",
       "alt": "Durable library locations and recording discovery diagram"
+    },
+    {
+      "id": "living-research-dossiers",
+      "document": "docs/architecture/research-dossiers.md",
+      "alt": "Living Research Dossiers planned integration and notebook draft diagram"
     },
     {
       "id": "media-timeline-overview",
