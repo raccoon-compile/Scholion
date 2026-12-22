@@ -52,6 +52,21 @@ Select an explicit candidate, freeze its scope and qualify the exact candidate b
 features do not waive or retrospectively inherit release evidence. No production artifact
 is called ready before its real gates pass.
 
+## Implementation tracking
+
+The initial implementation epics are intentionally grouped by dependency rather than one issue per speculative feature. Slice them into reviewed PRs and narrower issues as needed.
+
+| Scope | Tracking issue |
+|---|---|
+| P0: Guided source setup and model-free research workflows | [#306](https://github.com/raccoon-compile/Scholion/issues/306) |
+| P0: Versioned portable projects and verified backup/restore | [#307](https://github.com/raccoon-compile/Scholion/issues/307) |
+| P0: Evidence-linked research notebooks, journals and templates | [#308](https://github.com/raccoon-compile/Scholion/issues/308) |
+| P0: Durable source metadata, evidence citations and quote integrity | [#309](https://github.com/raccoon-compile/Scholion/issues/309) |
+| P0/P1: Open interoperability adapters and declarative extension packs | [#310](https://github.com/raccoon-compile/Scholion/issues/310) |
+| P1: Qualitative codebooks, claim/evidence ledger and comparison | [#311](https://github.com/raccoon-compile/Scholion/issues/311) |
+
+Later capabilities remain in this roadmap until their contracts and prerequisites justify implementation slices. The existing distribution/security issues continue unchanged.
+
 ## A. Accessible use and durable ownership (P0)
 
 ### A1. Low-friction source installation and research-only operation
