@@ -14,6 +14,8 @@ Scholion's intent is a free, accessible, local-first research workbench, includi
 - **Release track:** qualify and publish a safe, explicitly scoped desktop candidate when funding and representative-device evidence permit. Existing #173, #174, #114, #175 and separate Linux #135 gates remain unchanged; #168 is complete. No readiness inference from new features.
 - **Active product track:** build the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md) now, without requiring production signing or publication first. Prioritize low-friction source setup, model-free research, portable backup/restore, notebooks and citations; then qualitative codes/claims, comparisons, publication and open exchange. Integrate through built-in adapters and declarative packs first. Executable third-party plugins require a separate isolation/security decision and qualification.
 
+**Next flagship product milestone:** [Living Research Dossiers / Research Workbench](docs/architecture/research-dossiers.md) (#312), with the notebook and persistent evidence-reference slice (#308) as the first implementation target, coordinated with portability (#307).
+
 Neither track blocks ordinary work on the other. A release candidate must have an explicit scope and complete exact-byte qualification; later product capabilities do not become new #175 prerequisites or inherit prior qualification. Source builds remain the supported user path until distribution is qualified. The product roadmap's historical filename is retained for links, not as a scheduling constraint.
 
 ![Scholion release-foundation milestone diagram](./docs/diagrams/generated/scholion-roadmap.svg)
