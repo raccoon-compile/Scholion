@@ -6,9 +6,21 @@ Modern Scholion restarted on August 2, 2026. The MVP product foundation is now s
 
 Issue #145 is complete. PR #164 established the Windows/macOS packaging foundation, PR #166 completed deterministic release provenance plus evidence-safe package lifecycle qualification, PR #167 completed repository-owned packaged FFmpeg/FFprobe custody, PR #170 exact-pinned and wired strict native Ed25519 update verification, PR #172 added deterministic production trust-input custody, PR #180 added public-key catalog/ceremony support, PR #183 restored optional Community-1 diarization on the patched Lightning 2.6.6+ boundary, PR #207 qualified the real reviewed public key/model policy inside installed/mounted Windows/macOS candidates, and PR #209 qualifies an externally produced `release-2026-a` signature through the packaged native verifier and trusted staging path. Scholion now has a locked/audited managed frozen runtime, reviewed-master native icon generation, exact unsigned Windows NSIS and macOS DMG preview packages, real packaged-runtime acceptance, deterministic package evidence, evidence-preserving Windows uninstall/reinstall qualification, self-contained reviewed media-tool custody, a fail-closed native verification path using the real production public key, production model-policy enforcement, and a real-model-qualified local anonymous diarization path. The active release tranche is now **platform distribution trust (#173)**. Native update activation and representative-device qualification follow.
 
-![Scholion roadmap 🗺️✨ diagram](./docs/diagrams/generated/scholion-roadmap.svg)
 
-[Diagram source (Mermaid)](./docs/diagrams/src/scholion-roadmap.mmd)
+## Two independent development tracks (December 2026)
+
+Scholion's intent is a free, accessible, local-first research workbench, including for students and independent researchers without institutional software or high-end hardware. The existing evidence-first foundation remains intact. The product expands through notebooks, citations, qualitative analysis, evidence-linked writing, research portability, and interoperability with established specialist tools.
+
+- **Release track:** qualify and publish a safe, explicitly scoped desktop candidate when funding and representative-device evidence permit. Existing #173, #174, #114, #175 and separate Linux #135 gates remain unchanged; #168 is complete. No readiness inference from new features.
+- **Active product track:** build the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md) now, without requiring production signing or publication first. Prioritize low-friction source setup, model-free research, portable backup/restore, notebooks and citations; then qualitative codes/claims, comparisons, publication and open exchange. Integrate through built-in adapters and declarative packs first. Executable third-party plugins require a separate isolation/security decision and qualification.
+
+Neither track blocks ordinary work on the other. A release candidate must have an explicit scope and complete exact-byte qualification; later product capabilities do not become new #175 prerequisites or inherit prior qualification. Source builds remain the supported user path until distribution is qualified. The product roadmap's historical filename is retained for links, not as a scheduling constraint.
+
+![Scholion release-foundation milestone diagram](./docs/diagrams/generated/scholion-roadmap.svg)
+
+[Release-foundation diagram source (Mermaid)](./docs/diagrams/src/scholion-roadmap.mmd)
+
+This is the historical release-foundation milestone map, not the sequencing of current feature work.
 
 Text fallback: Scholion already spans local media, reliable transcription, canonical evidence, private retrieval, verified navigation, durable research, native desktop workflows, lifecycle/playback, real-model-qualified anonymous diarization, signed update/model-trust mechanics, hosted cross-platform real-media acceptance, completed pre-packaging readiness, exact Windows/macOS preview-package qualification, deterministic release provenance, evidence-safe Windows package lifecycle, repository-owned packaged FFmpeg/FFprobe, strict native Ed25519 verification, deterministic production trust-input custody, production model-policy qualification, and real production-key signed update verification/staging. The remaining release work is Windows signing plus macOS open-source trust qualification, completion of native update activation/recovery behavior, and representative physical-device qualification. Official Linux binary distribution remains separately blocked by issue #135.
 
@@ -70,7 +82,7 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | Capability | Authority | Desktop status | Remaining MVP/release work |
 |---|---|---|---|
 | Machine/resource policy | Python runner/admission | implemented | representative-device calibration |
-| Model custody | managed revision + reviewed project policy verification | implemented + production policy reviewed | #168 production-shaped package qualification |
+| Model custody | managed revision + reviewed project policy verification | implemented + production policy reviewed and #168 qualified | representative-device qualification and deliberate future catalog changes |
 | Import/locations | durable permissions/discovery | implemented | optional settings polish |
 | Processing | plan, execute, checkpoint, resume/retry | implemented | representative native task qualification under #114 |
 | Embedded audio tracks | Python probe/selector/planner + FFmpeg exact map | implemented | future proven multi-track playback; separate-file sync remains out of scope |
@@ -78,9 +90,9 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | Speaker diarization + labels | anonymous model evidence + generation-bound human state | real Community-1 acceptance qualified; desktop Auto/Exact/Range count guidance; human display labels implemented | representative-device calibration; human correction remains expected on difficult recordings |
 | Provenance/details | canonical verified inspection | implemented | richer troubleshooting optional |
 | TXT/SRT/WebVTT | deterministic publication | implemented | optional export organization |
-| Lexical/semantic/hybrid search | private retrieval | implemented | current source dependency path is adequate for MVP; packaged semantic custody is post-MVP |
+| Lexical/semantic/hybrid search | private retrieval | implemented | current source dependency path is adequate for MVP; packaged semantic custody is a separate productization tranche |
 | Verified evidence navigation | exact generation + timing/seek | implemented | representative-device playback qualification |
-| Notes/tags/collections | SQLite authority | implemented | optional organization polish; freeform memos later |
+| Notes/tags/collections | SQLite authority | implemented | optional organization polish; freeform notebook work in the active product track |
 | Saved searches | durable typed intent | implemented | optional organization polish |
 | Safe deletion/retention | typed plan-bound Python custody | implemented | representative-device/path qualification |
 | Native source playback | Python authorization + Rust session | implemented | decoder/device qualification |
@@ -88,8 +100,8 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | Architecture/redundancy | capability-blind transport + app-layer composition + one Research contract | re-audited after #144 | no known duplicate authority remains in current milestone |
 | Frontend tests | strict TS/build + Playwright/axe | primary surfaces including Updates covered | grow with features, avoid duplicated backend policy |
 | Update trust | exact-byte signed manifest + strict native Ed25519 verifier + deterministic public-input custody + fixed endpoint + rollback/expiry/equivocation + staging + pre-handoff verification + bounded native handoff | implemented mechanics | macOS handoff implemented; Windows activation remains gated on #173 publisher trust; #174 recovery/device qualification remains |
-| Packaging | managed frozen runtime + Tauri + repository-owned FFmpeg/FFprobe + deterministic trust-input overlay | Windows/macOS unsigned preview foundation, lifecycle/provenance, media custody, native verifier, and trust-input custody complete through #172/#180 | real update/model trust inputs, platform trust qualification, native activation, final release evidence; Linux public package blocked by #135 |
-| Backup/restore | authority boundaries known | not implemented | **post-MVP** portability/data-safety feature |
+| Packaging | managed frozen runtime + Tauri + repository-owned FFmpeg/FFprobe + deterministic trust-input overlay | Windows/macOS unsigned preview foundation, lifecycle/provenance, media custody, native verifier, and trust-input custody complete through #172/#180 | platform trust qualification, native activation, final release evidence; Linux public package blocked by #135 |
+| Backup/restore | authority boundaries known | not implemented | active P0 portability/data-safety work; not an additional #175 release gate |
 | Representative hardware | platform CI + policy contracts | partial | real devices; #114 owns current task-transport evidence |
 
 # MVP critical path
@@ -164,7 +176,7 @@ PR #167 completed the managed-media custody tranche:
 
 PR #170/#172/#180 subsequently completed native update verification, deterministic public trust-input custody, and repository-side public-key ceremony support. These are repository/artifact mechanics, not the real production private signer, real model review, OS signatures, or representative-device evidence. `release_ready` remains false.
 
-## 5. Real production trust inputs and production-shaped qualification ← current milestone
+## 5. Real production trust inputs and production-shaped qualification complete (#168)
 
 The production-trust tranche is complete. #177 established the production release key/public catalog, #178 established the reviewed faster-whisper policy, PR #207 proved those inputs inside installed/mounted Windows/macOS candidates, and PR #209 qualified the externally produced production signature through the packaged verifier and trusted staging path.
 
@@ -172,9 +184,9 @@ The active release tranche is now #173 Windows signing plus macOS open-source tr
 
 This tranche must not invent a private signing key, guess model hashes, or promote whichever development model cache happens to exist. The generator measures bytes; human review confers policy trust.
 
-PR #183 and the speaker-count desktop polish do not change this release sequence. Diarization is a completed product capability with remaining representative-device calibration; the active release blocker remains production trust material and qualification.
+PR #183 and the speaker-count desktop polish do not change this release sequence. Diarization is a completed product capability with remaining representative-device calibration; the active release blockers are platform trust, activation and representative-device qualification.
 
-After #168 is complete, the remaining release gates are explicitly ordered:
+With #168 complete, the remaining release gates are dependency-bound (representative-device work under #114 may proceed in parallel with #173/#174):
 
 1. #173 Windows code signing and macOS non-Apple-notarized open-source distribution trust qualification of the production-shaped package bytes;
 2. #174 platform-safe native update activation that executes only an already project-trusted candidate after the applicable platform trust policy is satisfied;
@@ -183,11 +195,11 @@ After #168 is complete, the remaining release gates are explicitly ordered:
 
 Packaging must not silently move/delete user evidence. Uninstall should remove application/runtime/cache state only according to explicit rules while preserving original recordings, canonical transcript evidence, and authoritative research unless the user separately requests destruction.
 
-Public **Linux** binary packaging remains blocked by issue #135 pending unexempted RustSec and native Linux qualification of the supported Tauri 2.13 GTK3/GLib remediation. GTK4/WebKitGTK 6 remains separate upstream migration work. Windows/macOS packaging should proceed independently. Do not force unsupported GTK/GLib overrides or maintain a Scholion-specific Tauri fork merely to make the advisory disappear.
+Public **Linux** binary packaging remains blocked by issue #135 pending representative native Wayland/X11 and candidate qualification. The stable GTK3/GLib dependency remediation and unexempted audit have passed (#293); #259 is closed. GTK4/WebKitGTK 6 remains separate upstream migration work. Windows/macOS packaging should proceed independently. Do not force unsupported GTK/GLib overrides or maintain a Scholion-specific Tauri fork merely to make the advisory disappear.
 
 ## 6. Representative release qualification
 
-Hosted Release Qualification now proves the frozen runtime and exact unsigned Windows/macOS preview package can process pinned real JFK media. PR #164 established that artifact boundary, PR #166 added stronger Windows lifecycle/evidence custody and deterministic provenance, and PR #167 removed ambient packaged FFmpeg/FFprobe dependency by proving the bundled reviewed media-tool bytes. PR #170/#172 established native verification/custody mechanics, and PRs #207/#209 completed real production trust qualification. OS signatures/notarization remain the active release gate. This remains artifact-level CI evidence, not representative-device evidence. Continue by qualifying what users will actually run:
+Hosted Release Qualification now proves the frozen runtime and exact unsigned Windows/macOS preview package can process pinned real JFK media. PR #164 established that artifact boundary, PR #166 added stronger Windows lifecycle/evidence custody and deterministic provenance, and PR #167 removed ambient packaged FFmpeg/FFprobe dependency by proving the bundled reviewed media-tool bytes. PR #170/#172 established native verification/custody mechanics, and PRs #207/#209 completed real production trust qualification. Windows publisher signing and explicit non-Apple-notarized macOS distribution qualification remain active release gates. This remains artifact-level CI evidence, not representative-device evidence. Continue by qualifying what users will actually run:
 
 - Windows 8 GB CPU-only;
 - ordinary 16 GB systems;
@@ -200,7 +212,7 @@ Hosted Release Qualification now proves the frozen runtime and exact unsigned Wi
 - upgrades/reinstall;
 - scaling/native controls/media codecs;
 - keyboard/forced-colors/accessibility behavior; and
-- package signature/notarization plus release-metadata byte identity.
+- applicable platform trust/disclosure plus release-metadata byte identity.
 
 Issue #114 specifically remains qualification-only until real CPU-only and accelerator-capable React → Tauri → Rust → Python task-transport evidence is recorded. Browser mocks and hosted CI are not a substitute for that evidence.
 
@@ -210,30 +222,21 @@ Current FFmpeg/FFprobe controls include repository-owned packaged custody, no-sh
 
 OS-level parser capability reduction remains worthwhile before describing Scholion as highly hardened against malicious media. It is not being converted into an endless blocker for source builds or an early packaged preview. Keychain/application-layer encryption likewise remains threat-model-driven and must not precede recovery/portability design merely because secure-sounding software often has encryption.
 
-# Post-MVP / future state
+# Active product roadmap
 
-The following remain valuable but are intentionally **not prerequisites for the MVP packaging milestone**.
+The [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md) is the detailed development plan. It replaces the former after-MVP-only scheduling rule and does not add gates to #175.
 
-## Backup/restore + research portability
+| Priority | Product slices |
+|---|---|
+| P0 | Guided source setup/repair; model-free research/import; verifiable portable projects and backup/restore; freeform notebooks/journals; evidence citations and quotation review; built-in standards-based adapters |
+| P1 | Hierarchical codes/codebooks; participant/case metadata; claim/evidence ledger; comparison and snapshots, chronology; disclosure controls; REFI-QDA and local interoperability; declarative extension packs |
+| P2 | Evidence-linked writing/script boards, evidence packets, multilingual layers, media handoff; constrained extension SDK if justified by tested adapters; separately gated executable plugins only after isolation design/qualification |
+| P3 | Live provisional research capture and other resource/native integration work |
 
-Back up canonical evidence and authoritative research, rebuild projections on restore, reconcile machine-local paths, and export selected research with stable evidence identity. The backup manifest should describe stable authority and relationships, not turn derived views into source truth.
+Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; it is still not an additional first-release prerequisite. Freeform notebooks have their own SQLite document authority and optional explicit evidence references; do not make the existing ResearchNote anchor nullable.
 
-This is important data-safety work, especially before any future application-layer encryption, but it is a post-MVP product feature rather than a reason to withhold the first useful packaged Scholion build.
+# Sequencing and release gates
 
-## Packaged semantic custody
+**Distribution:** #168 complete. #173 platform trust and #174 platform-safe activation may progress alongside #114 representative-device qualification, with #174 production activation fail-closed until applicable trust is satisfied. #175 publication requires all three and exact approved bytes. #135 Linux qualification is independent.
 
-The current optional semantic retrieval path is sufficient for source/MVP operation. A later productization tranche can lock/qualify embedding dependencies, immutable embedding-model acquisition, private cache/offline behavior, corpus compatibility, and upgrade semantics.
-
-## Research-native expansion
-
-Freeform research memos/notebook pages, snapshots/diffs, REFI-QDA interoperability, evidence packets, comparison workspaces, evidence-linked writing/script boards, portable research bundles, and live provisional capture remain intentionally separate from the MVP.
-
-A future notebook page should live in authoritative SQLite as its own research-document type with optional explicit references to evidence notes/anchors. It should not weaken the current `ResearchNote` invariant by making evidence provenance nullable.
-
-# Sequencing rule
-
-The rule is now intentionally boring:
-
-**finish #168 production-shaped qualification → #173 platform distribution trust → #174 activate updates natively → #114 qualify representative devices → #175 publish the MVP release.**
-
-Do not reopen completed product, lifecycle/provenance, native-verifier/custody, or managed-media tranches merely because later research or portability features are interesting. Do not call production secrets, real upstream trust decisions, OS signing, native activation, or representative-device evidence “implemented” until they actually exist.
+**Product:** proceed with the active roadmap in dependency order. Source setup, portability and notebook/citation foundations can progress without distribution funding; prove contracts through reviewed PRs, migrate durable authority safely, then qualify a scoped release candidate once possible. Feature work, unsigned previews and hosted CI do not substitute for production signatures, disclosed platform policy, real-device evidence or safe update activation. Do not reopen completed tranches or claim speculative features are implemented.
