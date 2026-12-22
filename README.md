@@ -57,7 +57,7 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Packaging evidence | exact unsigned Windows NSIS/macOS DMG previews, managed frozen runtime, deterministic provenance/lifecycle evidence, and repository-owned reviewed packaged FFmpeg/FFprobe custody |
 | Quality | Linux/macOS/Windows CI, strict typing, lint/format/security, complexity/dead-code, branch coverage, dependency audit, Playwright/axe, native Rust tests, package verification, targeted mutation qualification |
 
-Model trust has two deliberately separate concepts. Provider/local custody proves what Scholion downloaded and currently observes. Project policy trust proves that the exact repository revision and complete file set match a catalog deliberately approved by the Scholion release. The policy machinery is implemented; the repository intentionally contains no guessed production faster-whisper entries. See **[Signed update and model trust channel](docs/security/update-model-trust.md)** and **[Production trust inputs](docs/security/production-trust-inputs.md)**.
+Model trust has two deliberately separate concepts. Provider/local custody proves what Scholion downloaded and currently observes. Project policy trust proves that the exact repository revision and complete file set match a catalog deliberately approved by the Scholion release. The policy machinery is implemented, and the reviewed first-release production faster-whisper catalog is qualified under #168; no guessed model entries are used. See **[Signed update and model trust channel](docs/security/update-model-trust.md)** and **[Production trust inputs](docs/security/production-trust-inputs.md)**.
 
 Packaged Windows/macOS preview qualification now owns its FFmpeg/FFprobe dependency rather than trusting ambient host PATH. The managed media-tool inputs are reviewed, exact-byte identity is recorded in release evidence, and frozen Scholion resolves only the bundled `media-tools` directory. This removes a major package-reproducibility ambiguity without pretending the media parser is OS-sandboxed.
 
@@ -222,7 +222,7 @@ Normal qualification includes Ruff, strict mypy, Vulture, Radon, branch coverage
 
 Research/search, Processing, explicit embedded-track transcription, desktop comprehension/themes, transcript/speaker tools, verified native playback, contextual guidance, desktop lifecycle/retention controls, architecture consolidation, product identity, application-side update/model-trust mechanics, package lifecycle/provenance, managed packaged FFmpeg/FFprobe custody, strict native Ed25519 verification, deterministic production trust-input custody, and production-shaped real-trust qualification are complete MVP foundations.
 
-The remaining first-release sequence is intentionally narrow:
+Product development and production distribution now proceed on independent tracks. The remaining first-release gates are intentionally narrow (#114 device work can proceed in parallel):
 
 1. **Platform distribution trust (#173):** sign and verify the Windows package, and qualify/document the macOS open-source distribution path with project-signed exact-byte evidence and an explicit non-notarized disclosure;
 2. **Native update activation (#174):** execute only an already project-verified staged candidate while enforcing the applicable platform trust policy and keeping staging distinct from installation until this boundary is qualified;
@@ -231,6 +231,8 @@ The remaining first-release sequence is intentionally narrow:
 
 #168 is complete: #177 established the externally safeguarded production release key/public catalog, #178 established the reviewed immutable faster-whisper policy, PR #207 proved those exact public inputs inside installed/mounted Windows/macOS candidates and bound them into provenance, and PR #209 proves a real externally produced `release-2026-a` signature through the packaged native verifier, tamper rejection, and trusted staging without giving CI the private key.
 
-Official Linux binary packaging remains blocked by #135. Backup/restore + research portability, packaged semantic-model custody, and freeform research notebook/memo features remain valuable **post-MVP** work. They are no longer being treated as reasons to postpone the first useful packaged Scholion build.
+Official Linux binary packaging remains blocked by #135 for representative native qualification after the completed GTK3/GLib dependency remediation (#293). Windows/macOS distribution remains separately qualified.
+
+Scholion is intended to remain free and local-first, especially for students and independent researchers without institutional software or expensive hardware. The **active product track** prioritizes easier source setup and model-free research, portable backup/restore, notebooks/journals, evidence citations, codebooks and claim/evidence relationships, comparisons, evidence packets, writing and open interoperability. Built-in export/import adapters and data-only template packs precede any executable plugin design; no plugin or paid service is required for core workflows. These are planned features, not currently shipped capabilities or additional #175 gates. See the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md).
 
 See **[ROADMAP.md](ROADMAP.md)** for the capability audit and sequencing.
