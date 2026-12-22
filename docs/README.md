@@ -86,7 +86,8 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Frontend testing strategy](development/frontend-testing.md)** for frontend/backend test ownership and mutation policy.
 - **[Architecture and redundancy audit](architecture/redundancy-audit.md)** for the completed architecture consolidation, post-update re-audit, and intentional remaining boundaries.
 - **[Safe deletion and retention](architecture/safe-deletion-retention.md)** for the underlying custody contract.
-- **[Post-MVP research roadmap](post-mvp-roadmap.md)** for later research-native workflows.
+- **[Active research roadmap](post-mvp-roadmap.md)** for planned research-native workflows.
+- **[Adaptive corpus intelligence](architecture/adaptive-corpus-intelligence.md)** for planned model-free terminology and corpus analysis, optional deeper analysis and resource controls.
 - **[SECURITY.md](../SECURITY.md)** for repository security reporting.
 - **[Architecture](architecture/README.md)** and **[Development docs](development/)** for maintainers.
 

@@ -46,6 +46,7 @@ Python-to-Rust paths rather than widening the general bridge.
 | [Speech enhancement](speech-enhancement.md) | How can preprocessing affect ASR without becoming source truth? |
 | [Anonymous speaker diarization](diarization.md) | How are speaker turns represented without pretending anonymous labels are identities? |
 | [Corpus search](corpus-search.md) | How do lexical/semantic/hybrid ranking and verified navigation stay separate? |
+| [Adaptive corpus intelligence](adaptive-corpus-intelligence.md) | How will planned linguistic and statistical analysis reuse resource planning, derived projections and evidence verification? |
 | [Durable research state](research-state.md) | Why does SQLite own human research while DuckDB owns rebuildable acceleration? |
 | [Library lifecycle](library-lifecycle.md) | Where does canonical JSON live, what does rebuild/refresh scan, and which state is durable? |
 | [Library locations](library-locations.md) | What does “remember this folder” persist, and what does discovery refuse to do? |

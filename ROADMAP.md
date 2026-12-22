@@ -9,10 +9,10 @@ Issue #145 is complete. PR #164 established the Windows/macOS packaging foundati
 
 ## Two independent development tracks (December 2026)
 
-Scholion's intent is a free, accessible, local-first research workbench, including for students and independent researchers without institutional software or high-end hardware. The existing evidence-first foundation remains intact. The product expands through notebooks, citations, qualitative analysis, evidence-linked writing, research portability, and interoperability with established specialist tools.
+Scholion's intent is a free, accessible, local-first research workbench, including for students and independent researchers without institutional software or high-end hardware. The existing evidence-first foundation remains intact. The product expands through notebooks, citations, qualitative analysis, resource-adaptive corpus intelligence, evidence-linked writing, research portability, and interoperability with established specialist tools.
 
 - **Release track:** qualify and publish a safe, explicitly scoped desktop candidate when funding and representative-device evidence permit. Existing #173, #174, #114, #175 and separate Linux #135 gates remain unchanged; #168 is complete. No readiness inference from new features.
-- **Active product track:** build the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md) now, without requiring production signing or publication first. Prioritize low-friction source setup, model-free research, portable backup/restore, notebooks and citations; then qualitative codes/claims, comparisons, publication and open exchange. Integrate through built-in adapters and declarative packs first. Executable third-party plugins require a separate isolation/security decision and qualification.
+- **Active product track:** build the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md) now, without requiring production signing or publication first. Prioritize low-friction source setup, model-free research, portable backup/restore, notebooks and citations; then qualitative codes/claims, comparisons, [resource-adaptive corpus intelligence](docs/architecture/adaptive-corpus-intelligence.md), publication and open exchange. Integrate through built-in adapters and declarative packs first. Executable third-party plugins require a separate isolation/security decision and qualification.
 
 **Next flagship product milestone:** [Living Research Dossiers / Research Workbench](docs/architecture/research-dossiers.md) (#312), with the notebook and persistent evidence-reference slice (#308) as the first implementation target, coordinated with portability (#307).
 
@@ -22,7 +22,7 @@ Neither track blocks ordinary work on the other. A release candidate must have a
 
 [Diagram source (Mermaid)](./docs/diagrams/src/active-development-tracks.mmd)
 
-Text fallback: release qualification and active product development branch from the same local-first foundation. #173 and #174 precede #114 and a scoped #175 release; Linux #135 remains separate. Source setup, portability and the #308 notebook reference slice progress independently of production distribution. The notebook slice has an open draft implementation ([PR #313](https://github.com/raccoon-compile/Scholion/pull/313)), not a merged or released capability; formal citations, investigations, open exchange and integrated dossiers are planned. No product milestone waives security, portability, or release gates.
+Text fallback: release qualification and active product development branch from the same local-first foundation. #173 and #174 precede #114 and a scoped #175 release; Linux #135 remains separate. Source setup, portability and the #308 notebook reference slice progress independently of production distribution. The notebook slice has an open draft implementation ([PR #313](https://github.com/raccoon-compile/Scholion/pull/313)), not a merged or released capability; formal citations, investigations, resource-adaptive corpus intelligence, open exchange and integrated dossiers are planned. No product milestone waives security, portability, or release gates.
 
 ![Scholion roadmap 🗺️✨ diagram](./docs/diagrams/generated/scholion-roadmap.svg)
 
@@ -237,9 +237,11 @@ The [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap
 | Priority | Product slices |
 |---|---|
 | P0 | Guided source setup/repair; model-free research/import; verifiable portable projects and backup/restore; freeform notebooks/journals; evidence citations and quotation review; built-in standards-based adapters |
-| P1 | Hierarchical codes/codebooks; participant/case metadata; claim/evidence ledger; comparison and snapshots, chronology; disclosure controls; REFI-QDA and local interoperability; declarative extension packs |
-| P2 | Evidence-linked writing/script boards, evidence packets, multilingual layers, media handoff; constrained extension SDK if justified by tested adapters; separately gated executable plugins only after isolation design/qualification |
+| P1 | Hierarchical codes/codebooks; model-free acronym, term, concordance and corpus-comparison analysis with adaptive resource policy; participant/case metadata; claim/evidence ledger; comparison and snapshots, chronology; disclosure controls; REFI-QDA and local interoperability; declarative extension packs |
+| P2 | Optional local entity/relationship suggestions, semantic clustering and other qualified advanced analysis; evidence-linked writing/script boards, evidence packets, multilingual layers, media handoff; constrained extension SDK if justified by tested adapters; separately gated executable plugins only after isolation design/qualification |
 | P3 | Live provisional research capture and other resource/native integration work |
+
+Planned corpus analysis reuses the existing resource inspector, lexical/hybrid retrieval and verified evidence locators. Cheap deterministic methods remain available without models; optional analysis depth, explicit budget ceilings and provenance are separate from the canonical record. See [adaptive corpus intelligence](docs/architecture/adaptive-corpus-intelligence.md).
 
 Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; it is still not an additional first-release prerequisite. Freeform notebooks have their own SQLite document authority and optional explicit evidence references; do not make the existing ResearchNote anchor nullable.
 

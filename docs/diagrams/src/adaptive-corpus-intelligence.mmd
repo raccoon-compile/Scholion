@@ -1,0 +1,24 @@
+flowchart TD
+    S[Scoped canonical evidence and verified text locators] --> L[Model-free methods: terms acronyms concordance]
+    S --> M[Optional local models: entities clusters relationship candidates]
+    H[Existing CPU and memory inspector] --> P[Planned preflight and shared bounded budget]
+    U[Requested methods user limits corpus size] --> P
+    P --> L
+    P --> M
+    L --> D[Rebuildable DuckDB candidates with method and scope provenance]
+    M --> D
+    D --> V[Verify exact original evidence locator]
+    V --> R[Explicit human review]
+    R --> A[Durable SQLite research and exact citations]
+    R -.-> D2[Reject or retain unaccepted candidate]
+
+    classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
+    classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
+    classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
+    classDef view fill:#DDF5E3,stroke:#347A46,stroke-width:2px,color:#142719
+    classDef inspect fill:#D8EEFF,stroke:#2E617B,stroke-width:2px,color:#12222A
+    class S,V evidence
+    class L,M,P process
+    class H,U inspect
+    class D,D2 view
+    class R,A source

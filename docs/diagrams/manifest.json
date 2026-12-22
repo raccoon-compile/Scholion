@@ -7,6 +7,11 @@
       "alt": "Independent release and active research development tracks diagram"
     },
     {
+      "id": "adaptive-corpus-intelligence",
+      "document": "docs/architecture/adaptive-corpus-intelligence.md",
+      "alt": "Planned adaptive corpus intelligence and evidence review diagram"
+    },
+    {
       "id": "adaptive-execution-overview",
       "document": "docs/architecture/adaptive-heterogeneous-execution.md",
       "alt": "The human version diagram"

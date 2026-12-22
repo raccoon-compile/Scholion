@@ -43,6 +43,7 @@ and independent UX researchers use different vocabulary but share this workflow.
 | B — Core research (P0) | Notebooks, evidence citations, metadata, quote review and simple exports | Codebooks, claim/evidence ledger, comparison, chronology, privacy and multilingual layers |
 | C — Interoperability (P0/P1) | Built-in versioned import/export contracts; CSL, Markdown, CSV/TSV, Zotero-compatible metadata | REFI-QDA, local Zotero integration, DOCX, PDF evidence packets, media editing exchange |
 | D — Extensibility (P1/P2) | Declarative templates, report profiles, coding schemes, built-in adapter registry | Constrained extension SDK after multiple proven adapters; executable plugins only after explicit security qualification |
+| E — Adaptive corpus intelligence (P1/P2) | Model-free terminology, abbreviation candidates, concordance, collocation and corpus comparison; bounded CPU/RAM planning | Optional local entity/relationship suggestions, semantic clustering and advanced analyses with explicit consent, measured budgets and method provenance |
 | R — Distribution and qualification | #173, #174, #114, #175; Linux #135 separately | Funded signing/distribution work as resources allow, without adding paid core feature gates |
 
 Priorities represent dependencies and value, not promised dates. The following are proposed
@@ -72,6 +73,7 @@ The initial implementation epics are intentionally grouped by dependency rather 
 | P0: Durable source metadata, evidence citations and quote integrity | [#309](https://github.com/raccoon-compile/Scholion/issues/309) |
 | P0/P1: Open interoperability adapters and declarative extension packs | [#310](https://github.com/raccoon-compile/Scholion/issues/310) |
 | P1: Qualitative codebooks, claim/evidence ledger and comparison | [#311](https://github.com/raccoon-compile/Scholion/issues/311) |
+| P1/P2: Resource-adaptive corpus intelligence | [Planned specification](architecture/adaptive-corpus-intelligence.md); coordinate first slices with #311 / #312 |
 
 Later capabilities remain in this roadmap until their contracts and prerequisites justify implementation slices. The existing distribution/security issues continue unchanged.
 
@@ -324,6 +326,40 @@ integrity failures. Never trust a manifest's self-declared permissions as an enf
 mechanism; test isolation on every supported OS before enabling executable plugins.
 No centrally hosted marketplace, account, paid plugin requirement or auto-execution.
 
+## E. Resource-adaptive corpus intelligence (P1/P2)
+
+See the [planned architecture and qualification specification](architecture/adaptive-corpus-intelligence.md).
+The existing BM25-style lexical, optional local semantic and hybrid retrieval stack is
+the foundation; analysis is not a replacement search engine or a mandatory language model.
+
+- **E1 (P1):** model-free concordance, frequency/dispersion, normalized corpus and cohort
+  comparison, bounded n-grams/collocations, candidate terminology and Schwartz–Hearst
+  abbreviation/definition pairing. Preserve spelling, ambiguity and exact evidence spans;
+  use explicit language/tokenization assumptions, denominators and minimum support.
+  Review selected findings and create ordinary evidence notes through existing authority;
+  dedicated glossary/review records are a later E4 slice.
+- **E2 (P1):** lightweight, balanced and extended analysis selections plus an Auto resource
+  planner. Reuse `RunnerInspector` and `RunnerPolicyPlanner` rather than infer performance
+  from advertised RAM or core counts; recheck effective availability, honor user ceilings,
+  share budgets across processing, search and analysis, bound intermediate storage and
+  work, and preserve deterministic ordering. Core research stays usable without models.
+- **E3 (P2):** optional reviewed local model adapters for candidate entities, terminology
+  variants, semantic clusters and explicitly sourced possible relationships; reuse qualified
+  embeddings rather than require a new vector service. Do not install or activate models
+  automatically, infer identities across recordings, assign credibility or assert causality.
+- **E4 (P2):** explicit versioned human review (accept/edit/reject) and evidence-linked
+  integration with glossary, codebooks, comparisons, claims and export. Candidate analysis
+  results are disposable DuckDB views; accepted research belongs in SQLite. Never rewrite
+  canonical transcripts or silently replace existing evidence references. Coordinate durable
+  additions with #307 and #309.
+
+Acceptance: use an imported model-free corpus and a recording-derived corpus; generate
+inspectable, reproducible candidates and comparison statistics; follow exact verified
+locators; review one candidate into durable research; repeat using a constrained 8 GiB
+reference fixture and changed resource limits; cancel/restart without loss of prior
+authority. Qualify all supported profiles on representative devices before promising
+capacity or performance. Optional advanced work cannot block basic research or #175.
+
 ## Qualification and definition of done for each slice
 
 Backend contracts, migrations and cross-generation integrity first; typed CLI/desktop
@@ -337,5 +373,5 @@ completion.
 
 Suggested order: A1 and A2 foundations (can be developed in parallel); B1 + B2 using shared
 anchors and migrations; built-in C adapters; B3 + B4; D1 on notebook/codebook schemas;
-B5 and specialized adapters; D2/D3 only when concrete use warrants them; B6 as later
+E1/E2 alongside investigations once scope and evidence contracts are ready; E3/E4 after measured and reviewed baselines; B5 and specialized adapters; D2/D3 only when concrete use warrants them; B6 as later
 resource/native capture work. Distribution continues on its own gated track throughout.

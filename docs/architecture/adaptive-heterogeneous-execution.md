@@ -30,6 +30,8 @@ accelerator is magic extra RAM.
 No tensor-sharding opera is hiding behind this diagram. The current system is
 purposefully narrower.
 
+The planned [adaptive corpus intelligence](adaptive-corpus-intelligence.md) track will reuse the process-visible inspector and budget policy for model-free and optional deeper corpus analysis. Its requested analysis methods, plan, resource contention and output provenance require their own qualification; this implemented transcription scheduler is not proof that those future research operations are ready.
+
 ## Why the distinction matters
 
 CPU cores and accelerators **execute work**. System RAM and accelerator memory provide
