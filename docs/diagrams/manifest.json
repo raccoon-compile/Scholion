@@ -2,6 +2,11 @@
   "version": 2,
   "diagrams": [
     {
+      "id": "active-development-tracks",
+      "document": "ROADMAP.md",
+      "alt": "Independent release and active research development tracks diagram"
+    },
+    {
       "id": "adaptive-execution-overview",
       "document": "docs/architecture/adaptive-heterogeneous-execution.md",
       "alt": "The human version diagram"
@@ -67,6 +72,11 @@
       "alt": "Durable library locations and recording discovery diagram"
     },
     {
+      "id": "living-research-dossiers",
+      "document": "docs/architecture/research-dossiers.md",
+      "alt": "Living Research Dossiers planned integration and notebook draft diagram"
+    },
+    {
       "id": "media-timeline-overview",
       "document": "docs/architecture/media-and-timeline.md",
       "alt": "The human version diagram"
@@ -75,6 +85,11 @@
       "id": "model-management",
       "document": "docs/architecture/model-management.md",
       "alt": "The human version diagram"
+    },
+    {
+      "id": "notebook-authority",
+      "document": "docs/architecture/research-notebooks.md",
+      "alt": "Notebook authority revision and reference verification diagram"
     },
     {
       "id": "processing-capabilities",

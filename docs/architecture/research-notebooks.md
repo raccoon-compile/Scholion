@@ -2,6 +2,12 @@
 
 Status: first implementation for #308, part of the Living Research Dossiers direction (#312). This is not a complete dossier, academic citation manager, or portable research bundle.
 
+![Notebook authority revision and reference verification diagram](../diagrams/generated/notebook-authority.svg)
+
+[Diagram source (Mermaid)](../diagrams/src/notebook-authority.mmd)
+
+Text fallback: the desktop/CLI sends bounded document and revision intent to NotebookService. An explicit note attachment resolves and verifies its exact evidence anchor before a transaction inserts both a new revision and immutable reference; the expected head prevents lost updates. Independent later verification checks the original canonical generation, distinguishing current, historical and unavailable/invalid status. Plain-text publication is derived and not backup. Existing research-note projections remain separate.
+
 ## Authority and compatibility
 
 - The existing private research SQLite database is the authority. The notebook extension has its own schema version (1), three tables, and transactional initialization. It does not reset the core schema, alter notes, or write to the disposable research projection outbox. An incomplete or unknown extension is rejected rather than recreated.

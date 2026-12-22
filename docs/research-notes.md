@@ -10,7 +10,7 @@ letting them meet through exact evidence coordinates.
 
 ## What counts as a note today?
 
-Scholion currently has one first-class note object: **an evidence note**.
+An **evidence note** is the anchored note object. The notebook first-slice candidate adds a separate freeform document primitive; it does not make evidence-note anchors optional.
 
 A `ResearchNote` always has:
 
@@ -29,6 +29,7 @@ Other Research objects have different jobs:
 | Object | What it means | A note? |
 |---|---|---|
 | Evidence note | human interpretation/observation attached to exact canonical evidence | **Yes** |
+| Research notebook | standalone versioned human text with optional explicit evidence references (draft first slice) | No |
 | Tag | reusable organizational label | No |
 | Collection | reusable grouping/navigation structure | No |
 | Saved search | durable research question plus typed retrieval intent | No |
@@ -36,32 +37,13 @@ Other Research objects have different jobs:
 
 Keeping those roles explicit matters for export, deletion, backup, search, and provenance.
 
-### Future freeform notebook pages
+### Freeform research notebooks (first slice)
 
-A general scratchpad or notebook is a useful later Research capability, but it should be a
-**second knowledge primitive**, not an evidence note with a nullable anchor.
+The #308 draft adds notebooks as **a second human knowledge primitive**, not an evidence note with a nullable anchor. Write a standalone journal entry, then optionally attach the exact evidence of an existing note. The saved reference owns the original canonical identity, selected time range and verified complete segment text; later edits, deletion or re-anchoring of the note do not silently move that reference.
 
-Conceptually, a future `ResearchDocument` or `ResearchMemo` would be authoritative SQLite
-state with its own ID, title/body, tags/collections, created/updated timestamps, and optional
-explicit references to evidence notes or evidence anchors. Unanchored prose would remain
-honestly unanchored. When a user cites evidence inside a memo, that relationship could still
-carry the exact document/canonical/segment/time identity Scholion already knows how to
-verify.
+A notebook save or attachment commits a new immutable revision; older revisions are read-only. Notebook text and references remain in the same authoritative SQLite file as existing research, but do not participate in the notebook-independent note projection journal. The draft includes manual plain-text publication. It is not a portable research bundle, formal academic citation style, rich-text editor or notebook search index.
 
-That model supports a natural workflow:
-
-```text
-verified passage -> evidence note -> synthesis memo/notebook page
-                              \-> another memo
-```
-
-A future export can then render a memo to Markdown, plain text, HTML, or a portable research
-bundle while preserving explicit evidence references as structured provenance. The export
-format should be a derived presentation, not the authority for the note itself.
-
-This is deliberately post-first-release work. Before backup/restore and research
-portability are frozen, their manifests should be extensible enough to carry a future
-research-document class without pretending it exists today.
+See **[Research notebooks](research-notebooks.md)** for the workflow and limits, and [notebook authority](architecture/research-notebooks.md) for the transactional and verification contracts. The work is part of [Living Research Dossiers](architecture/research-dossiers.md) (#312), coordinated with #307 portability.
 
 ## The short version
 
@@ -80,10 +62,7 @@ The note survives search-index and research-projection rebuilds.
 
 [Diagram source (Mermaid)](./diagrams/src/research-notes.mmd)
 
-Text fallback: verified canonical evidence anchors durable SQLite research state; a
-transactional journal projects that authority into rebuildable DuckDB query state; the
-desktop Research workspace consumes the same authority rather than inventing a
-browser-owned notebook.
+Text fallback: evidence notes remain anchored to verified canonical evidence and project through the journal into rebuildable DuckDB state. Standalone notebook revisions and saved evidence references live in their own SQLite extension. Notebook references are verified separately; notebook writes do not enter the existing projection journal. The CLI and desktop use application services rather than browser-owned storage.
 
 You do not need to operate either database. `ResearchWorkspaceService` presents one
 research workspace over the two storage roles.
@@ -288,12 +267,8 @@ The first-release Research tranche is complete across:
 - phrase/ANY/ALL, speaker/language/transcript constraints, research filters, retrieval mode,
   sort, result count, and context controls.
 
-Further Research work is polish or post-MVP rather than the next critical-path blocker.
-Selected evidence packets, freeform research memos/notebook pages, REFI-QDA
-interoperability, saved-question snapshots/diffs, comparison workspaces, evidence-linked
-writing/script boards, portable research bundles, and live provisional capture remain
-deliberately later work. See **[Post-MVP research roadmap](post-mvp-roadmap.md)**.
+The active research track includes the first notebook slice under #308, with selected evidence packets, REFI-QDA interoperability, saved-question snapshots/diffs, comparison workspaces, writing/script boards, portable research bundles, and live provisional capture remaining planned. See **[Active research and interoperability roadmap](post-mvp-roadmap.md)**.
 
-The product does not currently provide freeform notebook pages, rich-text/WYSIWYG editing,
+The product does not currently provide rich-text/WYSIWYG editing,
 semantic embeddings over note prose, **automatic** cross-generation re-anchoring, or
 collaborative sync.

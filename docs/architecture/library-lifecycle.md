@@ -216,7 +216,7 @@ be migrated or repaired.
 |---|---|---|
 | Authoritative source evidence | original recording | user-owned; Scholion treats input read-only except an explicit provenance-checked source-deletion request |
 | Authoritative transcript evidence | canonical JSON | durable user-visible artifact; explicit deletion only |
-| Authoritative human work | notes, tags, collections, speaker labels, saved searches | durable; explicit deletion only |
+| Authoritative human work | notes, tags, collections, speaker labels, saved searches, notebook revisions and reference snapshots (draft) | durable; explicit deletion only; notebook-aware delete planning remains deferred |
 | Derived publications | TXT, SRT, VTT | regenerable; may be deleted explicitly |
 | Rebuildable analytical state | lexical DuckDB, semantic DuckDB, research DuckDB | may be removed/rebuilt |
 | Private execution state | checkpoints, normalized/enhanced intermediates, work segments | lifecycle-managed; age-based retention is allowed only through a reviewed plan |

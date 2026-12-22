@@ -132,7 +132,7 @@ detected instead of silently teleporting the annotation.
 
 Text fallback: verified canonical coordinates drive result presentation, durable SQLite
 research anchors, rebuildable research projection, the desktop evidence cursor, and
-verified native playback without exposing raw source paths to React.
+verified native playback without exposing raw source paths to React. The notebook draft captures an existing note’s exact canonical anchor into an independent historical reference; it re-verifies the original generation, rather than projecting notebook content or authorizing playback.
 
 ## Research metadata can constrain later retrieval
 
@@ -162,3 +162,7 @@ silently transcode media that the system WebView cannot decode.
 For the retrieval internals, open **[Evidence-first corpus search](architecture/corpus-search.md)**.
 For durable notebook custody, see **[Your notes should survive the machinery](research-notes.md)**.
 For how the timeline works, see **[Transcript time without calculator gymnastics](time-navigation.md)**.
+
+### Notebook evidence references (first-slice candidate)
+
+An existing evidence note can supply a verified exact-generation anchor to a separate immutable notebook reference. NotebookService retains the verified full segment text alongside selected coordinates, then re-verifies the original canonical generation on request. This never creates a current-generation substitution or a direct playback authorization. See [Research notebooks](research-notebooks.md).

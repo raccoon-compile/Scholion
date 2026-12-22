@@ -157,3 +157,7 @@ A new interactive slice should normally ship with:
 - backend property/mutation tests when the feature changes decision-heavy application policy.
 
 If writing the browser test or help copy requires recreating a backend rule in the component, inspect the architecture first. The better fix may be moving that rule back behind the Python service boundary and letting the frontend describe its outcome.
+
+## Notebook first-slice browser contract
+
+The draft #308 notebook panel has a Playwright interaction fixture in `frontend/tests/notebooks.spec.ts` covering the user-visible revision, attachment, verification and export flow over a simulated native IPC boundary. Backend authority tests own real SQLite, version rejection and evidence integrity. A frontend fixture does not independently qualify the installed native application or its private database. Keep both the browser and real native acceptance/representative-device boundaries explicit.

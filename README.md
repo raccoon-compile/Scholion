@@ -2,7 +2,7 @@
 
 **A private, local-first workspace for recorded evidence.**
 
-Scholion turns audio and video into reproducible canonical transcripts, preserves source and processing provenance, lets people search a private corpus and navigate results back to exact verified evidence, and keeps notes, tags, collections, speaker labels, and saved research questions as durable user-owned knowledge.
+Scholion turns audio and video into reproducible canonical transcripts, preserves source and processing provenance, lets people search a private corpus and navigate results back to exact verified evidence, and keeps notes, notebooks, tags, collections, speaker labels, and saved research questions as durable user-owned knowledge.
 
 Transcription is the engine room, not the whole product. Scholion also inspects the machine, chooses a safe local execution strategy, manages model custody, survives interrupted work, keeps word-level timing and anonymous-speaker evidence, publishes portable transcript views, incrementally reconciles an evolving library, plays verified local source evidence, and gives deletion the same explicit custody rules as creation.
 
@@ -43,6 +43,7 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Evidence navigation | canonical-hash verification, aligned highlights, bounded context, speaker presentation, source seek coordinates |
 | Verified playback | exact-generation/source re-verification, opaque Tauri media sessions, bounded native range streaming, current/older evidence coordinates; multi-track sources currently fail closed for playback |
 | Research workspace | authoritative SQLite notes/tags/collections, rebuildable DuckDB projection, desktop browse/create/edit/delete/filter/anchor maintenance |
+| Research notebooks | draft #308 first slice: standalone text, immutable revisions, references captured from verified evidence notes, verification and plain-text export ([guide](docs/research-notebooks.md)); not released or fully qualified |
 | Unified discovery | grouped transcript/note/tag/collection query without fabricated cross-type scores |
 | Saved searches | durable typed query intent that re-resolves current evidence instead of freezing result snapshots |
 | Safe lifecycle | typed plan-bound deletion scopes plus private execution-state retention, exposed through a native Storage workspace with plan review, source second guard, and resume-loss warnings |
@@ -57,7 +58,7 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Packaging evidence | exact unsigned Windows NSIS/macOS DMG previews, managed frozen runtime, deterministic provenance/lifecycle evidence, and repository-owned reviewed packaged FFmpeg/FFprobe custody |
 | Quality | Linux/macOS/Windows CI, strict typing, lint/format/security, complexity/dead-code, branch coverage, dependency audit, Playwright/axe, native Rust tests, package verification, targeted mutation qualification |
 
-Model trust has two deliberately separate concepts. Provider/local custody proves what Scholion downloaded and currently observes. Project policy trust proves that the exact repository revision and complete file set match a catalog deliberately approved by the Scholion release. The policy machinery is implemented; the repository intentionally contains no guessed production faster-whisper entries. See **[Signed update and model trust channel](docs/security/update-model-trust.md)** and **[Production trust inputs](docs/security/production-trust-inputs.md)**.
+Model trust has two deliberately separate concepts. Provider/local custody proves what Scholion downloaded and currently observes. Project policy trust proves that the exact repository revision and complete file set match a catalog deliberately approved by the Scholion release. The policy machinery is implemented, and the reviewed first-release production faster-whisper catalog is qualified under #168; no guessed model entries are used. See **[Signed update and model trust channel](docs/security/update-model-trust.md)** and **[Production trust inputs](docs/security/production-trust-inputs.md)**.
 
 Packaged Windows/macOS preview qualification now owns its FFmpeg/FFprobe dependency rather than trusting ambient host PATH. The managed media-tool inputs are reviewed, exact-byte identity is recorded in release evidence, and frozen Scholion resolves only the bundled `media-tools` directory. This removes a major package-reproducibility ambiguity without pretending the media parser is OS-sandboxed.
 
@@ -67,7 +68,7 @@ Packaged Windows/macOS preview qualification now owns its FFmpeg/FFprobe depende
 
 [Diagram source (Mermaid)](./docs/diagrams/src/recording-to-useful-evidence.mmd)
 
-Text fallback: source media is inspected and transcribed locally into canonical JSON; rebuildable search finds passages; canonical verification turns results back into evidence; durable human research attaches to that evidence; custody planning keeps destructive work explicit.
+Text fallback: source media is inspected and transcribed locally into canonical JSON; rebuildable search finds passages; canonical verification turns results back into evidence; durable human research attaches to that evidence; the draft notebook path captures exact note evidence into immutable revisions for publication; custody planning keeps destructive work explicit without yet covering notebook snapshots.
 
 Search ranking is not source truth. A result points back to canonical transcript coordinates, and navigation verifies that generation before presenting precise evidence or accepting a durable note anchor.
 
@@ -82,6 +83,7 @@ The Tauri + React desktop currently provides:
 - verified evidence context and source-relative cursor coordinates;
 - generation/source-verified local audio/video playback from that evidence cursor without exposing source paths to React;
 - Research note create/edit/delete, tag/collection navigation, saved-search lifecycle, typed retrieval controls, exact-generation evidence return, and explicit anchor review;
+- a first-slice Research notebook panel (draft PR #313) for model-free writing, revision history, explicit evidence-note attachment, verification and plain-text publication;
 - transcript details/provenance, generation-safe speaker-name management, explicit speaker-overlap presentation, and post-hoc derived publication;
 - a Storage workspace for backend-planned transcript custody changes, explicit source protection, and previewed old-processing cleanup;
 - an Updates workspace with explicit Off / Never checked / Checking / Up to date / Trusted update available / Staging / Staged / Ready for installation handoff / Failure states;
@@ -171,7 +173,7 @@ scholion library speakers transcript JOB_ID
 
 Speaker names are durable user-authored state. `speaker-02` remains anonymous machine-produced evidence; the human label is separate and generation-bound.
 
-Research metadata can constrain retrieval, and saved searches persist the question rather than today's result snapshot. See **[Research search](docs/research-search.md)** and **[Research notes](docs/research-notes.md)**.
+Research metadata can constrain retrieval, and saved searches persist the question rather than today's result snapshot. See **[Research search](docs/research-search.md)**, **[Research notes](docs/research-notes.md)**, and **[Research notebooks](docs/research-notebooks.md)**. The notebook draft owns freeform text independently of evidence notes; it does not yet add notebook text to the search projection.
 
 ## Delete exactly what you mean
 
@@ -222,7 +224,7 @@ Normal qualification includes Ruff, strict mypy, Vulture, Radon, branch coverage
 
 Research/search, Processing, explicit embedded-track transcription, desktop comprehension/themes, transcript/speaker tools, verified native playback, contextual guidance, desktop lifecycle/retention controls, architecture consolidation, product identity, application-side update/model-trust mechanics, package lifecycle/provenance, managed packaged FFmpeg/FFprobe custody, strict native Ed25519 verification, deterministic production trust-input custody, and production-shaped real-trust qualification are complete MVP foundations.
 
-The remaining first-release sequence is intentionally narrow:
+Product development and production distribution now proceed on independent tracks. The remaining first-release gates are intentionally narrow (#114 device work can proceed in parallel):
 
 1. **Platform distribution trust (#173):** sign and verify the Windows package, and qualify/document the macOS open-source distribution path with project-signed exact-byte evidence and an explicit non-notarized disclosure;
 2. **Native update activation (#174):** execute only an already project-verified staged candidate while enforcing the applicable platform trust policy and keeping staging distinct from installation until this boundary is qualified;
@@ -231,6 +233,8 @@ The remaining first-release sequence is intentionally narrow:
 
 #168 is complete: #177 established the externally safeguarded production release key/public catalog, #178 established the reviewed immutable faster-whisper policy, PR #207 proved those exact public inputs inside installed/mounted Windows/macOS candidates and bound them into provenance, and PR #209 proves a real externally produced `release-2026-a` signature through the packaged native verifier, tamper rejection, and trusted staging without giving CI the private key.
 
-Official Linux binary packaging remains blocked by #135. Backup/restore + research portability, packaged semantic-model custody, and freeform research notebook/memo features remain valuable **post-MVP** work. They are no longer being treated as reasons to postpone the first useful packaged Scholion build.
+Official Linux binary packaging remains blocked by #135 for representative native qualification after the completed GTK3/GLib dependency remediation (#293). Windows/macOS distribution remains separately qualified.
+
+Scholion is intended to remain free and local-first, especially for students and independent researchers without institutional software or expensive hardware. The **active product track** prioritizes easier source setup and model-free research, portable backup/restore, notebooks/journals, evidence citations, codebooks and claim/evidence relationships, comparisons, evidence packets, writing and open interoperability. Built-in export/import adapters and data-only template packs precede any executable plugin design; no plugin or paid service is required for core workflows. These are planned features, not currently shipped capabilities or additional #175 gates. See the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md).
 
 See **[ROADMAP.md](ROADMAP.md)** for the capability audit and sequencing.

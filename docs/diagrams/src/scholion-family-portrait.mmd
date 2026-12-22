@@ -15,6 +15,9 @@ flowchart LR
     J --> K[Desktop Library]
     E --> K
     F --> L[Desktop Research]
+    F --> N[Notebook revisions and exact references - draft]
+    E -->|Via existing note| N
+    N --> L
     K --> M[Updates and release trust]
 
     classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
@@ -31,3 +34,4 @@ flowchart LR
     class I stop
     class K inspect
     class L process
+    class N source

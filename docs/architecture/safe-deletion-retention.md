@@ -111,6 +111,10 @@ would otherwise collapse.
 `canonical-transcript` is cumulative only across disposable descendants. The unique human/source custody classes, `research-notes`, `saved-searches`, and
 `source-recording`, always require their own explicit scopes.
 
+## Notebook retention boundary (draft #308)
+
+Notebook revisions and captured reference text are durable user research in the same SQLite file. The current custody service does **not** enumerate or delete notebook references; removing an evidence note does not remove an independently captured notebook reference. Explicit canonical deletion may cause future verification to report unavailable/invalid while retaining the historical text. No existing plan count claims to cover notebook references. A notebook deletion policy and plan-scope integration must be qualified before promoting notebooks to general availability.
+
 ## Why notes survive canonical deletion
 
 Notes are user-authored knowledge. Their evidence anchor contains:
