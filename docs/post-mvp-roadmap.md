@@ -58,6 +58,8 @@ The next big product target is the [Living Research Dossiers workbench](architec
 
 The first concrete target is **#308: notebooks with exact-generation evidence insertion, revision/reopen and readable export**, coordinated with #307 backup/restore. This proves a human-authored document can retain exact historical references independent of the changing corpus, without requiring inference, and is a visible foundation for #309 citations, #311 investigations, #310 exchange and the project scope. Use a default/unfiled workspace until project migration is qualified. The complete flagship acceptance scenario is collect → journal → cite → investigate/compare → write → export → restore and verify the original evidence. Distribution qualification does not wait for this entire milestone.
 
+Implementation status (December 22, 2026): [draft PR #313](https://github.com/raccoon-compile/Scholion/pull/313) contains the first notebook/revision and existing-note evidence-reference slice with plain-text publication. It does not yet establish that #308 is complete: custody review, browser and remaining qualification, richer citation workflows and #307 portability retain their own acceptance criteria.
+
 ## Implementation tracking
 
 The initial implementation epics are intentionally grouped by dependency rather than one issue per speculative feature. Slice them into reviewed PRs and narrower issues as needed.

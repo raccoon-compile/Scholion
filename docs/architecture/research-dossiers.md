@@ -45,6 +45,14 @@ against another local user or application. Preserve exact historical references 
 the source is missing, moved, reprocessed or an associated note has been deliberately
 re-anchored. Human review, anchor resolution and real-world truth remain distinct.
 
+## Planned workbench and the first implementation candidate
+
+![Living Research Dossiers planned integration and notebook draft diagram](../diagrams/generated/living-research-dossiers.svg)
+
+[Diagram source (Mermaid)](../diagrams/src/living-research-dossiers.mmd)
+
+Text fallback: existing canonical evidence and evidence notes are the basis for the draft notebook implementation in [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, open-format exchange and portable restore are planned, not delivered by this draft.
+
 ## First implementation slice: notebook + verified evidence reference (#308)
 
 Implement one end-to-end workflow, not every planned document template or widget.

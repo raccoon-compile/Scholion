@@ -18,6 +18,12 @@ Scholion's intent is a free, accessible, local-first research workbench, includi
 
 Neither track blocks ordinary work on the other. A release candidate must have an explicit scope and complete exact-byte qualification; later product capabilities do not become new #175 prerequisites or inherit prior qualification. Source builds remain the supported user path until distribution is qualified. The product roadmap's historical filename is retained for links, not as a scheduling constraint.
 
+![Independent release and active research development tracks diagram](./docs/diagrams/generated/active-development-tracks.svg)
+
+[Diagram source (Mermaid)](./docs/diagrams/src/active-development-tracks.mmd)
+
+Text fallback: release qualification and active product development branch from the same local-first foundation. #173 and #174 precede #114 and a scoped #175 release; Linux #135 remains separate. Source setup, portability and the #308 notebook reference slice progress independently of production distribution. The notebook slice has an open draft implementation ([PR #313](https://github.com/raccoon-compile/Scholion/pull/313)), not a merged or released capability; formal citations, investigations, open exchange and integrated dossiers are planned. No product milestone waives security, portability, or release gates.
+
 ![Scholion roadmap 🗺️✨ diagram](./docs/diagrams/generated/scholion-roadmap.svg)
 
 [Diagram source (Mermaid)](./docs/diagrams/src/scholion-roadmap.mmd)
