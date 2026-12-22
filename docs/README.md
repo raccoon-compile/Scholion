@@ -138,6 +138,6 @@ The remaining first-release sequence is intentionally narrow:
 3. **Representative Processing qualification (#114):** exercise the real native Processing transport on a CPU-only class and a supported-accelerator class, while #173/#174 own platform-specific Windows/macOS release behavior; and
 4. **MVP release (#175):** publish the final candidate with checksums, deterministic provenance, SBOM material, signatures, and qualification evidence bound to the same bytes.
 
-Official Linux binary packaging remains blocked by #135. The active product track proceeds in parallel with distribution: #306 source setup, #307 portable backup/restore and #308 notebooks (first slice in draft PR #313), followed by citations and structured research. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
+Official Linux binary packaging remains blocked by #135. The active product track proceeds in parallel with distribution: #306 source setup, #307 portable backup/restore and #308 notebooks (first slice in unmerged PR #313), followed by citations and structured research. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
 
 See **[ROADMAP.md](../ROADMAP.md)** for the capability audit and detailed sequencing. Editorial/Mermaid rules live in **[documentation-style.md](documentation-style.md)**.

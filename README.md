@@ -83,7 +83,7 @@ The Tauri + React desktop currently provides:
 - verified evidence context and source-relative cursor coordinates;
 - generation/source-verified local audio/video playback from that evidence cursor without exposing source paths to React;
 - Research note create/edit/delete, tag/collection navigation, saved-search lifecycle, typed retrieval controls, exact-generation evidence return, and explicit anchor review;
-- a first-slice Research notebook panel (draft PR #313) for model-free writing, revision history, explicit evidence-note attachment, verification and plain-text publication;
+- a first-slice Research notebook panel (unmerged PR #313) for model-free writing, revision history, explicit evidence-note attachment, verification and plain-text publication;
 - transcript details/provenance, generation-safe speaker-name management, explicit speaker-overlap presentation, and post-hoc derived publication;
 - a Storage workspace for backend-planned transcript custody changes, explicit source protection, and previewed old-processing cleanup;
 - an Updates workspace with explicit Off / Never checked / Checking / Up to date / Trusted update available / Staging / Staged / Ready for installation handoff / Failure states;

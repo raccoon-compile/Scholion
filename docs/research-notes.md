@@ -39,11 +39,11 @@ Keeping those roles explicit matters for export, deletion, backup, search, and p
 
 ### Freeform research notebooks (first slice)
 
-The #308 draft adds notebooks as **a second human knowledge primitive**, not an evidence note with a nullable anchor. Write a standalone journal entry, then optionally attach the exact evidence of an existing note. The saved reference owns the original canonical identity, selected time range and verified complete segment text; later edits, deletion or re-anchoring of the note do not silently move that reference.
+The unmerged #308 implementation candidate adds notebooks as **a second human knowledge primitive**, not an evidence note with a nullable anchor. Write a standalone journal entry, then optionally attach the exact evidence of an existing note. The saved reference owns the original canonical identity, selected time range and verified complete segment text; later edits, deletion or re-anchoring of the note do not silently move that reference.
 
-A notebook save or attachment commits a new immutable revision; older revisions are read-only. Notebook text and references remain in the same authoritative SQLite file as existing research, but do not participate in the notebook-independent note projection journal. The draft includes manual plain-text publication. It is not a portable research bundle, formal academic citation style, rich-text editor or notebook search index.
+A notebook save or attachment commits a new immutable revision; older revisions are read-only. Notebook text and references remain in the same authoritative SQLite file as existing research, but do not participate in the notebook-independent note projection journal. The first slice includes manual plain-text publication. It is not a portable research bundle, formal academic citation style, rich-text editor or notebook search index.
 
-See **[Research notebooks](research-notebooks.md)** for the workflow and limits, and [notebook authority](architecture/research-notebooks.md) for the transactional and verification contracts. The work is part of [Living Research Dossiers](architecture/research-dossiers.md) (#312), coordinated with #307 portability.
+See **[Research notebooks](research-notebooks.md)** for the workflow and limits, and [notebook authority](architecture/research-notebooks.md) for the transactional and verification contracts. The work is part of [Living Research Dossiers](architecture/research-dossiers.md) (#312), independent of first-release qualification. Before #307 backup/restore and research portability are qualified, their manifests must account for the notebook class, immutable revisions and historical references. Future richer exports remain derived publications, not the research authority.
 
 ## The short version
 

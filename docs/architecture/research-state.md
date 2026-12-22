@@ -4,7 +4,7 @@ Status: authoritative notes/tags/collections, saved searches, projection sync/re
 research-aware retrieval, unified discovery, desktop note CRUD/labels, first-class label
 navigation, exact-generation note → evidence return, saved-search lifecycle, and explicit
 stale/unavailable-anchor review plus provenance-preserving re-anchoring are implemented.  
-Notebook first-slice candidate: versioned notebook authority and persistent evidence references are implemented in draft PR #313; not yet generally available.
+Notebook first-slice candidate: versioned notebook authority and persistent evidence references are implemented in unmerged PR #313; not yet generally available.
 Last updated: December 22, 2026
 
 Scholion keeps **user-authored research knowledge durable** while still making that
