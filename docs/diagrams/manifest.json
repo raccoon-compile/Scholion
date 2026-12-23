@@ -87,6 +87,11 @@
       "alt": "The human version diagram"
     },
     {
+      "id": "notebook-authority",
+      "document": "docs/architecture/research-notebooks.md",
+      "alt": "Notebook authority revision and reference verification diagram"
+    },
+    {
       "id": "processing-capabilities",
       "document": "docs/architecture/processing-capabilities.md",
       "alt": "What the user experiences now diagram"

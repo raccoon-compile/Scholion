@@ -34,6 +34,8 @@ The desktop presents the same typed scopes as the application service:
 
 Selecting `canonical-transcript` automatically expands only to disposable descendants: library view, derived publications, and private execution state. It does **not** imply deletion of research notes, saved searches, or source media.
 
+**Notebook candidate boundary:** the #308 draft stores independent historical references and saved segment text in SQLite. The existing `research-notes` scope does not delete notebooks or their saved quotes. Canonical deletion can make a reference unavailable; the saved text remains private user research and must not be represented as currently verified. Notebook-aware deletion/retention planning is not yet implemented; do not treat a current deletion plan as a complete notebook data-removal mechanism.
+
 ## Source recording safety
 
 Source recording removal requires both:

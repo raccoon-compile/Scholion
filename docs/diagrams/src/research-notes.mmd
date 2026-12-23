@@ -7,6 +7,10 @@ flowchart LR
     F --> G[Fast research-aware search]
     G --> A
     C --> H[Desktop Research workspace]
+    C --> N[Notebook revision extension - draft]
+    B -->|Capture via existing note| N
+    N --> V[Verify original generation]
+    N --> H
 
     classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
     classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
@@ -17,3 +21,5 @@ flowchart LR
     class C source
     class D,E,H process
     class F,G view
+    class N source
+    class V evidence

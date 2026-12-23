@@ -25,6 +25,10 @@ flowchart LR
     O --> R[Versioned desktop bridge]
     I --> R
     N --> R
+    J --> V[Notebook revision extension - draft]
+    V --> W[NotebookService]
+    I --> W
+    W --> R
     C --> U[ProcessingCenterService]
     D --> U
     U --> R
@@ -43,3 +47,5 @@ flowchart LR
     class F,G,H,K,L,M,O view
     class N,R,S inspect
     class P,Q stop
+    class V source
+    class W inspect

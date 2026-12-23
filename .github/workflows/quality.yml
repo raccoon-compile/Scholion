@@ -189,6 +189,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -215,6 +216,22 @@ jobs:
 
       - name: Type check
         run: uv run mypy
+
+      - name: Protect declared evidence and notebook API contracts
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          for module in evidence notebook_contracts; do
+            path="src/scholion/library/${module}.py"
+            if git cat-file -e "${BASE_SHA}:${path}"; then
+              uv run griffe check "scholion.library.${module}" --search src --against "$BASE_SHA" --no-inspection --format github
+            else
+              # New contracts establish their compatibility baseline when merged.
+              test -f "$path"
+              echo "Establishing new API contract: $module"
+            fi
+          done
 
       - name: Find certain dead code
         run: uv run vulture

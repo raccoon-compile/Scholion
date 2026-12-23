@@ -22,7 +22,7 @@ Neither track blocks ordinary work on the other. A release candidate must have a
 
 [Diagram source (Mermaid)](./docs/diagrams/src/active-development-tracks.mmd)
 
-Text fallback: release qualification and active product development branch from the same local-first foundation. #173 and #174 precede #114 and a scoped #175 release; Linux #135 remains separate. Source setup, portability and the #308 notebook reference slice progress independently of production distribution. The notebook slice has an open draft implementation ([PR #313](https://github.com/raccoon-compile/Scholion/pull/313)), not a merged or released capability; formal citations, investigations, open exchange and integrated dossiers are planned. No product milestone waives security, portability, or release gates.
+Text fallback: release qualification and active product development branch from the same local-first foundation. #173 and #174 precede #114 and a scoped #175 release; Linux #135 remains separate. Source setup, portability and the #308 notebook reference slice progress independently of production distribution. The notebook slice has an open implementation candidate ([PR #313](https://github.com/raccoon-compile/Scholion/pull/313)), not a merged or released capability; formal citations, investigations, open exchange and integrated dossiers are planned. No product milestone waives security, portability, or release gates.
 
 ![Scholion roadmap 🗺️✨ diagram](./docs/diagrams/generated/scholion-roadmap.svg)
 
@@ -100,7 +100,8 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | TXT/SRT/WebVTT | deterministic publication | implemented | optional export organization |
 | Lexical/semantic/hybrid search | private retrieval | implemented | current source dependency path is adequate for MVP; packaged semantic custody is a separate productization tranche |
 | Verified evidence navigation | exact generation + timing/seek | implemented | representative-device playback qualification |
-| Notes/tags/collections | SQLite authority | implemented | optional organization polish; freeform notebook work in the active product track |
+| Notes/tags/collections | SQLite authority | implemented | optional organization polish; freeform notebooks use a separate research-document primitive |
+| Freeform research notebooks | separate versioned SQLite authority and exact-generation evidence references | first slice in unmerged PR #313 | text/revision/reference verification and plain-text export; remaining qualification, custody integration and #307 portability open |
 | Saved searches | durable typed intent | implemented | optional organization polish |
 | Safe deletion/retention | typed plan-bound Python custody | implemented | representative-device/path qualification |
 | Native source playback | Python authorization + Rust session | implemented | decoder/device qualification |
@@ -241,7 +242,7 @@ The [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap
 | P2 | Evidence-linked writing/script boards, evidence packets, multilingual layers, media handoff; constrained extension SDK if justified by tested adapters; separately gated executable plugins only after isolation design/qualification |
 | P3 | Live provisional research capture and other resource/native integration work |
 
-Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; it is still not an additional first-release prerequisite. Freeform notebooks have their own SQLite document authority and optional explicit evidence references; do not make the existing ResearchNote anchor nullable.
+Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; it is still not an additional first-release prerequisite. The notebook candidate has its own versioned SQLite authority and optional explicit evidence references; the existing ResearchNote anchor remains mandatory and must not be made nullable. See [notebook architecture](docs/architecture/research-notebooks.md) and [user workflow](docs/research-notebooks.md). #308 is not complete until its outstanding acceptance criteria are reviewed.
 
 # Sequencing and release gates
 

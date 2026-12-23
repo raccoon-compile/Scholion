@@ -14,6 +14,12 @@ flowchart LR
     I --> J
     J --> K[CLI and unified discovery]
     J --> L[Desktop Research workspace]
+    C --> M[Notebook revision extension - draft]
+    B -->|Verified note anchor| M
+    M --> N[NotebookService]
+    B --> N
+    N --> K
+    N --> L
 
     classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
     classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
@@ -26,3 +32,5 @@ flowchart LR
     class D,E,L process
     class F,G,H view
     class J,K inspect
+    class M source
+    class N inspect

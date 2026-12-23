@@ -2,7 +2,7 @@
 
 **A private, local-first workspace for recorded evidence.**
 
-Scholion turns audio and video into reproducible canonical transcripts, preserves source and processing provenance, lets people search a private corpus and navigate results back to exact verified evidence, and keeps notes, tags, collections, speaker labels, and saved research questions as durable user-owned knowledge.
+Scholion turns audio and video into reproducible canonical transcripts, preserves source and processing provenance, lets people search a private corpus and navigate results back to exact verified evidence, and keeps notes, notebooks, tags, collections, speaker labels, and saved research questions as durable user-owned knowledge.
 
 Transcription is the engine room, not the whole product. Scholion also inspects the machine, chooses a safe local execution strategy, manages model custody, survives interrupted work, keeps word-level timing and anonymous-speaker evidence, publishes portable transcript views, incrementally reconciles an evolving library, plays verified local source evidence, and gives deletion the same explicit custody rules as creation.
 
@@ -43,6 +43,7 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Evidence navigation | canonical-hash verification, aligned highlights, bounded context, speaker presentation, source seek coordinates |
 | Verified playback | exact-generation/source re-verification, opaque Tauri media sessions, bounded native range streaming, current/older evidence coordinates; multi-track sources currently fail closed for playback |
 | Research workspace | authoritative SQLite notes/tags/collections, rebuildable DuckDB projection, desktop browse/create/edit/delete/filter/anchor maintenance |
+| Research notebooks | draft #308 first slice: standalone text, immutable revisions, references captured from verified evidence notes, verification and plain-text export ([guide](docs/research-notebooks.md)); not released or fully qualified |
 | Unified discovery | grouped transcript/note/tag/collection query without fabricated cross-type scores |
 | Saved searches | durable typed query intent that re-resolves current evidence instead of freezing result snapshots |
 | Safe lifecycle | typed plan-bound deletion scopes plus private execution-state retention, exposed through a native Storage workspace with plan review, source second guard, and resume-loss warnings |
@@ -67,7 +68,7 @@ Packaged Windows/macOS preview qualification now owns its FFmpeg/FFprobe depende
 
 [Diagram source (Mermaid)](./docs/diagrams/src/recording-to-useful-evidence.mmd)
 
-Text fallback: source media is inspected and transcribed locally into canonical JSON; rebuildable search finds passages; canonical verification turns results back into evidence; durable human research attaches to that evidence; custody planning keeps destructive work explicit.
+Text fallback: source media is inspected and transcribed locally into canonical JSON; rebuildable search finds passages; canonical verification turns results back into evidence; durable human research attaches to that evidence; the draft notebook path captures exact note evidence into immutable revisions for publication; custody planning keeps destructive work explicit without yet covering notebook snapshots.
 
 Search ranking is not source truth. A result points back to canonical transcript coordinates, and navigation verifies that generation before presenting precise evidence or accepting a durable note anchor.
 
@@ -82,6 +83,7 @@ The Tauri + React desktop currently provides:
 - verified evidence context and source-relative cursor coordinates;
 - generation/source-verified local audio/video playback from that evidence cursor without exposing source paths to React;
 - Research note create/edit/delete, tag/collection navigation, saved-search lifecycle, typed retrieval controls, exact-generation evidence return, and explicit anchor review;
+- a first-slice Research notebook panel (unmerged PR #313) for model-free writing, revision history, explicit evidence-note attachment, verification and plain-text publication;
 - transcript details/provenance, generation-safe speaker-name management, explicit speaker-overlap presentation, and post-hoc derived publication;
 - a Storage workspace for backend-planned transcript custody changes, explicit source protection, and previewed old-processing cleanup;
 - an Updates workspace with explicit Off / Never checked / Checking / Up to date / Trusted update available / Staging / Staged / Ready for installation handoff / Failure states;
@@ -171,7 +173,7 @@ scholion library speakers transcript JOB_ID
 
 Speaker names are durable user-authored state. `speaker-02` remains anonymous machine-produced evidence; the human label is separate and generation-bound.
 
-Research metadata can constrain retrieval, and saved searches persist the question rather than today's result snapshot. See **[Research search](docs/research-search.md)** and **[Research notes](docs/research-notes.md)**.
+Research metadata can constrain retrieval, and saved searches persist the question rather than today's result snapshot. See **[Research search](docs/research-search.md)**, **[Research notes](docs/research-notes.md)**, and **[Research notebooks](docs/research-notebooks.md)**. The notebook draft owns freeform text independently of evidence notes; it does not yet add notebook text to the search projection.
 
 ## Delete exactly what you mean
 
