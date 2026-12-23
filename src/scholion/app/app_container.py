@@ -23,6 +23,7 @@ from scholion.library.duckdb_research_projection import DuckDbResearchProjection
 from scholion.library.duckdb_semantic import DuckDbSemanticIndex
 from scholion.library.evidence import EvidenceLocator
 from scholion.library.locations import JsonLibraryLocationStore, LibraryLocationService
+from scholion.library.notebook_service import NotebookService
 from scholion.library.playback import PlaybackAuthorizationService
 from scholion.library.research import ResearchNavigationService
 from scholion.library.research_projector import ResearchStateProjector
@@ -33,6 +34,7 @@ from scholion.library.service import TranscriptLibraryService
 from scholion.library.speaker_label_service import SpeakerLabelService
 from scholion.library.speaker_labels import SpeakerLabelStore
 from scholion.library.speaker_presentation import SpeakerPresentationService
+from scholion.library.sqlite_notebook_state import SqliteNotebookStateStore
 from scholion.library.sqlite_research_state import SqliteResearchStateStore
 from scholion.library.transcript_tools import TranscriptToolsService
 from scholion.library.workspace_metadata import SqliteWorkspaceMetadataStore
@@ -411,6 +413,17 @@ class AppContainer(containers.DeclarativeContainer):
         projector=research_projector,
         metadata=workspace_metadata_store,
         logger=logger,
+    )
+    notebook_state = providers.Singleton(
+        SqliteNotebookStateStore,
+        database_path=research_state_store.provided.database_path,
+    )
+    notebook_service = providers.Singleton(
+        NotebookService,
+        store=notebook_state,
+        notes=research_state_store,
+        locator=evidence_locator,
+        library=transcript_library,
     )
     research_search_control = providers.Singleton(
         ResearchSearchControlService,

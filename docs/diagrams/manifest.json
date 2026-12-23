@@ -79,7 +79,7 @@
     {
       "id": "living-research-dossiers",
       "document": "docs/architecture/research-dossiers.md",
-      "alt": "Living Research Dossiers planned integration and notebook draft diagram"
+      "alt": "Living Research Dossiers planned integration and first-slice notebook diagram"
     },
     {
       "id": "media-timeline-overview",
@@ -90,6 +90,11 @@
       "id": "model-management",
       "document": "docs/architecture/model-management.md",
       "alt": "The human version diagram"
+    },
+    {
+      "id": "notebook-authority",
+      "document": "docs/architecture/research-notebooks.md",
+      "alt": "Notebook authority revision and reference verification diagram"
     },
     {
       "id": "processing-capabilities",

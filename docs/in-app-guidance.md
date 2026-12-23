@@ -79,3 +79,5 @@ The help layer has no filesystem, database, process, model, or network capabilit
 `frontend/tests/processing.spec.ts` separately protects the required multi-track guidance/choice flow: both tracks are presented with their source metadata, neither is silently pre-confirmed, Start remains disabled, selecting one track causes backend re-preflight, and the confirmed plan becomes startable. Axe runs on that state too.
 
 The broader theme/accessibility suite still qualifies the semantic colors used by help triggers, panels, and the multi-track chooser. Guidance should never require a theme-specific CSS exception.
+
+The first notebook slice adds explicit on-panel controls for immutable saves, save/discard before switching, historical revisions, evidence-note attachment, verification status and the sensitive-text export warning. The full workflow and current constraints are documented in [Research notebooks](research-notebooks.md); a dedicated extended notebook help-card flow is not part of this slice.

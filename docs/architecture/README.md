@@ -25,7 +25,7 @@ Text fallback: canonical JSON is evidence; DuckDB ranks rebuildable views; canon
 navigation verifies evidence; SQLite owns human research; `ResearchWorkspaceService`
 composes research interactions; `ProcessingCenterService` composes machine/model/job,
 preflight, and explicit embedded-track confirmation authority; the versioned desktop bridge
-feeds current Library, Research, and Processing presentation; `LibraryCustodyService` keeps
+feeds current Library, Research, and Processing presentation; the first notebook slice uses NotebookService and a versioned SQLite extension for standalone immutable revisions and exact-generation references; `LibraryCustodyService` keeps
 destructive policy separate. Verified playback and lifecycle Storage each use separate fixed
 Python-to-Rust paths rather than widening the general bridge.
 
@@ -48,6 +48,8 @@ Python-to-Rust paths rather than widening the general bridge.
 | [Corpus search](corpus-search.md) | How do lexical/semantic/hybrid ranking and verified navigation stay separate? |
 | [Adaptive corpus intelligence](adaptive-corpus-intelligence.md) | How will planned linguistic and statistical analysis reuse resource planning, derived projections and evidence verification? |
 | [Durable research state](research-state.md) | Why does SQLite own human research while DuckDB owns rebuildable acceleration? |
+| [Research notebook authority](research-notebooks.md) | How do immutable human-authored revisions, exact evidence references, verification, and plain-text publication work? |
+| [Living Research Dossiers](research-dossiers.md) | Which subsequent project, qualitative and citation capabilities are planned? |
 | [Library lifecycle](library-lifecycle.md) | Where does canonical JSON live, what does rebuild/refresh scan, and which state is durable? |
 | [Library locations](library-locations.md) | What does “remember this folder” persist, and what does discovery refuse to do? |
 | [Incremental library refresh](incremental-library-refresh.md) | How does the corpus reconcile without a full rebuild? |
@@ -126,10 +128,7 @@ Saved searches live in authoritative SQLite because they are authored intent. Th
 evidence scope does not. Replaying a saved search re-resolves the current corpus and current
 research relationships.
 
-A future freeform research memo/notebook should also be authoritative SQLite state, but as a
-separate research-document class rather than an evidence note with a nullable anchor. That
-keeps “this is my synthesis” distinct from “this prose is attached to these exact canonical
-coordinates.”
+The first notebook slice uses a separate authoritative SQLite extension and immutable revisions rather than an evidence note with a nullable anchor. NotebookService retains exact-generation evidence references; notebook writes bypass the existing note outbox and are not indexed by the DuckDB research projection. This keeps human synthesis distinct from an attached observation about exact canonical coordinates.
 
 ## Desktop presentation does not rename authority
 

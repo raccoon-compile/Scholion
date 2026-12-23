@@ -59,7 +59,7 @@ The next big product target is the [Living Research Dossiers workbench](architec
 
 The first concrete target is **#308: notebooks with exact-generation evidence insertion, revision/reopen and readable export**, coordinated with #307 backup/restore. This proves a human-authored document can retain exact historical references independent of the changing corpus, without requiring inference, and is a visible foundation for #309 citations, #311 investigations, #310 exchange and the project scope. Use a default/unfiled workspace until project migration is qualified. The complete flagship acceptance scenario is collect → journal → cite → investigate/compare → write → export → restore and verify the original evidence. Distribution qualification does not wait for this entire milestone.
 
-Implementation status (December 22, 2026): [draft PR #313](https://github.com/raccoon-compile/Scholion/pull/313) contains the first notebook/revision and existing-note evidence-reference slice with plain-text publication. It does not yet establish that #308 is complete: custody review, browser and remaining qualification, richer citation workflows and #307 portability retain their own acceptance criteria.
+Implementation status (December 22, 2026): [PR #313](https://github.com/raccoon-compile/Scholion/pull/313) was squash-merged into main (a187616) and contains the first notebook/revision and existing-note evidence-reference slice with plain-text publication. It does not establish release readiness or completion of #308: the Pillow security audit, cancelled macOS public-media acceptance, skipped downstream quality checks, mutation survivor review, custody review, richer citation workflows and #307 portability remain outstanding. No audit has been suppressed.
 
 ## Implementation tracking
 
@@ -332,17 +332,18 @@ See the [planned architecture and qualification specification](architecture/adap
 The existing BM25-style lexical, optional local semantic and hybrid retrieval stack is
 the foundation; analysis is not a replacement search engine or a mandatory language model.
 
-- **E1 (P1):** model-free concordance, frequency/dispersion, normalized corpus and cohort
-  comparison, bounded n-grams/collocations, candidate terminology and Schwartz–Hearst
-  abbreviation/definition pairing. Preserve spelling, ambiguity and exact evidence spans;
-  use explicit language/tokenization assumptions, denominators and minimum support.
+- **E1 (P1):** model-free concordance, term frequency/dispersion, candidate terminology
+  and Schwartz–Hearst abbreviation/definition pairing. Preserve spelling, ambiguity and
+  exact evidence spans; use explicit language/tokenization assumptions and denominators.
   Review selected findings and create ordinary evidence notes through existing authority;
   dedicated glossary/review records are a later E4 slice.
-- **E2 (P1):** lightweight, balanced and extended analysis selections plus an Auto resource
-  planner. Reuse `RunnerInspector` and `RunnerPolicyPlanner` rather than infer performance
-  from advertised RAM or core counts; recheck effective availability, honor user ceilings,
-  share budgets across processing, search and analysis, bound intermediate storage and
-  work, and preserve deterministic ordering. Core research stays usable without models.
+- **E2 (P1):** normalized corpus/cohort contrasts and bounded sparse collocations with
+  minimum support; lightweight, balanced and extended analysis selections plus an Auto
+  resource planner. Reuse `RunnerInspector` and `RunnerPolicyPlanner` rather than infer
+  performance from advertised RAM or core counts; recheck effective availability, honor
+  user ceilings, share budgets across processing, search and analysis, bound intermediate
+  storage and work, and preserve deterministic ordering. Core research stays usable
+  without models.
 - **E3 (P2):** optional reviewed local model adapters for candidate entities, terminology
   variants, semantic clusters and explicitly sourced possible relationships; reuse qualified
   embeddings rather than require a new vector service. Do not install or activate models

@@ -47,11 +47,11 @@ re-anchored. Human review, anchor resolution and real-world truth remain distinc
 
 ## Planned workbench and the first implementation candidate
 
-![Living Research Dossiers planned integration and notebook draft diagram](../diagrams/generated/living-research-dossiers.svg)
+![Living Research Dossiers planned integration and first-slice notebook diagram](../diagrams/generated/living-research-dossiers.svg)
 
 [Diagram source (Mermaid)](../diagrams/src/living-research-dossiers.mmd)
 
-Text fallback: existing canonical evidence and evidence notes are the basis for the draft notebook implementation in [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, resource-adaptive corpus intelligence, open-format exchange and portable restore are planned, not delivered by this draft.
+Text fallback: existing canonical evidence and evidence notes are the basis for the integrated first notebook slice from [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, resource-adaptive corpus intelligence, open-format exchange and portable restore are planned, not delivered by this first slice.
 
 ## First implementation slice: notebook + verified evidence reference (#308)
 

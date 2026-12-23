@@ -1,6 +1,6 @@
 # Scholion Privacy Policy
 
-**Last updated: October 4, 2026**
+**Last updated: December 22, 2026 (notebook first-slice documentation)**
 
 Scholion is a free, open-source, local-first desktop application for recorded evidence. Its privacy model is intentionally simple: recordings, transcripts, research notes, speaker labels, saved searches, and other user research stay on the user's computer unless the user deliberately moves or publishes them.
 
@@ -14,7 +14,7 @@ Scholion does not intentionally send the project maintainers:
 
 - recordings or video;
 - transcript text or canonical transcript evidence;
-- research notes, tags, collections, saved searches, or speaker names;
+- research notes, notebook text/revisions and captured evidence references, tags, collections, saved searches, or speaker names;
 - local file paths or recording names;
 - hardware or model inventory;
 - application usage history;
@@ -29,7 +29,7 @@ Scholion stores application state locally. Depending on the features a user choo
 
 - references to source recordings and their verified identity;
 - canonical transcript JSON;
-- human-authored research such as notes, tags, collections, saved searches, and speaker display names;
+- human-authored research such as notes, notebook revisions and saved evidence-reference snapshots, tags, collections, saved searches, and speaker display names;
 - private search and research indexes;
 - processing checkpoints and temporary working material;
 - downloaded model files and model-trust metadata;
@@ -39,6 +39,8 @@ Scholion stores application state locally. Depending on the features a user choo
 Canonical transcript evidence and human-authored research are treated as durable user-owned data. Search indexes, derived exports, caches, and other rebuildable projections are treated separately so they can be recreated without becoming the only copy of unique evidence or research.
 
 Scholion does not upload this local corpus to the project maintainers.
+
+The first notebook slice keeps human writing, revision history and captured segment text locally without a model, remote account or automatic upload. A user-prepared plain-text export may contain private writing, evidence quotes, timestamps and stable evidence identifiers; it is not anonymized. Existing note/canonical deletion scopes do not erase independently captured notebook snapshots; complete notebook deletion and portable backup/restore are not yet implemented.
 
 ## Network activity
 

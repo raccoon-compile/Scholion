@@ -4,6 +4,8 @@ flowchart TD
     B --> D[Durable EvidenceAnchor]
     D --> E[SQLite note]
     E --> F[Rebuildable DuckDB research projection]
+    E --> I[Notebook saved reference - first slice, unreleased]
+    I --> J[Verify original canonical generation]
     B --> G[Desktop evidence cursor]
     G --> H[Verified Tauri media capability]
 
@@ -18,3 +20,5 @@ flowchart TD
     class C,F view
     class G inspect
     class H process
+    class I source
+    class J inspect

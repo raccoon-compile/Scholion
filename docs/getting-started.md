@@ -233,4 +233,4 @@ The application, packaging-preview, native verification, deterministic productio
 3. complete #114 representative-device qualification, including CPU-only/accelerator task transport and offline/repair/update behavior; and
 4. complete #175 by publishing the final qualified MVP artifacts and evidence.
 
-Official Linux binary packaging remains separately blocked by #135. Backup/restore + research portability, packaged semantic custody, and broader research-native features are **post-MVP** work. For the detailed sequence, see **[ROADMAP.md](../ROADMAP.md)**.
+Official Linux binary packaging remains separately blocked by #135. The active product track includes guided setup, backup/restore, and the integrated, unreleased first notebook slice; it does not add first-release gates. See [Research notebooks](research-notebooks.md) for the source-build workflow; packaged semantic custody remains separate. For the detailed sequence, see **[ROADMAP.md](../ROADMAP.md)**.

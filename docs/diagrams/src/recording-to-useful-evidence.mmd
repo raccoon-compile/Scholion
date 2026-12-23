@@ -11,6 +11,8 @@ flowchart LR
     J --> G
     G --> K[Unified discovery]
     J --> K
+    J --> N[Notebook revisions and evidence references - first slice, unreleased]
+    N --> O[Plain-text publication]
     K --> L[Saved searches navigation]
     E --> M[Custody-aware deletion planning]
     J --> M
@@ -30,3 +32,5 @@ flowchart LR
     class I inspect
     class J source
     class M stop
+    class N source
+    class O view

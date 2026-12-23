@@ -259,6 +259,17 @@ mutation workflow instead of pretending a local mutation run happened.
 The environment is allowed to have boundaries. The documentation must tell the truth
 about them. 🧜‍♀️
 
+## Notebook authority and compatibility qualification
+
+The first notebook authority slice (#308) keeps frozen Python contracts, strict desktop input validation, transactional schema/version checks, optimistic-concurrency and evidence-integrity tests. Run focused tests with:
+
+```bash
+uv run --locked pytest src/scholion/library/tests/test_notebook_state.py
+uv run --locked poodle -c tools/poodle-notebooks.toml
+```
+
+The dedicated Notebook Mutation Qualification workflow exercises the isolated trial source with the repository mutation profile. Inspect each survivor for material changes to authority, evidence verification, stale writers, bounds or wire protocol; a successful job alone is not a zero-survivor result. Griffe is a locked development-only check against the PR base for the declared evidence and notebook API modules. Its public API comparison complements, rather than replaces, semantic tests, Ruff, mypy, coverage and browser qualification. Do not bypass security audits for unrelated upstream dependency blockers.
+
 ## Git bisect
 
 A bisect oracle must be deterministic, noninteractive, and narrow enough to run many

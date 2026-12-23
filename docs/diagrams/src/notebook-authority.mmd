@@ -1,0 +1,31 @@
+flowchart TD
+    UI[Desktop Research notebook panel and CLI] --> P[Bounded notebook operation and expected revision]
+    P --> S[NotebookService]
+    N[Existing evidence note and expected update version] --> S
+    S -->|When attaching evidence| V[EvidenceLocator verifies original canonical generation]
+    V --> A[Exact anchor and complete verified segment text]
+    S --> T[SQLite immediate transaction checks current head]
+    A --> T
+    T --> M[Immutable notebook revision and captured reference]
+    T -.-> C[Stale writer rejected - no overwrite]
+    M --> H[Read-only prior revisions]
+    M --> R[Re-verify original anchor and segment text]
+    V --> R
+    R --> O[Current or historical verified or unavailable invalid]
+    M --> X[Plain-text publication - not backup]
+    O --> X
+    N --> J[Existing monotonic note journal]
+    J --> I[Rebuildable DuckDB research projection]
+
+    classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
+    classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
+    classDef inspect fill:#D8EEFF,stroke:#2E617B,stroke-width:2px,color:#12222A
+    classDef view fill:#DDF5E3,stroke:#347A46,stroke-width:2px,color:#142719
+    classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
+    classDef stop fill:#FFD6D6,stroke:#9E3434,stroke-width:2px,color:#351616
+    class V,A,R evidence
+    class N,M,H source
+    class UI,P,O inspect
+    class S,T,J process
+    class I,X view
+    class C stop
