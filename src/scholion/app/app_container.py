@@ -44,7 +44,9 @@ from scholion.model_management.catalog import ModelCatalog, faster_whisper_model
 from scholion.model_management.errors import ModelManagementError
 from scholion.model_management.provider import HuggingFaceModelProvider
 from scholion.model_management.service import ModelManager, ModelStorageAdmitter
+from scholion.runner.coordinator import ResourceCoordinator
 from scholion.runner.inspector import RunnerInspector
+from scholion.runner.parallel_matching import OrderedMatchingExecutor
 from scholion.runner.policy import RunnerPolicyPlanner
 from scholion.runner.topology import (
     HardwareTopologyInspector,
@@ -110,6 +112,20 @@ def _create_runner_policy_planner(config: AppConfig) -> RunnerPolicyPlanner:
         memory_budget_fraction=config.MEMORY_BUDGET_FRACTION,
         max_cpu_threads=config.MAX_CPU_THREADS,
         max_memory_bytes=config.MAX_MEMORY_BYTES,
+    )
+
+
+def _create_resource_coordinator(
+    config: AppConfig,
+    file_manager: FileManagerFacade,
+    runner_inspector: RunnerInspector,
+    planner: RunnerPolicyPlanner,
+) -> ResourceCoordinator:
+    return ResourceCoordinator(
+        config.STATE_DIR / "resource-coordination" / "reservations.sqlite3",
+        inspector=runner_inspector,
+        planner=planner,
+        directories=file_manager,
     )
 
 
@@ -267,6 +283,16 @@ class AppContainer(containers.DeclarativeContainer):
     strategy_evaluator = providers.Singleton(StrategyEvaluator)
     runner_policy_planner = providers.Singleton(
         _create_runner_policy_planner, config=config
+    )
+    resource_coordinator = providers.Singleton(
+        _create_resource_coordinator,
+        config=config,
+        file_manager=file_manager,
+        runner_inspector=runner_inspector,
+        planner=runner_policy_planner,
+    )
+    matching_executor = providers.Singleton(
+        OrderedMatchingExecutor, coordinator=resource_coordinator
     )
     storage_admission = providers.Singleton(
         StorageAdmissionPolicy,
