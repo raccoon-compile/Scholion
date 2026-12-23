@@ -117,6 +117,11 @@
       "alt": "The typed intent underneath diagram"
     },
     {
+      "id": "resource-coordination",
+      "document": "docs/architecture/resource-coordination.md",
+      "alt": "Shared resource reservation and bounded matching candidate diagram"
+    },
+    {
       "id": "scholion-family-portrait",
       "document": "docs/README.md",
       "alt": "The Scholion family portrait diagram"

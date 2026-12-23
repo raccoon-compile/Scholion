@@ -247,3 +247,7 @@ The stable rule is:
 > keep checkpoint semantics independent of where inference runs.**
 
 That is the whole little hardware cabaret. 💃
+
+## Shared resource coordination — candidate foundation
+
+See [resource coordination and bounded matching](resource-coordination.md) for the proposed implementation boundary. The existing transcription executor remains independent until its peak resource and child-process lifecycle contracts are qualified.

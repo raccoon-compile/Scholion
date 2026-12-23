@@ -1,0 +1,24 @@
+flowchart TD
+    A[Participating application process A] --> P[Resource request and fresh effective limits]
+    B[Participating application process B] --> P
+    I[Existing inspector and budget planner] --> P
+    P --> L[Private SQLite lease ledger - atomic admission]
+    L --> G[Immutable grant - workers CPU memory]
+    L --> X[Refuse if budget or ledger unavailable]
+    G --> W[Bounded matching wave - independent in-process tasks]
+    W --> C[Recheck pressure and cancellation]
+    C -->|More partitions| W
+    C -->|Complete| O[Full ordered result]
+    C -->|Failure or cancel| F[No partial result]
+    O --> R[Release after workers finish]
+    F --> R
+
+    classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
+    classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
+    classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
+    classDef view fill:#DDF5E3,stroke:#347A46,stroke-width:2px,color:#142719
+    classDef inspect fill:#D8EEFF,stroke:#2E617B,stroke-width:2px,color:#12222A
+    class A,B,I inspect
+    class P,L,G,W,C process
+    class O,R view
+    class F,X source
