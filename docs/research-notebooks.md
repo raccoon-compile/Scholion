@@ -1,6 +1,6 @@
 # Research notebooks
 
-**Development status:** first implementation slice in unmerged PR #313 (#308), not a released or fully qualified capability. Part of [Living Research Dossiers](architecture/research-dossiers.md) (#312).
+**Development status:** first implementation slice merged into main via PR #313 (#308), not a released or fully qualified capability. Part of [Living Research Dossiers](architecture/research-dossiers.md) (#312).
 
 A notebook is a private place to write observations, field notes, questions, journal entries or a draft essay without requiring a source recording, a transcription model, or even a transcript. It is distinct from an [evidence note](research-notes.md), which always points to a verified canonical passage.
 

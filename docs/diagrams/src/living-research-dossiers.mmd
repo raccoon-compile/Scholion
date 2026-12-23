@@ -1,16 +1,18 @@
 flowchart TD
     S[Source recordings and canonical transcript evidence] --> V[Verified exact-generation evidence anchor]
     V --> N[Existing evidence note authority]
-    W[Human-authored freeform text] --> B[Notebook revisions - unmerged PR #313]
+    W[Human-authored freeform text] --> B[Notebook revisions - merged PR #313 - unreleased]
     N --> B
     B --> Q[Persistent reference and saved verified segment text]
     V --> Q
-    B --> E[Plain-text publication - draft]
+    B --> E[Plain-text publication - first slice]
     Q --> E
     Q -.-> C[Formal citations and quotation review #309 - planned]
     B -.-> D[Project scope and research dossier #312 - planned]
     C -.-> I[Claims counterevidence and comparisons #311 - planned]
     I -.-> D
+    V -.-> A[Adaptive corpus intelligence - planned candidates]
+    A -.-> I
     D -.-> X[Open publication and exchange #310 - planned]
     D -.-> P[Portable backup and verified restore #307 - planned]
 
@@ -23,4 +25,4 @@ flowchart TD
     class N,W source
     class B,Q inspect
     class E view
-    class C,D,I,X,P process
+    class C,D,I,X,P,A process

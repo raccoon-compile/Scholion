@@ -132,7 +132,7 @@ detected instead of silently teleporting the annotation.
 
 Text fallback: verified canonical coordinates drive result presentation, durable SQLite
 research anchors, rebuildable research projection, the desktop evidence cursor, and
-verified native playback without exposing raw source paths to React. The notebook draft captures an existing note’s exact canonical anchor into an independent historical reference; it re-verifies the original generation, rather than projecting notebook content or authorizing playback.
+verified native playback without exposing raw source paths to React. The first notebook slice captures an existing note’s exact canonical anchor into an independent historical reference; it re-verifies the original generation, rather than projecting notebook content or authorizing playback.
 
 ## Research metadata can constrain later retrieval
 

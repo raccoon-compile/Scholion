@@ -47,11 +47,11 @@ re-anchored. Human review, anchor resolution and real-world truth remain distinc
 
 ## Planned workbench and the first implementation candidate
 
-![Living Research Dossiers planned integration and notebook draft diagram](../diagrams/generated/living-research-dossiers.svg)
+![Living Research Dossiers planned integration and first-slice notebook diagram](../diagrams/generated/living-research-dossiers.svg)
 
 [Diagram source (Mermaid)](../diagrams/src/living-research-dossiers.mmd)
 
-Text fallback: existing canonical evidence and evidence notes are the basis for the draft notebook implementation in [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, open-format exchange and portable restore are planned, not delivered by this draft.
+Text fallback: existing canonical evidence and evidence notes are the basis for the integrated first notebook slice from [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, resource-adaptive corpus intelligence, open-format exchange and portable restore are planned, not delivered by this first slice.
 
 ## First implementation slice: notebook + verified evidence reference (#308)
 
@@ -127,6 +127,7 @@ reviewable; no partial backend primitive is presented as a fully working noteboo
   review, reproducible citation audit and surrounding context (#309).
 - **Investigation:** codebooks, participant/case comparison, claim/evidence edges, snapshot
   diffs and reported-event chronology (#311). Counts are not evidence of truth.
+- **Corpus intelligence:** [resource-adaptive linguistic and statistical analysis](adaptive-corpus-intelligence.md) offers acronym and terminology candidates, concordances, collocations, corpus/cohort contrasts and optional local entity/relationship suggestions for human review. These are rebuildable observations anchored to evidence, not automatic code assignments, causal claims or requirements for opening a dossier.
 - **Publication:** manuscript or paper-edit blocks, selected evidence packets, disclosure
   review, standards-based exchange, readable citations (#310); not a full word processor.
 - **Ownership:** qualified #307 snapshot/restore at another location and #306 model-free

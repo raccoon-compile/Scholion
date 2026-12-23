@@ -80,4 +80,4 @@ The help layer has no filesystem, database, process, model, or network capabilit
 
 The broader theme/accessibility suite still qualifies the semantic colors used by help triggers, panels, and the multi-track chooser. Guidance should never require a theme-specific CSS exception.
 
-The notebook draft adds explicit on-panel controls for immutable saves, save/discard before switching, historical revisions, evidence-note attachment, verification status and the sensitive-text export warning. The full workflow and current constraints are documented in [Research notebooks](research-notebooks.md); a dedicated extended notebook help-card flow is not part of this slice.
+The first notebook slice adds explicit on-panel controls for immutable saves, save/discard before switching, historical revisions, evidence-note attachment, verification status and the sensitive-text export warning. The full workflow and current constraints are documented in [Research notebooks](research-notebooks.md); a dedicated extended notebook help-card flow is not part of this slice.

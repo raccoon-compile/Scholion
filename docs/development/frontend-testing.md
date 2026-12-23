@@ -160,4 +160,4 @@ If writing the browser test or help copy requires recreating a backend rule in t
 
 ## Notebook first-slice browser contract
 
-The draft #308 notebook panel has a Playwright interaction fixture in `frontend/tests/notebooks.spec.ts` covering the user-visible revision, attachment, verification and export flow over a simulated native IPC boundary. Backend authority tests own real SQLite, version rejection and evidence integrity. A frontend fixture does not independently qualify the installed native application or its private database. Keep both the browser and real native acceptance/representative-device boundaries explicit.
+The first-slice #308 notebook panel has a Playwright interaction fixture in `frontend/tests/notebooks.spec.ts` covering the user-visible revision, attachment, verification and export flow over a simulated native IPC boundary. Backend authority tests own real SQLite, version rejection and evidence integrity. A frontend fixture does not independently qualify the installed native application or its private database. Keep both the browser and real native acceptance/representative-device boundaries explicit.

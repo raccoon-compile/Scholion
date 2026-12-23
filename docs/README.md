@@ -73,7 +73,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Find things across the whole local library](library-discovery.md)** for grouped Library discovery.
 - **[Research search](research-search.md)** for Match, Search options, saved searches, and the typed backend contract beneath the ordinary UI.
 - **[Your notes should survive the machinery](research-notes.md)** for evidence notes, tags, collections, saved research intent, anchor maintenance, and the freeform-notebook distinction.
-- **[Research notebooks](research-notebooks.md)** for the draft model-free notebook editor, immutable revision history, verified evidence references and plaintext publication.
+- **[Research notebooks](research-notebooks.md)** for the first-slice model-free notebook editor, immutable revision history, verified evidence references and plaintext publication.
 - **[From search result to the exact evidence](evidence-navigation.md)** for verified canonical navigation and the evidence reader/cursor.
 - **[Transcript time without calculator gymnastics](time-navigation.md)** for timeline and source-relative coordinates.
 - **[Give the anonymous speakers names](speaker-names.md)** for human-authored display labels and generation semantics.
@@ -88,6 +88,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Architecture and redundancy audit](architecture/redundancy-audit.md)** for the completed architecture consolidation, post-update re-audit, and intentional remaining boundaries.
 - **[Safe deletion and retention](architecture/safe-deletion-retention.md)** for the underlying custody contract.
 - **[Active research and interoperability roadmap](post-mvp-roadmap.md)** and **[Living Research Dossiers](architecture/research-dossiers.md)** for the independent active product track and planned integrations.
+- **[Adaptive corpus intelligence](architecture/adaptive-corpus-intelligence.md)** for planned model-free terminology and corpus analysis, optional deeper analysis and resource controls.
 - **[SECURITY.md](../SECURITY.md)** for repository security reporting.
 - **[Architecture](architecture/README.md)** and **[Development docs](development/)** for maintainers.
 
@@ -97,7 +98,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 
 [Diagram source (Mermaid)](./diagrams/src/scholion-family-portrait.mmd)
 
-Text fallback: canonical evidence feeds rebuildable search; search resolves back to verified evidence; durable notes/tags/collections, speaker labels, and saved searches remain authoritative human knowledge; lifecycle and refresh reuse those identities; the desktop Processing, Library, transcript-tools, playback, Research, Storage, and Updates surfaces consume the same application authorities. A draft notebook extension preserves revisions and references without participating in the rebuildable search projection.
+Text fallback: canonical evidence feeds rebuildable search; search resolves back to verified evidence; durable notes/tags/collections, speaker labels, and saved searches remain authoritative human knowledge; lifecycle and refresh reuse those identities; the desktop Processing, Library, transcript-tools, playback, Research, Storage, and Updates surfaces consume the same application authorities. The first-slice notebook extension preserves revisions and references without participating in the rebuildable search projection.
 
 ## What belongs to you, and what can the raccoon rebuild? 🦝
 
@@ -138,6 +139,6 @@ The remaining first-release sequence is intentionally narrow:
 3. **Representative Processing qualification (#114):** exercise the real native Processing transport on a CPU-only class and a supported-accelerator class, while #173/#174 own platform-specific Windows/macOS release behavior; and
 4. **MVP release (#175):** publish the final candidate with checksums, deterministic provenance, SBOM material, signatures, and qualification evidence bound to the same bytes.
 
-Official Linux binary packaging remains blocked by #135. The active product track proceeds in parallel with distribution: #306 source setup, #307 portable backup/restore and #308 notebooks (first slice in unmerged PR #313), followed by citations and structured research. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
+Official Linux binary packaging remains blocked by #135. The active product track proceeds in parallel with distribution: #306 source setup, #307 portable backup/restore and #308 notebooks (first slice merged via PR #313; unreleased), followed by citations and structured research. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
 
 See **[ROADMAP.md](../ROADMAP.md)** for the capability audit and detailed sequencing. Editorial/Mermaid rules live in **[documentation-style.md](documentation-style.md)**.

@@ -261,7 +261,7 @@ about them. 🧜‍♀️
 
 ## Notebook authority and compatibility qualification
 
-The notebook authority candidate (#308) keeps frozen Python contracts, strict desktop input validation, transactional schema/version checks, optimistic-concurrency and evidence-integrity tests. Run focused tests with:
+The first notebook authority slice (#308) keeps frozen Python contracts, strict desktop input validation, transactional schema/version checks, optimistic-concurrency and evidence-integrity tests. Run focused tests with:
 
 ```bash
 uv run --locked pytest src/scholion/library/tests/test_notebook_state.py

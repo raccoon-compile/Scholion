@@ -1,6 +1,6 @@
 # Research notebooks: first authority slice
 
-Status: first implementation for #308, part of the Living Research Dossiers direction (#312). This is not a complete dossier, academic citation manager, or portable research bundle.
+Status: first implementation for #308, merged via PR #313 but not released or fully qualified, part of the Living Research Dossiers direction (#312). This is not a complete dossier, academic citation manager, or portable research bundle.
 
 ![Notebook authority revision and reference verification diagram](../diagrams/generated/notebook-authority.svg)
 
@@ -26,9 +26,9 @@ For this slice, the body limit is 16,000 characters (including headroom for wors
 
 The immutable Python contracts are frozen dataclasses. Explicit schema/authority tests exercise existing-database migration, read-only historical revisions, write conflicts, concurrent writers, failed reference insertion rollback, unsupported schema, cross-notebook isolation, note reanchoring, missing or altered canonical evidence, and CLI/desktop boundaries. The notebook protocol rejects undeclared parameters and coercion of revision numbers.
 
-Griffe is a locked development-only tool. The Quality workflow checks the declared evidence and notebook modules for API breakage against the PR base. The initial notebook contract establishes its comparison baseline when merged. Griffe complements contract tests, strict typing and lint; it does not establish behavioral correctness or prove a design is good.
+Griffe is a locked development-only tool. The Quality workflow checks the declared evidence and notebook modules for API breakage against the PR base. The initial notebook contract established its comparison baseline when #313 merged. Griffe complements contract tests, strict typing and lint; it does not establish behavioral correctness or prove a design is good.
 
-Notebook Mutation Qualification uses the existing locked Poodle engine and the repository's mutation Hypothesis profile with an explicit isolated-trial source path and focused notebook tests. Inspect the surviving mutants; a mutation score alone does not authorize merge.
+Notebook Mutation Qualification uses the existing locked Poodle engine and the repository's mutation Hypothesis profile with an explicit isolated-trial source path and focused notebook tests. The #313 exact-head run detected 396 of 507 mutants (78.1%); 111 survived. The merge was explicitly authorized with survivor review and other qualification outstanding; a mutation score alone does not establish release readiness. The Pillow 13.0.0 audit blocker, cancelled macOS public-media acceptance, and skipped downstream quality jobs remain open.
 
 ## Explicitly deferred
 

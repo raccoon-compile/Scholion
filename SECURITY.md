@@ -122,12 +122,12 @@ boundary described above and any OS/volume encryption the user configures.
 
 Research indexing/search does not upload notes, tags, collections, evidence anchors,
 saved searches, or projection contents. Scholion has no hosted note synchronization or
-research telemetry. The notebook candidate uses the same local SQLite authority and no hosted notebook service. The desktop bridge accepts bounded, typed notebook operations; evidence references are created by verifying the originating note in the local application backend, never by trusting renderer-supplied paths or quote text.
+research telemetry. The first notebook slice uses the same local SQLite authority and no hosted notebook service. The desktop bridge accepts bounded, typed notebook operations; evidence references are created by verifying the originating note in the local application backend, never by trusting renderer-supplied paths or quote text.
 
 If a canonical transcript generation changes or is explicitly deleted, existing notes
 remain durable historical state unless the user separately selects the `research-notes`
 deletion scope. They are not silently re-anchored or cascade-deleted. Saved searches are
-also preserved unless their own explicit deletion scope is selected. The #308 draft adds an independent saved-reference snapshot: old notebook references are not re-anchored and are not deleted by the existing evidence-note scope. Their availability is separately re-verified; an unavailable snapshot must not be represented as presently verified. Notebook-aware custody/deletion planning is an open qualification boundary.
+also preserved unless their own explicit deletion scope is selected. The #308 first slice adds an independent saved-reference snapshot: old notebook references are not re-anchored and are not deleted by the existing evidence-note scope. Their availability is separately re-verified; an unavailable snapshot must not be represented as presently verified. Notebook-aware custody/deletion planning is an open qualification boundary.
 
 ## Supported versions
 

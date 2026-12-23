@@ -1,6 +1,6 @@
 # Scholion Privacy Policy
 
-**Last updated: December 22, 2026 (notebook draft documentation)**
+**Last updated: December 22, 2026 (notebook first-slice documentation)**
 
 Scholion is a free, open-source, local-first desktop application for recorded evidence. Its privacy model is intentionally simple: recordings, transcripts, research notes, speaker labels, saved searches, and other user research stay on the user's computer unless the user deliberately moves or publishes them.
 
@@ -40,7 +40,7 @@ Canonical transcript evidence and human-authored research are treated as durable
 
 Scholion does not upload this local corpus to the project maintainers.
 
-The notebook first-slice candidate keeps human writing, revision history and captured segment text locally without a model, remote account or automatic upload. A user-prepared plain-text export may contain private writing, evidence quotes, timestamps and stable evidence identifiers; it is not anonymized. Existing note/canonical deletion scopes do not erase independently captured notebook snapshots; complete notebook deletion and portable backup/restore are not yet implemented.
+The first notebook slice keeps human writing, revision history and captured segment text locally without a model, remote account or automatic upload. A user-prepared plain-text export may contain private writing, evidence quotes, timestamps and stable evidence identifiers; it is not anonymized. Existing note/canonical deletion scopes do not erase independently captured notebook snapshots; complete notebook deletion and portable backup/restore are not yet implemented.
 
 ## Network activity
 

@@ -25,7 +25,7 @@ Text fallback: canonical JSON is evidence; DuckDB ranks rebuildable views; canon
 navigation verifies evidence; SQLite owns human research; `ResearchWorkspaceService`
 composes research interactions; `ProcessingCenterService` composes machine/model/job,
 preflight, and explicit embedded-track confirmation authority; the versioned desktop bridge
-feeds current Library, Research, and Processing presentation; the notebook candidate uses NotebookService and a versioned SQLite extension for standalone immutable revisions and exact-generation references; `LibraryCustodyService` keeps
+feeds current Library, Research, and Processing presentation; the first notebook slice uses NotebookService and a versioned SQLite extension for standalone immutable revisions and exact-generation references; `LibraryCustodyService` keeps
 destructive policy separate. Verified playback and lifecycle Storage each use separate fixed
 Python-to-Rust paths rather than widening the general bridge.
 
@@ -46,6 +46,7 @@ Python-to-Rust paths rather than widening the general bridge.
 | [Speech enhancement](speech-enhancement.md) | How can preprocessing affect ASR without becoming source truth? |
 | [Anonymous speaker diarization](diarization.md) | How are speaker turns represented without pretending anonymous labels are identities? |
 | [Corpus search](corpus-search.md) | How do lexical/semantic/hybrid ranking and verified navigation stay separate? |
+| [Adaptive corpus intelligence](adaptive-corpus-intelligence.md) | How will planned linguistic and statistical analysis reuse resource planning, derived projections and evidence verification? |
 | [Durable research state](research-state.md) | Why does SQLite own human research while DuckDB owns rebuildable acceleration? |
 | [Research notebook authority](research-notebooks.md) | How do immutable human-authored revisions, exact evidence references, verification, and plain-text publication work? |
 | [Living Research Dossiers](research-dossiers.md) | Which subsequent project, qualitative and citation capabilities are planned? |
@@ -127,7 +128,7 @@ Saved searches live in authoritative SQLite because they are authored intent. Th
 evidence scope does not. Replaying a saved search re-resolves the current corpus and current
 research relationships.
 
-The notebook first-slice candidate uses a separate authoritative SQLite extension and immutable revisions rather than an evidence note with a nullable anchor. NotebookService retains exact-generation evidence references; notebook writes bypass the existing note outbox and are not indexed by the DuckDB research projection. This keeps human synthesis distinct from an attached observation about exact canonical coordinates.
+The first notebook slice uses a separate authoritative SQLite extension and immutable revisions rather than an evidence note with a nullable anchor. NotebookService retains exact-generation evidence references; notebook writes bypass the existing note outbox and are not indexed by the DuckDB research projection. This keeps human synthesis distinct from an attached observation about exact canonical coordinates.
 
 ## Desktop presentation does not rename authority
 

@@ -10,7 +10,7 @@ letting them meet through exact evidence coordinates.
 
 ## What counts as a note today?
 
-An **evidence note** is the anchored note object. The notebook first-slice candidate adds a separate freeform document primitive; it does not make evidence-note anchors optional.
+An **evidence note** is the anchored note object. The notebook first slice adds a separate freeform document primitive; it does not make evidence-note anchors optional.
 
 A `ResearchNote` always has:
 
@@ -39,7 +39,7 @@ Keeping those roles explicit matters for export, deletion, backup, search, and p
 
 ### Freeform research notebooks (first slice)
 
-The unmerged #308 implementation candidate adds notebooks as **a second human knowledge primitive**, not an evidence note with a nullable anchor. Write a standalone journal entry, then optionally attach the exact evidence of an existing note. The saved reference owns the original canonical identity, selected time range and verified complete segment text; later edits, deletion or re-anchoring of the note do not silently move that reference.
+The integrated #308 first slice adds notebooks as **a second human knowledge primitive**, not an evidence note with a nullable anchor. Write a standalone journal entry, then optionally attach the exact evidence of an existing note. The saved reference owns the original canonical identity, selected time range and verified complete segment text; later edits, deletion or re-anchoring of the note do not silently move that reference.
 
 A notebook save or attachment commits a new immutable revision; older revisions are read-only. Notebook text and references remain in the same authoritative SQLite file as existing research, but do not participate in the notebook-independent note projection journal. The first slice includes manual plain-text publication. It is not a portable research bundle, formal academic citation style, rich-text editor or notebook search index.
 
