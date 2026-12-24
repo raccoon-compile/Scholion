@@ -144,6 +144,86 @@ def test_rebuild_discovers_known_canonical_and_skips_unrelated_output_json(
     assert match.source_path == str(source.resolve())
 
 
+@pytest.mark.parametrize("use_directory", [False, True])
+def test_rebuild_keeps_existing_external_canonical_across_invocations(
+    tmp_path: Path, use_directory: bool
+) -> None:
+    source = tmp_path / "audio.wav"
+    source.write_bytes(b"audio")
+    canonical = tmp_path / "canon" / "interview.json"
+    _write_canonical(canonical, job_id="external", source=source)
+    service = _service(tmp_path)
+    service.rebuild((canonical.parent if use_directory else canonical,))
+    service.index.close()
+
+    # A fresh invocation must re-read canonical bytes, not carry old search rows.
+    service = _service(tmp_path)
+    _write_canonical(canonical, job_id="external", source=source, text="new evidence")
+    canonical_bytes = canonical.read_bytes()
+    report = service.rebuild()
+
+    assert report.indexed_documents == 1
+    assert service.search(SearchQuery("housing")) == ()
+    assert service.search(SearchQuery("new"))[0].document_id == "external"
+    assert canonical.read_bytes() == canonical_bytes
+
+
+def test_rebuild_adds_explicit_paths_and_drops_only_missing_tracked_files(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "audio.wav"
+    source.write_bytes(b"audio")
+    keep = tmp_path / "canon" / "keep.json"
+    missing = tmp_path / "canon" / "missing.json"
+    new = tmp_path / "other" / "new.json"
+    _write_canonical(keep, job_id="keep", source=source)
+    _write_canonical(missing, job_id="missing", source=source)
+    service = _service(tmp_path)
+    service.rebuild((keep.parent,))
+    missing.unlink()
+    _write_canonical(new, job_id="new", source=source)
+
+    report = service.rebuild((new,))
+
+    assert report.indexed_documents == 2
+    assert {item.document_id for item in service.documents()} == {"keep", "new"}
+
+
+def test_rebuild_fails_closed_for_invalid_tracked_external_canonical(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "audio.wav"
+    source.write_bytes(b"audio")
+    canonical = tmp_path / "canon" / "interview.json"
+    _write_canonical(canonical, job_id="external", source=source)
+    service = _service(tmp_path)
+    service.rebuild((canonical.parent,))
+    canonical.write_text("not json")
+
+    with pytest.raises(TranscriptLibraryBuildError, match="known canonical"):
+        service.rebuild()
+
+    assert service.search(SearchQuery("housing"))[0].document_id == "external"
+
+
+def test_rebuild_rejects_duplicate_of_previously_indexed_external_canonical(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "audio.wav"
+    source.write_bytes(b"audio")
+    canonical = tmp_path / "canon" / "interview.json"
+    _write_canonical(canonical, job_id="external", source=source)
+    service = _service(tmp_path)
+    service.rebuild((canonical,))
+    duplicate = tmp_path / "copy.json"
+    duplicate.write_bytes(canonical.read_bytes())
+
+    with pytest.raises(TranscriptLibraryBuildError, match="Duplicate"):
+        service.rebuild((duplicate,))
+
+    assert service.documents()[0].canonical_path == str(canonical.resolve())
+
+
 def test_rebuild_of_known_canonical_fails_closed_and_preserves_old_index(
     tmp_path: Path,
 ) -> None:

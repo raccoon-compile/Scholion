@@ -151,6 +151,10 @@ Incremental refresh is the normal maintenance path. It does not make full rebuil
 Use `library rebuild` when the derived lexical database is absent, damaged, incompatible,
 or deliberately being regenerated under a new projection/tokenization contract. Rebuild
 re-reads the discoverable canonical corpus and replaces the disposable index atomically.
+It includes still-present files tracked by a readable lexical index, just like refresh.
+Additional paths extend that corpus; they are not persisted as directory permissions.
+If the lexical index is lost or unreadable, recreate it if necessary and supply any
+external paths not discoverable through lifecycle records or the configured output directory.
 
 The custody hierarchy does not change:
 

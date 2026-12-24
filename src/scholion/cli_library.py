@@ -597,7 +597,11 @@ def register_library_commands(
             list[Path] | None,
             typer.Argument(
                 metavar="[PATH]...",
-                help="Optional canonical transcript file(s) or directories to include.",
+                help=(
+                    "Additional canonical transcript files or directories. Existing "
+                    "indexed files are retained if present. Supply external paths "
+                    "again to discover new files or recover a lost index."
+                ),
             ),
         ] = None,
         json_output: bool = typer.Option(False, "--json"),
@@ -720,7 +724,11 @@ def register_library_commands(
             list[Path] | None,
             typer.Argument(
                 metavar="[PATH]...",
-                help="Optional canonical transcript file(s) or directories to include.",
+                help=(
+                    "Additional canonical transcript files or directories. Existing "
+                    "indexed files are retained if present. Supply external paths "
+                    "again to discover new files or recover a lost index."
+                ),
             ),
         ] = None,
         json_output: bool = typer.Option(False, "--json"),
