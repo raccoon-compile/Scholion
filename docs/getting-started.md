@@ -139,6 +139,10 @@ scholion library search "housing insecurity"
 scholion library find "housing affordability" --context-segments 1
 ```
 
+Use `library refresh` for routine updates. Rebuild re-reads all discoverable canonical
+files, including still-present files already in the index. Supply external directories
+again to discover new files or recover an index that has been lost.
+
 In the desktop **Library**, search transcripts, notes, tags, and collections. A transcript result can open either **Open transcript passage** for exact verified context/playback or **Transcript tools** for transcript/speaker management on that exact canonical generation.
 
 ## 5. Play the verified source

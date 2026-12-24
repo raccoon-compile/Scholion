@@ -186,6 +186,10 @@ uv run scholion library rebuild
 uv run scholion library search "housing insecurity"
 ```
 
+Both lexical rebuild and embedding build retain still-present canonical files tracked
+in the lexical index. Supply external directories again to discover new files or recover
+a lost index.
+
 The current semantic foundation expects a compatible Sentence Transformers runtime and a
 local immutable Multilingual E5 Small snapshot.
 

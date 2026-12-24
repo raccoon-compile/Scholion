@@ -169,6 +169,21 @@ def test_semantic_rebuild_uses_same_canonical_corpus_and_hybrid_response(
     assert response.results[0].canonical_sha256 is not None
 
 
+def test_semantic_rebuild_keeps_existing_external_canonical(tmp_path: Path) -> None:
+    service, provider, canonical = _service(tmp_path)
+    external = tmp_path / "canon" / "interview.json"
+    external.parent.mkdir()
+    canonical.rename(external)
+    service.rebuild((external.parent,))
+
+    report = service.rebuild_semantic(provider)
+    response = service.retrieve(SearchQuery("housing"), mode=RetrievalMode.HYBRID)
+
+    assert report.indexed_documents == 1
+    assert report.indexed_chunks == 1
+    assert response.results[0].canonical_path == str(external.resolve())
+
+
 def test_non_e5_provider_contract_is_accepted_by_library_core(tmp_path: Path) -> None:
     service, provider, _ = _service(tmp_path)
 

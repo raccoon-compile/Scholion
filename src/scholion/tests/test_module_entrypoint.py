@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -53,6 +54,62 @@ def test_real_init_json_keeps_logs_on_standard_error(tmp_path) -> None:
     assert "File operation completed" not in result.stdout
     assert "File operation completed" in result.stderr
     assert str(tmp_path) not in result.stderr
+
+
+def test_real_library_rebuild_keeps_imported_canonical_searchable(tmp_path) -> None:
+    directory = tmp_path / "canon"
+    directory.mkdir()
+    canonical = directory / "interview.json"
+    canonical.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "job_id": "external",
+                "source": {"sha256": "0" * 64, "size_bytes": 4, "modified_ns": 1},
+                "detected_language": "en",
+                "segments": [
+                    {
+                        "segment_id": "segment-1",
+                        "start_seconds": 1.25,
+                        "end_seconds": 2.5,
+                        "text": "housing evidence",
+                        "language": "en",
+                    }
+                ],
+            }
+        )
+    )
+    canonical_bytes = canonical.read_bytes()
+    environment = {
+        **os.environ,
+        "SCHOLION_STATE_DIR": str(tmp_path / "state"),
+        "SCHOLION_CACHE_DIR": str(tmp_path / "cache"),
+        "SCHOLION_MODEL_DIR": str(tmp_path / "cache" / "models"),
+        "SCHOLION_OUTPUT_DIR": str(tmp_path / "output"),
+    }
+
+    def invoke(*args: str):
+        result = subprocess.run(
+            [sys.executable, "-m", "scholion", "library", *args, "--json"],
+            capture_output=True,
+            check=False,
+            text=True,
+            env=environment,
+            cwd=tmp_path,
+        )
+        assert result.returncode == 0, result.stderr
+        return json.loads(result.stdout)
+
+    assert invoke("rebuild", "canon")["indexed_documents"] == 1
+    assert invoke("rebuild")["indexed_documents"] == 1
+    results = invoke("search", "housing")
+    assert results["result_count"] == 1
+    assert (
+        results["results"][0]["canonical_sha256"]
+        == hashlib.sha256(canonical_bytes).hexdigest()
+    )
+    assert results["results"][0]["start_seconds"] == 1.25
+    assert canonical.read_bytes() == canonical_bytes
 
 
 @pytest.mark.skipif(shutil.which("ffprobe") is None, reason="ffprobe is unavailable")

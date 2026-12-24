@@ -159,7 +159,7 @@ class TranscriptLibraryService:
             self._resolved_path(document.canonical_path): document
             for document in existing.values()
         }
-        candidates = self._refresh_candidates(existing, additional_paths)
+        candidates = self._discover_tracked(existing, additional_paths)
         loaded, unchanged, skipped = self._load_refresh_candidates(
             candidates,
             existing,
@@ -310,7 +310,10 @@ class TranscriptLibraryService:
     def _load_transcripts(
         self, additional_paths: tuple[Path, ...]
     ) -> tuple[tuple[IndexedTranscript, ...], int]:
-        candidates = self._discover(additional_paths)
+        existing_documents = {
+            document.document_id: document for document in self.index.documents()
+        }
+        candidates = self._discover_tracked(existing_documents, additional_paths)
         transcripts: dict[str, IndexedTranscript] = {}
         skipped = 0
         for candidate in candidates:
@@ -508,11 +511,12 @@ class TranscriptLibraryService:
             ) from exc
         return semantic_invalidated
 
-    def _refresh_candidates(
+    def _discover_tracked(
         self,
         existing: dict[str, IndexedDocument],
         additional_paths: tuple[Path, ...],
     ) -> tuple[_Candidate, ...]:
+        """Include still-present indexed files, without remembering scan directories."""
         candidates = {
             candidate.canonical_path: candidate
             for candidate in self._discover(additional_paths)

@@ -97,15 +97,20 @@ DuckDB semantic index            disposable
 DuckDB research projection       disposable
 ```
 
-The transcript library discovers canonical JSON from three sources:
+The transcript library discovers canonical JSON from four sources:
 
 1. completed Scholion lifecycle records that point to an existing canonical artifact;
-2. the configured Scholion output directory; and
-3. file or directory paths explicitly supplied to `scholion library rebuild`.
+2. the configured Scholion output directory;
+3. file or directory paths explicitly supplied to `scholion library rebuild`; and
+4. still-present canonical files already tracked by the readable lexical index.
 
-An explicit file is treated strictly: if it is claimed as a canonical transcript but
+Additional paths extend discovery rather than replace the previously indexed corpus.
+A rebuild re-reads every discovered canonical file; it does not reuse indexed text.
+Explicitly supplied directories are not remembered by this command: supply them again
+to discover new files there, or to recover external imports if the index has been lost.
+An explicit file or a previously indexed file is treated strictly: if it is present but
 cannot be loaded, rebuild fails rather than pretending it was harmless noise. Directory
-scans may skip unrelated JSON files that are not Scholion canonical transcripts.
+scans may skip unrelated, untracked JSON files that are not Scholion canonical transcripts.
 
 ## Why would a user ever rescan the transcripts?
 
@@ -138,13 +143,16 @@ to become a second authority about whether the evidence still exists.
 
 Moving a canonical transcript outside the configured output directory may require adding
 its new directory explicitly when rebuilding unless Scholion already knows the artifact
-through durable job lifecycle state.
+through durable job lifecycle state. A tracked file that no longer exists is omitted;
+a previously indexed file that still exists at its known path remains discoverable.
 
 ### A rebuildable database was deleted, damaged, or became incompatible
 
 Lexical, semantic, and research DuckDB files are not unique user knowledge. If one is
 missing or cannot be trusted, Scholion can rebuild it from authoritative evidence/state
-instead of attempting heroic in-place repair.
+instead of attempting heroic in-place repair. If the lexical database cannot be read,
+restore or recreate the derived database and resupply any external files or directories
+not discoverable through lifecycle records or the configured output directory.
 
 ### Search/index implementation changed
 
