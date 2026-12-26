@@ -366,3 +366,354 @@ def test_bounded_file_read_does_not_load_remaining_bytes(tmp_path: Path) -> None
 
 def test_no_punctuated_parenthetical_expansion() -> None:
     assert not tuple(abbreviation_spans("NLP (natural language processing; unrelated)"))
+
+
+def _glossary_json(tmp_path: Path, entries: list[dict]) -> Path:
+    path = tmp_path / "reviewed.json"
+    path.write_text(
+        json.dumps(
+            {"schema_version": 1, "glossary_id": "research-terms", "entries": entries}
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _entry(entry_id: str = "nlp-computing", **overrides: object) -> dict:
+    return {
+        "entry_id": entry_id,
+        "short": "NLP",
+        "long": "natural language processing",
+    } | overrides
+
+
+def _load_glossary(path: Path):
+    from scholion.library.corpus_glossary import load_reviewed_glossary
+
+    return load_reviewed_glossary(path, _store())
+
+
+def test_reviewed_glossary_distinguishes_mentions_from_observed_definitions(
+    tmp_path: Path,
+) -> None:
+    a = _doc(
+        tmp_path,
+        "a",
+        ("Natural language processing (NLP). NLP and nlp. SNLP", "en"),
+        ("NLP", "fr"),
+    )
+    b = _doc(tmp_path, "b", ("NLP", "en"))
+    path = _glossary_json(
+        tmp_path,
+        [
+            _entry(aliases=["nlp"], languages=["en"]),
+            _entry(
+                "nlp-psychology",
+                long="neuro-linguistic programming",
+                document_ids=["a"],
+                languages=["en"],
+            ),
+            _entry("unused", short="XYZ", long="unrelated private glossary entry"),
+        ],
+    )
+    before = path.read_bytes()
+    glossary = _load_glossary(path)
+    request = CorpusAnalysisRequest(("b", "a"), CorpusMethod.ABBREVIATIONS)
+    report = analyze_corpus((a, b), request, _store(), reviewed_glossary=glossary)
+    assert report == analyze_corpus(
+        (b, a), request, _store(), reviewed_glossary=glossary
+    )
+    assert report.total_matches == 1
+    assert report.results[0].key == ("NLP", "natural language processing")
+    assert report.glossary_total_mentions == 4
+    assert report.glossary_eligible_results == 3
+    summary = {
+        (row.surface, row.entry_ids): (row.count, row.document_count, row.ambiguous)
+        for row in report.glossary_mentions
+    }
+    assert summary == {
+        ("NLP", ("nlp-computing", "nlp-psychology")): (2, 1, True),
+        ("NLP", ("nlp-computing",)): (1, 1, False),
+        ("nlp", ("nlp-computing",)): (1, 1, False),
+    }
+    assert report.reviewed_glossary is not None
+    assert report.reviewed_glossary.sha256 == hashlib.sha256(before).hexdigest()
+    assert report.reviewed_glossary.entry_count == 3
+    assert [entry.entry_id for entry in report.glossary_references] == [
+        "nlp-computing",
+        "nlp-psychology",
+    ]
+    for mention in report.glossary_mentions:
+        assert mention.example.surface == mention.surface
+        mention.example.verify(EvidenceLocator(_store()))
+    assert path.read_bytes() == before
+    with pytest.raises(ValueError, match="only to abbreviation"):
+        analyze_corpus(
+            (a, b), CorpusAnalysisRequest(("a",)), _store(), reviewed_glossary=glossary
+        )
+
+
+def test_glossary_scope_never_guesses_lowercase_or_unknown_language(
+    tmp_path: Path,
+) -> None:
+    a = _doc(tmp_path, "a", ("nlp NLP NLP's", "en"), ("NLP", "fr"))
+    glossary = _load_glossary(_glossary_json(tmp_path, [_entry(languages=["en"])]))
+    report = analyze_corpus(
+        (a,),
+        CorpusAnalysisRequest(("a",), CorpusMethod.ABBREVIATIONS),
+        _store(),
+        reviewed_glossary=glossary,
+    )
+    assert report.total_matches == 0
+    assert report.glossary_total_mentions == 1
+    assert report.glossary_mentions[0].surface == "NLP"
+
+
+def test_glossary_result_limit_and_min_support_are_not_sampling(tmp_path: Path) -> None:
+    a = _doc(tmp_path, "a", ("NLP NLP ABC XYZ", "en"))
+    glossary = _load_glossary(
+        _glossary_json(
+            tmp_path,
+            [
+                _entry(),
+                _entry("abc", short="ABC", long="another phrase"),
+                _entry("xyz", short="XYZ", long="another term"),
+            ],
+        )
+    )
+    request = CorpusAnalysisRequest(
+        ("a",), CorpusMethod.ABBREVIATIONS, limit=1, min_support=2
+    )
+    report = analyze_corpus((a,), request, _store(), reviewed_glossary=glossary)
+    assert report.glossary_total_mentions == 4
+    assert report.glossary_eligible_results == 1
+    assert len(report.glossary_mentions) == 1
+    assert report.glossary_mentions[0].count == 2
+    assert [ref.entry_id for ref in report.glossary_references] == ["nlp-computing"]
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        [_entry(), _entry()],
+        [_entry(), _entry("different-id")],
+        [_entry(short="nlp")],
+        [_entry(entry_id="bad id")],
+        [_entry(long=" ")],
+        [_entry(long="bad\nline")],
+        [_entry(aliases=["NLP"])],
+        [_entry(aliases=["nlp", "nlp"])],
+        [_entry(aliases=["N L P"])],
+        [_entry(languages=["", "en"])],
+        [_entry(document_ids=["a", "a"])],
+        [_entry(extra="secret-field")],
+        [_entry(f"e{i}", long=f"definition {i}") for i in range(17)],
+        [],
+    ],
+)
+def test_invalid_reviewed_glossary_refused(tmp_path: Path, entries: list[dict]) -> None:
+    with pytest.raises(ValueError):
+        _load_glossary(_glossary_json(tmp_path, entries))
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"schema_version":1,"schema_version":2,"glossary_id":"x","entries":[]}',
+        b'{"schema_version":true,"glossary_id":"x","entries":[]}',
+        b"invalid secret",
+        b"",
+        b" " * (256 * 1024 + 1),
+    ],
+)
+def test_glossary_bounded_parse_and_privacy(tmp_path: Path, payload: bytes) -> None:
+    path = tmp_path / "reviewed.json"
+    path.write_bytes(payload)
+    with pytest.raises(ValueError) as error:
+        _load_glossary(path)
+    assert "secret" not in str(error.value)
+
+
+def test_glossary_work_and_candidate_limits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a = _doc(tmp_path, "a", ("NLP ABC", "en"))
+    glossary = _load_glossary(
+        _glossary_json(
+            tmp_path, [_entry(), _entry("abc", short="ABC", long="another phrase")]
+        )
+    )
+    request = CorpusAnalysisRequest(("a",), CorpusMethod.ABBREVIATIONS)
+    with monkeypatch.context() as mx:
+        mx.setattr(corpus_analysis, "_MAX_WORK", 5)
+        with pytest.raises(ValueError, match="work ceiling"):
+            analyze_corpus((a,), request, _store(), reviewed_glossary=glossary)
+    monkeypatch.setattr(corpus_analysis, "_MAX_VOCABULARY", 1)
+    with pytest.raises(ValueError, match="candidate analysis"):
+        analyze_corpus((a,), request, _store(), reviewed_glossary=glossary)
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "short", "long"),
+    [
+        (
+            "Natural language processing abbreviated as NLP",
+            "en",
+            "NLP",
+            "Natural language processing",
+        ),
+        (
+            "NLP is an acronym for natural language processing",
+            "en-US",
+            "NLP",
+            "natural language processing",
+        ),
+        (
+            "intelligence artificielle, ou IA",
+            "fr-CA",
+            "IA",
+            "intelligence artificielle",
+        ),
+        (
+            "IA signifie intelligence artificielle.",
+            "fr",
+            "IA",
+            "intelligence artificielle",
+        ),
+        ("AI (artificial intelligence)", None, "AI", "artificial intelligence"),
+        (
+            "Before. Natural language processing (NLP).",
+            "en",
+            "NLP",
+            "Natural language processing",
+        ),
+        (
+            "Review. National Research Council (NRC).",
+            "en",
+            "NRC",
+            "National Research Council",
+        ),
+    ],
+)
+def test_language_specific_cues_and_alignment(
+    text: str, language: str | None, short: str, long: str
+) -> None:
+    (item,) = tuple(abbreviation_spans(text, language=language))
+    assert (item.short, item.long) == (short, long)
+    assert item.start >= 0
+    assert item.end <= len(text)
+    span = text[item.start : item.end]
+    assert short in span and long in span
+
+
+@pytest.mark.parametrize(
+    ("text", "language"),
+    [
+        ("IA signifie intelligence artificielle", "en"),
+        ("NLP stands for natural language processing", None),
+        ("NLP stands for natural language processing", "fr"),
+        ("NLP (natural language processing cake)", "en"),
+        ("unnatural_language processing (NLP)", "en"),
+        ("NLP (natural language processing; unrelated)", "en"),
+    ],
+)
+def test_unlicensed_cues_and_false_alignment_rejected(
+    text: str, language: str | None
+) -> None:
+    assert not tuple(abbreviation_spans(text, language=language))
+
+
+def test_analysis_boundary_invariants(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = _doc(tmp_path, "a", ("p" * 100 + " rent " + "s" * 100, "en"))
+    report = analyze_corpus(
+        (doc,), CorpusAnalysisRequest(("a",), CorpusMethod.KWIC, query="rent"), _store()
+    )
+    span = report.results[0].example
+    assert span.left == "p" * 79 + " "
+    assert span.right == " " + "s" * 79
+    assert span.start == 101 and span.end == 105
+    assert report.results[0].count == report.results[0].document_count == 1
+    for forged in (
+        replace(span, left=""),
+        replace(span, right=""),
+        replace(span, start=span.end, surface=""),
+        replace(span, start=-1),
+    ):
+        with pytest.raises(EvidenceNavigationError):
+            forged.verify(EvidenceLocator(_store()))
+    with pytest.raises(EvidenceNavigationError, match="ambiguous"):
+        analyze_corpus((doc, doc), CorpusAnalysisRequest(("a",)), _store())
+    monkeypatch.setattr(corpus_analysis, "_MAX_TOKEN_CHARS", 100)
+    monkeypatch.setattr(corpus_analysis, "_MAX_TOKENS", 3)
+    monkeypatch.setattr(
+        corpus_analysis, "_MAX_FILE_BYTES", Path(doc.canonical_path).stat().st_size
+    )
+    monkeypatch.setattr(
+        corpus_analysis, "_MAX_TOTAL_BYTES", Path(doc.canonical_path).stat().st_size
+    )
+    monkeypatch.setattr(corpus_analysis, "_MAX_WORK", 6)
+    assert (
+        analyze_corpus((doc,), CorpusAnalysisRequest(("a",)), _store()).token_count == 3
+    )
+
+
+def test_request_exact_upper_and_lower_bounds() -> None:
+    assert (
+        len(
+            CorpusAnalysisRequest(
+                tuple(str(i) for i in range(100)), ngram=3, limit=1000
+            ).document_ids
+        )
+        == 100
+    )
+    assert CorpusAnalysisRequest(("a",)).limit == 100
+    assert CorpusAnalysisRequest(
+        ("a",), CorpusMethod.KWIC, query=("x " * 9 + "x").ljust(512)
+    ).query
+    for kwargs in (
+        {"document_ids": tuple(str(i) for i in range(101))},
+        {"ngram": 0},
+        {"limit": 1001},
+        {"method": CorpusMethod.KWIC, "query": "x" * 513},
+        {"method": CorpusMethod.KWIC, "query": "x " * 11},
+    ):
+        with pytest.raises(ValueError):
+            CorpusAnalysisRequest(**({"document_ids": ("a",)} | kwargs))
+
+
+def test_dispersion_breaks_equal_count_ties(tmp_path: Path) -> None:
+    a = _doc(tmp_path, "a", ("alpha alpha zeta", "en"))
+    b = _doc(tmp_path, "b", ("zeta", "en"))
+    report = analyze_corpus((a, b), CorpusAnalysisRequest(("a", "b")), _store())
+    assert [(row.key, row.count, row.document_count) for row in report.results] == [
+        (("zeta",), 2, 2),
+        (("alpha",), 2, 1),
+    ]
+
+
+def test_glossary_cli_integration(tmp_path: Path) -> None:
+    doc = _doc(tmp_path, "a", ("NLP", "en"))
+    glossary_path = _glossary_json(tmp_path, [_entry()])
+    container = Mock()
+    container.file_manager.return_value = _store()
+    container.transcript_library.return_value.documents.return_value = (doc,)
+    app = typer.Typer()
+    register_library_commands(app, lambda _: container)
+    runner = CliRunner()
+    args = [
+        "library",
+        "analyze",
+        "--transcript",
+        "a",
+        "--reviewed-glossary",
+        str(glossary_path),
+    ]
+    result = runner.invoke(app, [*args, "--method", "abbreviations"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    assert payload["glossary_mentions"][0]["entry_ids"] == ["nlp-computing"]
+    assert payload["total_matches"] == 0
+    invalid = runner.invoke(app, args)
+    assert invalid.exit_code == 2

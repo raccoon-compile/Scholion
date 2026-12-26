@@ -21,6 +21,7 @@ from scholion.library.corpus_analysis import (
     CorpusMethod,
     analyze_corpus,
 )
+from scholion.library.corpus_glossary import load_reviewed_glossary
 from scholion.library.evidence import (
     EvidenceContextSegment,
     EvidenceLocation,
@@ -592,6 +593,13 @@ def _register_analysis_command(
         ngram: int = typer.Option(1, "--ngram", min=1, max=3),
         limit: int = typer.Option(100, "--limit", min=1, max=1000),
         min_support: int = typer.Option(1, "--min-support", min=1),
+        reviewed_glossary: Annotated[
+            Path | None,
+            typer.Option(
+                "--reviewed-glossary",
+                help="Explicit user-reviewed glossary JSON; abbreviation analysis only.",
+            ),
+        ] = None,
     ) -> None:
         """Emit a bounded, local, model-free corpus analysis as JSON."""
         try:
@@ -605,10 +613,21 @@ def _register_analysis_command(
                 min_support,
             )
             container = container_factory(_root_context(context))
+            if reviewed_glossary is not None and method != CorpusMethod.ABBREVIATIONS:
+                raise ValueError(
+                    "Reviewed glossary applies only to abbreviation analysis"
+                )
+            file_manager = container.file_manager()
+            glossary = (
+                None
+                if reviewed_glossary is None
+                else load_reviewed_glossary(reviewed_glossary, file_manager)
+            )
             report = analyze_corpus(
                 container.transcript_library().documents(),
                 request,
-                container.file_manager(),
+                file_manager,
+                reviewed_glossary=glossary,
             )
         except Exception as exc:
             _handle_error(exc)

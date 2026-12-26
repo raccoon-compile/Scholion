@@ -12,13 +12,14 @@ from pathlib import Path
 
 from scholion.core.file_manager_facade import FileManagerFacade
 from scholion.library.corpus_acronyms import abbreviation_spans
+from scholion.library.corpus_glossary import GlossaryLookup, ReviewedGlossary
 from scholion.library.errors import EvidenceNavigationError, TranscriptProjectionError
 from scholion.library.evidence import EvidenceAnchor, EvidenceLocator
 from scholion.library.index import IndexedDocument, IndexedSegment, IndexedTranscript
 from scholion.library.projection import load_indexed_transcript
-from scholion.library.text import lexical_token_spans, lexical_tokens
+from scholion.library.text import LexicalToken, lexical_token_spans, lexical_tokens
 
-METHOD_VERSION = "corpus-lexical-v1"
+METHOD_VERSION = "corpus-lexical-v2"
 _MAX_DOCUMENTS = 100
 _MAX_FILE_BYTES = 16 * 1024 * 1024
 _MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -128,6 +129,33 @@ class CorpusObservation:
 
 
 @dataclass(frozen=True, slots=True)
+class GlossaryMention:
+    """A literal transcript mention with possible supplied meanings, not a definition."""
+
+    surface: str
+    entry_ids: tuple[str, ...]
+    count: int
+    document_count: int
+    example: CorpusSpan
+    ambiguous: bool
+
+
+@dataclass(frozen=True, slots=True)
+class GlossaryReceipt:
+    glossary_id: str
+    sha256: str
+    schema_version: int
+    entry_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class GlossaryReference:
+    entry_id: str
+    short: str
+    long: str
+
+
+@dataclass(frozen=True, slots=True)
 class CorpusAnalysisReport:
     request: CorpusAnalysisRequest
     method_version: str
@@ -141,6 +169,11 @@ class CorpusAnalysisReport:
     total_matches: int
     eligible_results: int
     results: tuple[CorpusObservation, ...]
+    reviewed_glossary: GlossaryReceipt | None = None
+    glossary_references: tuple[GlossaryReference, ...] = ()
+    glossary_total_mentions: int = 0
+    glossary_eligible_results: int = 0
+    glossary_mentions: tuple[GlossaryMention, ...] = ()
 
 
 @dataclass(slots=True)
@@ -169,6 +202,12 @@ class _State:
     excluded_segments: int = 0
     eligible_documents: int = 0
     work: int = 0
+    glossary_lookup: GlossaryLookup | None = None
+    glossary_aggregates: dict[tuple[str, tuple[str, ...]], _Aggregate] = field(
+        default_factory=dict
+    )
+    glossary_work: int = 0
+    glossary_match_count: int = 0
 
 
 def _selected_documents(
@@ -254,8 +293,44 @@ def _span(
     )
 
 
+def _check_vocabulary(state: _State) -> None:
+    if len(state.aggregates) + len(state.glossary_aggregates) >= _MAX_VOCABULARY:
+        raise ValueError("Scope exceeds the 50,000-candidate analysis ceiling")
+
+
+def _observe_glossary(
+    doc: IndexedDocument,
+    segment: IndexedSegment,
+    tokens: tuple[LexicalToken, ...],
+    state: _State,
+) -> None:
+    lookup = state.glossary_lookup
+    if lookup is None:
+        return
+    for token in tokens:
+        entries, comparisons = lookup.candidates(
+            token.surface, doc.document_id, segment.language
+        )
+        state.glossary_work += 1 + comparisons
+        if state.opportunities + state.match_count + state.glossary_work > _MAX_WORK:
+            raise ValueError("Scope exceeds the bounded analysis work ceiling")
+        if not entries:
+            continue
+        state.glossary_match_count += 1
+        key = (token.surface, entries)
+        if key not in state.glossary_aggregates:
+            _check_vocabulary(state)
+            state.glossary_aggregates[key] = _Aggregate(
+                _span(doc, segment, token.start, token.end), None
+            )
+        state.glossary_aggregates[key].increment(doc.document_id)
+
+
 def _candidate_spans(
-    segment: IndexedSegment, request: CorpusAnalysisRequest, state: _State
+    doc: IndexedDocument,
+    segment: IndexedSegment,
+    request: CorpusAnalysisRequest,
+    state: _State,
 ) -> Iterator[tuple[tuple[str, ...], int, int, str | None]]:
     tokens = tuple(lexical_token_spans(segment.text))
     if any(len(token.surface) > _MAX_TOKEN_CHARS for token in tokens):
@@ -265,7 +340,8 @@ def _candidate_spans(
         raise ValueError("Scope exceeds the 250,000-token analysis ceiling")
     if request.method == CorpusMethod.ABBREVIATIONS:
         state.opportunities += len(tokens)
-        for item in abbreviation_spans(segment.text):
+        _observe_glossary(doc, segment, tokens, state)
+        for item in abbreviation_spans(segment.text, language=segment.language):
             yield (item.short, item.long.casefold()), item.start, item.end, item.rule
         return
     query = lexical_tokens(request.query)
@@ -290,7 +366,7 @@ def _observe(
         raise TranscriptProjectionError(
             "Segment exceeds analysis bounds or has non-finite timing"
         )
-    for key, start, end, rule in _candidate_spans(segment, request, state):
+    for key, start, end, rule in _candidate_spans(doc, segment, request, state):
         state.match_count += 1
         if request.method == CorpusMethod.KWIC:
             if len(state.matches) < request.limit:
@@ -299,8 +375,7 @@ def _observe(
                 )
             continue
         if key not in state.aggregates:
-            if len(state.aggregates) >= _MAX_VOCABULARY:
-                raise ValueError("Scope exceeds the 50,000-candidate analysis ceiling")
+            _check_vocabulary(state)
             state.aggregates[key] = _Aggregate(_span(doc, segment, start, end), rule)
         state.aggregates[key].increment(doc.document_id)
 
@@ -319,7 +394,7 @@ def _collect(
         eligible = True
         state.eligible_segments += 1
         _observe(doc, segment, request, state)
-        state.work = state.opportunities + state.match_count
+        state.work = state.opportunities + state.match_count + state.glossary_work
         if state.work > _MAX_WORK:
             raise ValueError("Scope exceeds the bounded analysis work ceiling")
     state.eligible_documents += int(eligible)
@@ -350,14 +425,64 @@ def _results(
     return len(rows), tuple(rows[: request.limit])
 
 
+def _glossary_results(
+    request: CorpusAnalysisRequest, state: _State
+) -> tuple[int, tuple[GlossaryMention, ...]]:
+    rows = [
+        GlossaryMention(
+            surface,
+            entry_ids,
+            value.count,
+            value.document_count,
+            value.example,
+            len(entry_ids) > 1,
+        )
+        for (surface, entry_ids), value in state.glossary_aggregates.items()
+        if value.count >= request.min_support
+    ]
+    rows.sort(
+        key=lambda row: (-row.count, -row.document_count, row.surface, row.entry_ids)
+    )
+    return len(rows), tuple(rows[: request.limit])
+
+
+def _glossary_provenance(
+    glossary: ReviewedGlossary | None, mentions: tuple[GlossaryMention, ...]
+) -> tuple[GlossaryReceipt | None, tuple[GlossaryReference, ...]]:
+    if glossary is None:
+        return None, ()
+    used = {entry_id for mention in mentions for entry_id in mention.entry_ids}
+    return (
+        GlossaryReceipt(
+            glossary.glossary_id,
+            glossary.sha256,
+            glossary.schema_version,
+            len(glossary.entries),
+        ),
+        tuple(
+            GlossaryReference(entry.entry_id, entry.short, entry.long)
+            for entry in sorted(glossary.entries, key=lambda item: item.entry_id)
+            if entry.entry_id in used
+        ),
+    )
+
+
 def analyze_corpus(
     documents: tuple[IndexedDocument, ...],
     request: CorpusAnalysisRequest,
     file_manager: FileManagerFacade,
+    *,
+    reviewed_glossary: ReviewedGlossary | None = None,
 ) -> CorpusAnalysisReport:
     """Analyze explicit scope without altering canonical evidence or search state."""
     selected = _selected_documents(documents, request)
-    state = _State()
+    if reviewed_glossary is not None and request.method != CorpusMethod.ABBREVIATIONS:
+        raise ValueError("Reviewed glossary applies only to abbreviation analysis")
+    state = _State(
+        glossary_lookup=GlossaryLookup(reviewed_glossary)
+        if reviewed_glossary is not None
+        else None
+    )
     generations: list[tuple[str, str]] = []
     total_bytes = 0
     for doc in selected:
@@ -371,6 +496,10 @@ def analyze_corpus(
         json.dumps(generations, ensure_ascii=True, separators=(",", ":")).encode()
     ).hexdigest()
     eligible, results = _results(request, state)
+    glossary_eligible, glossary_mentions = _glossary_results(request, state)
+    glossary_receipt, glossary_references = _glossary_provenance(
+        reviewed_glossary, glossary_mentions
+    )
     return CorpusAnalysisReport(
         request,
         METHOD_VERSION,
@@ -384,4 +513,9 @@ def analyze_corpus(
         state.match_count,
         eligible,
         results,
+        glossary_receipt,
+        glossary_references,
+        state.glossary_match_count,
+        glossary_eligible,
+        glossary_mentions,
     )

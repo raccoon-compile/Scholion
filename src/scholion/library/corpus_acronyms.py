@@ -11,11 +11,20 @@ from scholion.library.text import lexical_token_spans
 _SHORT = r"[A-Z][A-Z0-9]{1,9}"
 _PAREN_SHORT = re.compile(rf"\(\s*(?P<short>{_SHORT})\s*\)")
 _PAREN_LONG = re.compile(rf"\b(?P<short>{_SHORT})\s*\((?P<long>[^()\r\n]{{2,160}})\)")
-_SPOKEN_SHORT = re.compile(
-    rf",\s*(?:or|also (?:called|known as))\s+(?P<short>{_SHORT})\b", re.IGNORECASE
+_EN_SHORT = re.compile(
+    rf",?\s+(?:or|also (?:called|known as)|abbreviated as|hereafter)\s+(?P<short>{_SHORT})\b",
+    re.IGNORECASE,
 )
-_SPOKEN_LONG = re.compile(
-    rf"\b(?P<short>{_SHORT})\s+(?:stands for|is short for)\s+(?P<long>[^.!?;:\r\n]{{2,160}})",
+_EN_LONG = re.compile(
+    rf"\b(?P<short>{_SHORT})\s+(?:stands for|is (?:an? acronym|short|an abbreviation) for)\s+(?P<long>[^.!?;:\r\n]{{2,160}})",
+    re.IGNORECASE,
+)
+_FR_SHORT = re.compile(
+    rf",?\s+(?:ou|aussi appel(?:é|ée)|abrégé en|en abrégé)\s+(?P<short>{_SHORT})\b",
+    re.IGNORECASE,
+)
+_FR_LONG = re.compile(
+    rf"\b(?P<short>{_SHORT})\s+(?:signifie|est (?:le sigle|l['’]abréviation) de)\s+(?P<long>[^.!?;:\r\n]{{2,160}})",
     re.IGNORECASE,
 )
 _BOUNDARY = re.compile(r"[.!?;:\n()]")
@@ -39,15 +48,16 @@ def _aligned_suffix(text: str, short: str) -> int | None:
     maximum = min(len(short) + 5, len(short) * 2)
     start = tokens[max(0, len(tokens) - maximum)].start
     cursor = tokens[-1].end - 1
+    word_starts = {token.start for token in tokens}
     for index in range(len(short) - 1, -1, -1):
         character = short[index].casefold()
         while cursor >= start:
             if text[cursor].casefold() == character and (
-                index != 0 or cursor == start or not text[cursor - 1].isalnum()
+                index != 0 or cursor in word_starts
             ):
                 break
             cursor -= 1
-        if cursor < start:
+        if cursor < start or (index == len(short) - 1 and cursor < tokens[-1].start):
             return None
         if index == 0:
             # Single-token expansions are intentionally out of scope.
@@ -108,19 +118,24 @@ def _following(text: str, match: re.Match[str], rule: str) -> AbbreviationSpan |
     return None
 
 
-def abbreviation_spans(text: str) -> Iterator[AbbreviationSpan]:
-    """Detect explicitly signalled uppercase short/long forms in one segment."""
-    for pattern, rule in (
-        (_PAREN_SHORT, "long-parenthetical-short"),
-        (_SPOKEN_SHORT, "long-or-short"),
-    ):
+def abbreviation_spans(
+    text: str, *, language: str | None = "en"
+) -> Iterator[AbbreviationSpan]:
+    """Detect explicitly signalled short/long forms; unknown languages use parentheses only."""
+    language_base = (language or "").casefold().split("-", 1)[0]
+    preceding = [(_PAREN_SHORT, "long-parenthetical-short")]
+    following = [(_PAREN_LONG, "short-parenthetical-long")]
+    if language_base == "en":
+        preceding.append((_EN_SHORT, "long-or-short"))
+        following.append((_EN_LONG, "short-stands-for-long"))
+    elif language_base == "fr":
+        preceding.append((_FR_SHORT, "long-or-short-fr"))
+        following.append((_FR_LONG, "short-stands-for-long-fr"))
+    for pattern, rule in preceding:
         for match in pattern.finditer(text):
             if candidate := _preceding(text, match, rule):
                 yield candidate
-    for pattern, rule in (
-        (_PAREN_LONG, "short-parenthetical-long"),
-        (_SPOKEN_LONG, "short-stands-for-long"),
-    ):
+    for pattern, rule in following:
         for match in pattern.finditer(text):
             if candidate := _following(text, match, rule):
                 yield candidate
