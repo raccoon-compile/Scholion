@@ -149,7 +149,7 @@ Scholion does not hand the recording path to React. The request carries only the
 
 Playback is refused when the source is missing/changed, the transcript view is stale, the coordinate is invalid, or a multi-track source cannot yet be proven to render the same embedded stream that produced the transcript. This restriction does not prevent multi-track transcription.
 
-See **[Verified native playback](native-playback.md)**.
+See **[Verified native playback](native-playback.md)**. For supported videos, explicitly build **[sampled visual context](visual-evidence.md)** from the original recording and look up a retained frame at the evidence cursor.
 
 ## 6. Use transcript and speaker tools
 

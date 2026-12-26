@@ -1,0 +1,17 @@
+# Pure tests: exercise cache schema, exact timing and retention decisions without
+# rerunning external ffmpeg for every mutant. Real media remains normal acceptance.
+[tool.poodle]
+source_folders = ["."]
+only_files = ["src/scholion/library/visual_evidence.py", "src/scholion/media/visual_frames.py"]
+file_filters = [".git/**", ".venv/**", ".poodle-temp/**", "frontend/**", "**/tests/**"]
+file_copy_filters = [".git/**", ".venv/**", ".poodle-temp/**", ".hypothesis/**", ".mypy_cache/**", ".pytest_cache/**", ".ruff_cache/**", "frontend/**", "**/__pycache__/**"]
+max_workers = 4
+min_timeout = 10
+timeout_multiplier = 3
+reporters = ["summary", "not_found"]
+
+[tool.poodle.runner_opts]
+command_line = "pytest -x --assert=plain -o pythonpath=src src/scholion/library/tests/test_visual_contract.py src/scholion/media/tests/test_visual_frames.py"
+
+[tool.poodle.runner_opts.command_line_env]
+RUN_MODE = "MUTATION"
