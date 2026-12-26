@@ -17,9 +17,9 @@ from scholion.library.errors import EvidenceNavigationError, TranscriptProjectio
 from scholion.library.evidence import EvidenceAnchor, EvidenceLocator
 from scholion.library.index import IndexedDocument, IndexedSegment, IndexedTranscript
 from scholion.library.projection import load_indexed_transcript
-from scholion.library.text import LexicalToken, lexical_token_spans, lexical_tokens
+from scholion.library.text import lexical_token_spans, lexical_tokens
 
-METHOD_VERSION = "corpus-lexical-v2"
+METHOD_VERSION = "corpus-lexical-v3"
 _MAX_DOCUMENTS = 100
 _MAX_FILE_BYTES = 16 * 1024 * 1024
 _MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -301,27 +301,25 @@ def _check_vocabulary(state: _State) -> None:
 def _observe_glossary(
     doc: IndexedDocument,
     segment: IndexedSegment,
-    tokens: tuple[LexicalToken, ...],
     state: _State,
 ) -> None:
     lookup = state.glossary_lookup
     if lookup is None:
         return
-    for token in tokens:
-        entries, comparisons = lookup.candidates(
-            token.surface, doc.document_id, segment.language
-        )
-        state.glossary_work += 1 + comparisons
-        if state.opportunities + state.match_count + state.glossary_work > _MAX_WORK:
-            raise ValueError("Scope exceeds the bounded analysis work ceiling")
-        if not entries:
-            continue
+    matches, work = lookup.scan(
+        segment.text,
+        doc.document_id,
+        segment.language,
+        _MAX_WORK - state.opportunities - state.match_count - state.glossary_work,
+    )
+    state.glossary_work += work
+    for mention in matches:
         state.glossary_match_count += 1
-        key = (token.surface, entries)
+        key = (mention.surface, mention.entry_ids)
         if key not in state.glossary_aggregates:
             _check_vocabulary(state)
             state.glossary_aggregates[key] = _Aggregate(
-                _span(doc, segment, token.start, token.end), None
+                _span(doc, segment, mention.start, mention.end), None
             )
         state.glossary_aggregates[key].increment(doc.document_id)
 
@@ -340,7 +338,7 @@ def _candidate_spans(
         raise ValueError("Scope exceeds the 250,000-token analysis ceiling")
     if request.method == CorpusMethod.ABBREVIATIONS:
         state.opportunities += len(tokens)
-        _observe_glossary(doc, segment, tokens, state)
+        _observe_glossary(doc, segment, state)
         for item in abbreviation_spans(segment.text, language=segment.language):
             yield (item.short, item.long.casefold()), item.start, item.end, item.rule
         return

@@ -46,6 +46,7 @@ from scholion.library.service import (
     LibraryRebuildReport,
     SemanticRebuildReport,
 )
+from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
 from scholion.media.time_coordinates import format_elapsed_timestamp
 
 ContainerFactory = Callable[[typer.Context], AppContainer]
@@ -600,6 +601,9 @@ def _register_analysis_command(
                 help="Explicit user-reviewed glossary JSON; abbreviation analysis only.",
             ),
         ] = None,
+        workspace_glossary_revision: Annotated[
+            int | None, typer.Option("--workspace-glossary-revision", min=1)
+        ] = None,
     ) -> None:
         """Emit a bounded, local, model-free corpus analysis as JSON."""
         try:
@@ -613,7 +617,16 @@ def _register_analysis_command(
                 min_support,
             )
             container = container_factory(_root_context(context))
-            if reviewed_glossary is not None and method != CorpusMethod.ABBREVIATIONS:
+            if (
+                reviewed_glossary is not None
+                and workspace_glossary_revision is not None
+            ):
+                raise ValueError(
+                    "Select either a glossary file or a workspace glossary revision"
+                )
+            if (
+                reviewed_glossary is not None or workspace_glossary_revision is not None
+            ) and method != CorpusMethod.ABBREVIATIONS:
                 raise ValueError(
                     "Reviewed glossary applies only to abbreviation analysis"
                 )
@@ -623,6 +636,14 @@ def _register_analysis_command(
                 if reviewed_glossary is None
                 else load_reviewed_glossary(reviewed_glossary, file_manager)
             )
+            if workspace_glossary_revision is not None:
+                glossary = (
+                    SqliteGlossaryStateStore(
+                        container.research_state_store().database_path
+                    )
+                    .read(workspace_glossary_revision)
+                    .glossary
+                )
             report = analyze_corpus(
                 container.transcript_library().documents(),
                 request,
@@ -632,7 +653,10 @@ def _register_analysis_command(
         except Exception as exc:
             _handle_error(exc)
             return
-        typer.echo(json.dumps(asdict(report), sort_keys=True, allow_nan=False))
+        payload = asdict(report)
+        if workspace_glossary_revision is not None:
+            payload["glossary_revision"] = workspace_glossary_revision
+        typer.echo(json.dumps(payload, sort_keys=True, allow_nan=False))
 
 
 def register_library_commands(

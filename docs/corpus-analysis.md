@@ -1,4 +1,4 @@
-# Local corpus analysis (CLI first slice)
+# Local corpus analysis
 
 Scholion can calculate model-free observations for explicitly selected, already
 indexed canonical transcript generations. This is an exploratory analysis, not
@@ -18,6 +18,13 @@ for exact segment language values. Unknown language is excluded when filtering.
 The command emits JSON to stdout; treat it as private research material. It
 creates no analysis database or research objects.
 
+In the desktop application, open **Research → Corpus analysis and glossary**,
+find and select indexed transcripts, choose the analysis method, and run it
+locally. Open a representative result to verify its canonical generation, see
+the exact highlighted source text and seek to its containing segment. The
+desktop bridge splits the original Python code-point span before sending it
+to JavaScript (which uses UTF-16 offsets). No guessed word timestamps.
+
 ## Methods and interpretation
 
 - **terms**: shared Unicode lexical boundaries and case-folded keys; contiguous
@@ -33,23 +40,44 @@ creates no analysis database or research objects.
   in stable document-ID and canonical segment order; up to 80 original
   characters of context on either side. Counts include matches beyond the
   returned result limit. No inferred word timestamps.
-- **abbreviations**: candidate pairs consisting of an uppercase 2–10-character
-  short form and an explicitly adjacent multi-word long form. Bounded
+- **abbreviations**: candidate pairs consisting of a cased uppercase Unicode 2–10-character
+  alphanumeric short form and an explicitly adjacent multi-word long form. Bounded
   Schwartz–Hearst-inspired character alignment plus parenthetical patterns and
-  English and French spoken cues are selected by the segment language
+  English, French, Spanish and German spoken cues are selected by the segment language
   (English: “or”, “also known as”, “abbreviated as”, “stands for”, “is short
-  for”; French: “ou”, “en abrégé”, “signifie”, “est le sigle de”). Unknown
-  or other languages use parenthetical cues only. The first aligned letter
+  for”; French: “ou”, “en abrégé”, “signifie”, “est le sigle de”;
+  Spanish: “significa”, “son las siglas de”; German: “steht für”,
+  “ist die Abkürzung für”). Unknown
+  or other languages use parenthetical cues only. Accents may be ignored for individual character alignment only. The first aligned letter
   must begin a lexical token and the last must occur in the final candidate
   token. This is not a validated general multilingual acronym model.
   Multiple observed expansions remain separate. Lowercase ASR, spelled-out
-  letters, one-word expansions, non-Latin acronyms, unmarked definitions
+  letters, one-word expansions, uncased writing systems, punctuation-heavy short forms, unmarked definitions
   and cross-segment expansion are not automatically resolved. A candidate
   is not a confirmed meaning.
 
 ## Explicitly reviewed glossaries
 
-Supply a local, user-maintained JSON glossary only when undertaking abbreviation
+Use the desktop glossary form to enter the short form, meaning, optional
+literal aliases (one per line), optional language and optional selected
+transcript scope. Save, edit or remove a definition explicitly. The workspace
+glossary is durable in the existing authoritative research SQLite database,
+with retained immutable revisions and optimistic concurrency. The initial
+editor supports one workspace glossary (up to 512 entries and 96 KiB), not
+separate named glossary collections or reviewer authentication. The pending
+portable-project backup implementation (#323) uses a closed SQLite schema
+inventory; it must explicitly qualify the glossary metadata and immutable
+revision tables, including all historical payloads, before both features ship.
+An unknown schema must reject backup rather than discard glossary knowledge.
+Read-only
+CLI reproduction of a retained revision:
+
+```shell
+scholion library analyze --transcript lecture-1 --method abbreviations \
+  --workspace-glossary-revision 1
+```
+
+Alternatively, supply a local, user-maintained JSON glossary only when undertaking abbreviation
 analysis. The input is a user assertion that entries have been reviewed; Scholion
 does not authenticate reviewers or treat the glossary as canonical transcript
 evidence. It never creates or updates the glossary automatically.
@@ -86,9 +114,15 @@ Example schema (synthetic entries):
 
 Omitted scopes mean all explicitly selected documents/languages; nonempty scopes
 are exact filters, combined with AND. Unknown language does not match an explicit
-language restriction. Aliases are optional exact case-sensitive, single ASCII
-alphanumeric tokens beginning with a letter (2–10 characters); no automatic
-case-folding, spelling repair or substring matching. The short form is always
+language restriction. Short forms and aliases are exact case-sensitive Unicode literal expressions
+of 1–64 code points with letters or numbers, including punctuation and
+internal ordinary spaces. No automatic case-folding, normalization, spelling
+repair or substring matching inside adjacent word characters (including marks
+and internal apostrophes). Distinct explicitly supplied overlapping surfaces
+are counted separately. Conservative boundaries can miss adjacent terms in
+unsegmented writing systems; exact glossary matching does not translate or
+disambiguate them. The matcher charges character traversals and scope
+comparisons against the shared work ceiling. The short form is always
 included. Supplying lowercase aliases such as `us` can conflate ordinary words;
 the operator must choose them deliberately.
 
@@ -105,10 +139,10 @@ Analysis reports two independent channels:
 
 The report includes `reviewed_glossary` (ID, version, exact byte SHA-256, total
 entry count), `glossary_references` (only the definitions referenced by returned
-mentions), total mentions and eligible results before the output limit. The
-user-owned glossary file is the reviewed input; retain it to reproduce the
-report. The CLI does not yet have an app-managed glossary review/persistence
-workflow. No glossary entry changes canonical transcripts or durable research.
+mentions), total mentions and eligible results before the output limit. For file input, retain the exact bytes to reproduce the report. Desktop reports
+also retain the selected workspace revision number; the stored snapshot is
+retained even when entries are edited or removed. No glossary entry changes
+canonical transcripts, existing notes or retrieval ranking.
 JSON reports contain private evidence; review before sharing.
 
 Glossary JSON must contain one versioned object, no unknown or duplicate keys,
@@ -151,7 +185,9 @@ Concurrent mutation of canonical files is not a transaction over the whole
 corpus: the reported generation set identifies exactly what was read, and
 navigation re-verifies that generation.
 
-Desktop analysis presentation, exact word-time alignment, broader scope
-adapters, speaker/case dispersion, TF-IDF/keyness, sparse collocations,
-contextual disambiguation, dedicated app-managed durable review and resource coordinator
-integration are subsequent slices. Do not enable FTS or VSS automatically.
+Exact word-time alignment, broader scope adapters, speaker/case dispersion,
+TF-IDF/keyness, sparse collocations, contextual disambiguation, evidence-linked
+definition acceptance, named glossaries and resource coordinator integration
+are subsequent slices. The desktop form does not yet import/export glossary
+files or provide historical revision browsing; retained revisions are
+available to CLI reproduction. Do not enable FTS or VSS automatically.

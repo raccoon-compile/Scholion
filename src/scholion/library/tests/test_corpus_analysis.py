@@ -497,13 +497,13 @@ def test_glossary_result_limit_and_min_support_are_not_sampling(tmp_path: Path) 
     [
         [_entry(), _entry()],
         [_entry(), _entry("different-id")],
-        [_entry(short="nlp")],
+        [_entry(short=" ")],
         [_entry(entry_id="bad id")],
         [_entry(long=" ")],
         [_entry(long="bad\nline")],
         [_entry(aliases=["NLP"])],
         [_entry(aliases=["nlp", "nlp"])],
-        [_entry(aliases=["N L P"])],
+        [_entry(aliases=["N\nL P"])],
         [_entry(languages=["", "en"])],
         [_entry(document_ids=["a", "a"])],
         [_entry(extra="secret-field")],
@@ -717,3 +717,210 @@ def test_glossary_cli_integration(tmp_path: Path) -> None:
     assert payload["total_matches"] == 0
     invalid = runner.invoke(app, args)
     assert invalid.exit_code == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "short", "long"),
+    [
+        (
+            "ONU significa organización de las naciones unidas.",
+            "es",
+            "ONU",
+            "organización de las naciones unidas",
+        ),
+        (
+            "KI steht für künstliche Intelligenz.",
+            "de-DE",
+            "KI",
+            "künstliche Intelligenz",
+        ),
+        ("Ευρωπαϊκή Ένωση (ΕΕ)", "el", "ΕΕ", "Ευρωπαϊκή Ένωση"),
+        (
+            "Организация Объединённых Наций (ООН)",
+            "ru",
+            "ООН",
+            "Организация Объединённых Наций",
+        ),
+    ],
+)
+def test_additional_language_rules(text, language, short, long):
+    (item,) = tuple(abbreviation_spans(text, language=language))
+    assert (item.short, item.long) == (short, long)
+    assert text[item.start : item.end].startswith(text[:2])
+
+
+def test_reviewed_literal_unicode_punctuation_and_spacing(tmp_path: Path):
+    text = "🎙 R&D N.L.P. N L P nlp एआई 中文 XNLP NLP's R&DX NLP"
+    doc = _doc(tmp_path, "a", (text, "en"))
+    glossary = _load_glossary(
+        _glossary_json(
+            tmp_path,
+            [
+                _entry("research", short="R&D", long="Research and development"),
+                _entry("nlp", aliases=["N.L.P.", "N L P", "nlp"]),
+                _entry("hindi", short="एआई", long="कृत्रिम बुद्धिमत्ता"),
+                _entry("chinese", short="中文", long="Chinese language"),
+            ],
+        )
+    )
+    report = analyze_corpus(
+        (doc,),
+        CorpusAnalysisRequest(("a",), CorpusMethod.ABBREVIATIONS),
+        _store(),
+        reviewed_glossary=glossary,
+    )
+    assert report.glossary_total_mentions == 7
+    assert {row.surface for row in report.glossary_mentions} == {
+        "R&D",
+        "N.L.P.",
+        "N L P",
+        "nlp",
+        "एआई",
+        "中文",
+        "NLP",
+    }
+    for mention in report.glossary_mentions:
+        example = mention.example
+        assert text[example.start : example.end] == mention.surface
+        example.verify(EvidenceLocator(_store()))
+    assert (
+        next(
+            row.example.start
+            for row in report.glossary_mentions
+            if row.surface == "R&D"
+        )
+        == 2
+    )
+
+
+def test_workspace_glossary_snapshots_and_bridge(tmp_path: Path):
+    from scholion.desktop.corpus_bridge import dispatch_corpus
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.research import ResearchNavigationService
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    db = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(db.database_path)
+    assert store.read().revision == 0
+    doc = _doc(tmp_path, "lecture", ("🎙 R&D is discussed.", "en"))
+    container = Mock()
+    container.research_state_store.return_value = db
+    container.transcript_library.return_value.documents.return_value = (doc,)
+    container.file_manager.return_value = _store()
+    locator = EvidenceLocator(_store())
+    container.evidence_locator.return_value = locator
+    labels = Mock()
+    labels.display_labels.return_value = {}
+    container.research_navigation.return_value = ResearchNavigationService(
+        container.transcript_library(), locator, labels
+    )
+
+    def dispatch(method, data):
+        return dispatch_corpus("workspace.corpus." + method, data, container)
+
+    assert dispatch("documents", {"query": "lecture"})["total"] == 1
+    original = Path(doc.canonical_path).read_bytes()
+    entry = {"entry_id": "rd", "short": "R&D", "long": "research and development"}
+    saved = dispatch("glossary.save", {"expected_revision": 0, "entries": [entry]})
+    assert saved["revision"] == 1
+    assert store.read().glossary.sha256 == saved["sha256"]
+    assert dispatch("glossary.read", {}) == saved
+    with pytest.raises(ResearchStateError, match="changed"):
+        dispatch("glossary.save", {"expected_revision": 0, "entries": []})
+    updated = dispatch("glossary.save", {"expected_revision": 1, "entries": []})
+    assert updated["revision"] == 2
+    assert store.read(1).entries[0].long == "research and development"
+    assert store.read().entries == ()
+    with pytest.raises(ResearchStateError, match="does not exist"):
+        store.read(99)
+    report = dispatch(
+        "analyze",
+        {
+            "document_ids": ["lecture"],
+            "method": "abbreviations",
+            "glossary_revision": 1,
+        },
+    )
+    assert report["glossary_revision"] == 1
+    assert report["glossary_total_mentions"] == 1
+    span = report["glossary_mentions"][0]["example"]
+    assert "canonical_path" not in span["anchor"]
+    assert "source_path" not in span["anchor"]
+    params = {key: span[key] for key in ("start", "end", "surface", "left", "right")}
+    params.update(
+        document_id="lecture", canonical_sha256=doc.canonical_sha256, segment_id="s0"
+    )
+    opened = dispatch("open", params)
+    assert opened["exact_span"] == {
+        "segment_id": "s0",
+        "before": "🎙 ",
+        "surface": "R&D",
+        "after": " is discussed.",
+    }
+    with pytest.raises(EvidenceNavigationError):
+        dispatch("open", {**params, "start": 1})
+    with pytest.raises(EvidenceNavigationError):
+        dispatch("open", {**params, "canonical_sha256": "0" * 64})
+    assert Path(doc.canonical_path).read_bytes() == original
+
+    # Workspace-revision CLI reproduces the same retained definition without JSON authoring.
+    app = typer.Typer()
+    register_library_commands(app, lambda _: container)
+    cli = CliRunner().invoke(
+        app,
+        [
+            "library",
+            "analyze",
+            "--transcript",
+            "lecture",
+            "--method",
+            "abbreviations",
+            "--workspace-glossary-revision",
+            "1",
+        ],
+    )
+    assert cli.exit_code == 0, cli.output
+    output = json.loads(cli.stdout)
+    assert output["reviewed_glossary"]["sha256"] == saved["sha256"]
+    assert output["glossary_revision"] == 1
+
+
+def test_glossary_extension_preserves_history_and_refuses_unknown_schema(
+    tmp_path: Path,
+):
+    import sqlite3
+    from contextlib import closing
+
+    from scholion.library.corpus_glossary import ReviewedGlossaryEntry
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    primary = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(primary.database_path)
+    entry = ReviewedGlossaryEntry("a", "R&D", "research and development")
+    revision = store.save(0, (entry,))
+    assert store.save(1, (entry,)) == revision
+    with pytest.raises(ResearchStateError, match="duplicate"):
+        store.save(1, (entry, entry))
+    assert store.read() == revision
+
+    # Core SQLite backup retains all authority, including the optional extension.
+    backup = tmp_path / "research-copy.sqlite3"
+    with (
+        closing(sqlite3.connect(primary.database_path)) as src,
+        closing(sqlite3.connect(backup)) as dst,
+    ):
+        src.backup(dst)
+    assert SqliteGlossaryStateStore(backup).read(1) == revision
+    with closing(sqlite3.connect(backup)) as connection:
+        connection.execute("UPDATE glossary_metadata SET schema_version=2")
+        connection.commit()
+    with pytest.raises(ResearchStateError, match="Unsupported glossary schema"):
+        SqliteGlossaryStateStore(backup).read()
+    with closing(sqlite3.connect(backup)) as connection:
+        connection.execute("DROP TABLE glossary_metadata")
+        connection.commit()
+    with pytest.raises(ResearchStateError, match="incomplete"):
+        SqliteGlossaryStateStore(backup).read()

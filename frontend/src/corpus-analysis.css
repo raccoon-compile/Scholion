@@ -1,0 +1,97 @@
+.corpus-panel {
+  display: grid;
+  gap: 1rem;
+}
+.corpus-panel h3,
+.corpus-panel h4 {
+  margin: 0.5rem 0 0;
+}
+.corpus-panel p {
+  margin: 0.25rem 0;
+}
+.corpus-editor,
+.corpus-filter {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 46rem;
+}
+.corpus-editor input:not([type="checkbox"]),
+.corpus-editor textarea,
+.corpus-editor select,
+.corpus-filter input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.corpus-document-list {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+.corpus-document-list small {
+  overflow-wrap: anywhere;
+}
+.corpus-actions,
+.corpus-entry {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.corpus-entry {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+  overflow-wrap: anywhere;
+}
+.corpus-results {
+  display: grid;
+  gap: 0.8rem;
+}
+.corpus-results article {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+}
+.corpus-quote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.corpus-panel > .result-group-heading {
+  flex-wrap: wrap;
+}
+.corpus-editor > input:not([type="checkbox"]),
+.corpus-editor > textarea,
+.corpus-editor > select,
+.corpus-filter > input {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.corpus-actions > button,
+.corpus-editor > button,
+.corpus-filter > button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+.corpus-editor > button[type="submit"],
+.corpus-filter > button[type="submit"],
+.corpus-actions > button[type="submit"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.corpus-document-list > label {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.4rem 0.2rem;
+}
+.corpus-results article,
+.corpus-entry {
+  min-width: 0;
+}

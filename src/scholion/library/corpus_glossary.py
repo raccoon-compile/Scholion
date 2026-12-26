@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,8 +22,38 @@ _MAX_BYTES = 256 * 1024
 _MAX_ENTRIES = 512
 _MAX_PER_SURFACE = 16
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
-_SHORT = re.compile(r"[A-Z][A-Z0-9]{1,9}")
-_ALIAS = re.compile(r"[A-Za-z][A-Za-z0-9]{1,9}")
+_MAX_SURFACE_CHARS = 64
+
+
+def _valid_surface(value: str) -> bool:
+    """Accept explicitly reviewed Unicode spellings, not automatic guesses."""
+    return (
+        1 <= len(value) <= _MAX_SURFACE_CHARS
+        and value == value.strip()
+        and any(char.isalnum() for char in value)
+        and all(
+            char == " " or unicodedata.category(char)[0] not in {"C", "Z"}
+            for char in value
+        )
+    )
+
+
+def _word_character(char: str) -> bool:
+    return char == "_" or char.isalnum() or unicodedata.category(char).startswith("M")
+
+
+@dataclass(frozen=True, slots=True)
+class LiteralMention:
+    surface: str
+    start: int
+    end: int
+    entry_ids: tuple[str, ...]
+
+
+class _TrieNode:
+    def __init__(self) -> None:
+        self.children: dict[str, _TrieNode] = {}
+        self.surface: str | None = None
 
 
 class _EntryInput(BaseModel):
@@ -52,7 +83,7 @@ class ReviewedGlossaryEntry:
     document_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if not _ID.fullmatch(self.entry_id) or not _SHORT.fullmatch(self.short):
+        if not _ID.fullmatch(self.entry_id) or not _valid_surface(self.short):
             raise ValueError("Glossary entry ID or short form is invalid")
         if (
             not 1 <= len(self.long) <= 160
@@ -66,10 +97,10 @@ class ReviewedGlossaryEntry:
         if (
             len(self.aliases) > 8
             or self.short in self.aliases
-            or any(not _ALIAS.fullmatch(alias) for alias in self.aliases)
+            or any(not _valid_surface(alias) for alias in self.aliases)
         ):
             raise ValueError(
-                "Glossary aliases must be explicit distinct single-token forms"
+                "Glossary aliases must be distinct literal expressions of up to 64 characters"
             )
         for values, limit in (
             (self.aliases, 8),
@@ -141,6 +172,12 @@ class GlossaryLookup:
                     )
                 bucket.append(entry)
         self._index = {surface: tuple(entries) for surface, entries in index.items()}
+        self._root = _TrieNode()
+        for surface in self._index:
+            node = self._root
+            for char in surface:
+                node = node.children.setdefault(char, _TrieNode())
+            node.surface = surface
 
     def candidates(
         self, surface: str, document_id: str, language: str | None
@@ -149,6 +186,65 @@ class GlossaryLookup:
         return tuple(
             entry.entry_id for entry in entries if entry.applies(document_id, language)
         ), len(entries)
+
+    def scan(
+        self, text: str, document_id: str, language: str | None, budget: int
+    ) -> tuple[tuple[LiteralMention, ...], int]:
+        """Bounded, exact code-point lookup, retaining distinct literal spans."""
+        work = 0
+        matches: list[LiteralMention] = []
+
+        def charge(amount: int = 1) -> None:
+            nonlocal work
+            work += amount
+            if work > budget:
+                raise ValueError("Scope exceeds the bounded analysis work ceiling")
+
+        for start, char in enumerate(text):
+            charge()
+            if (
+                start
+                and _word_character(char)
+                and (
+                    _word_character(text[start - 1])
+                    or (
+                        start >= 2
+                        and text[start - 1] in "'’"
+                        and _word_character(text[start - 2])
+                    )
+                )
+            ):
+                continue
+            node = self._root
+            for end in range(start, min(len(text), start + _MAX_SURFACE_CHARS)):
+                charge()
+                child = node.children.get(text[end])
+                if child is None:
+                    break
+                node = child
+                if node.surface is None:
+                    continue
+                stop = end + 1
+                if (
+                    stop < len(text)
+                    and _word_character(text[end])
+                    and (
+                        _word_character(text[stop])
+                        or (
+                            stop + 1 < len(text)
+                            and text[stop] in "'’"
+                            and _word_character(text[stop + 1])
+                        )
+                    )
+                ):
+                    continue
+                entries, comparisons = self.candidates(
+                    node.surface, document_id, language
+                )
+                charge(comparisons)
+                if entries:
+                    matches.append(LiteralMention(node.surface, start, stop, entries))
+        return tuple(matches), work
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -160,7 +256,7 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
-def _parse_glossary(payload: bytes) -> ReviewedGlossary:
+def parse_reviewed_glossary(payload: bytes) -> ReviewedGlossary:
     if not 1 <= len(payload) <= _MAX_BYTES:
         raise ValueError("Glossary exceeds the 256 KiB input ceiling or is empty")
     try:
@@ -195,4 +291,4 @@ def load_reviewed_glossary(
     """Read one explicitly selected local file and retain its exact byte digest."""
     if not path.is_file():
         raise ValueError("Reviewed glossary must be a local regular file")
-    return _parse_glossary(file_manager.read_file_bounded(path, _MAX_BYTES))
+    return parse_reviewed_glossary(file_manager.read_file_bounded(path, _MAX_BYTES))

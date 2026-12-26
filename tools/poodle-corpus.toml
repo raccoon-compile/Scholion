@@ -5,6 +5,7 @@ only_files = [
     "src/scholion/library/corpus_analysis.py",
     "src/scholion/library/corpus_acronyms.py",
     "src/scholion/library/corpus_glossary.py",
+    "src/scholion/library/sqlite_glossary_state.py",
     "src/scholion/library/text.py",
 ]
 file_filters = [".git/**", ".venv/**", ".poodle-temp/**", "frontend/**", "**/tests/**"]

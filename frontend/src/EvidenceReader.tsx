@@ -6,6 +6,7 @@ import type {
   WorkspaceEvidenceResult,
   WorkspaceMatchedWord,
 } from "./api/desktop";
+import type { ExactSpan } from "./api/corpus";
 import { InfoPopover } from "./components/InfoPopover";
 import { EvidencePlayback } from "./EvidencePlayback";
 import { formatEvidenceTime } from "./format";
@@ -18,6 +19,7 @@ interface EvidenceReaderProps {
   onCreateNote?: ((body: string) => Promise<void>) | undefined;
   generationState?: "current" | "older";
   resultLabel?: string;
+  exactSpan?: ExactSpan;
 }
 
 function wordSeparator(current: WorkspaceMatchedWord, next: WorkspaceMatchedWord | undefined) {
@@ -57,6 +59,7 @@ export function EvidenceReader({
   onCreateNote,
   generationState = "current",
   resultLabel = "Search result",
+  exactSpan,
 }: EvidenceReaderProps) {
   const playback = usePlaybackClient();
   const [cursorSeconds, setCursorSeconds] = useState(evidence.seek_seconds);
@@ -187,7 +190,7 @@ export function EvidenceReader({
                   <span>{segment.speaker_refs.join(", ")}</span>
                 )}
               </div>
-              <p>{renderWords(segment, setCursorSeconds)}</p>
+              <p>{exactSpan?.segment_id === segment.segment_id ? <>{exactSpan.before}<mark>{exactSpan.surface}</mark>{exactSpan.after}</> : renderWords(segment, setCursorSeconds)}</p>
             </section>
           ))
         )}
