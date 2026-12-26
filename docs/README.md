@@ -73,6 +73,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Find things across the whole local library](library-discovery.md)** for grouped Library discovery.
 - **[Research search](research-search.md)** for Match, Search options, saved searches, and the typed backend contract beneath the ordinary UI.
 - **[Your notes should survive the machinery](research-notes.md)** for evidence notes, tags, collections, saved research intent, anchor maintenance, and the freeform-notebook distinction.
+- **[Portable project backups](portable-projects.md)** for verified offline backup and fresh-workspace restore.
 - **[Research notebooks](research-notebooks.md)** for the first-slice model-free notebook editor, immutable revision history, verified evidence references and plaintext publication.
 - **[From search result to the exact evidence](evidence-navigation.md)** for verified canonical navigation and the evidence reader/cursor.
 - **[Transcript time without calculator gymnastics](time-navigation.md)** for timeline and source-relative coordinates.
