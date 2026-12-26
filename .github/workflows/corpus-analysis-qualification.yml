@@ -1,0 +1,67 @@
+name: Corpus Analysis Qualification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/scholion/library/corpus_*.py"
+      - "src/scholion/library/text.py"
+      - "src/scholion/library/projection.py"
+      - "src/scholion/library/tests/test_corpus_analysis.py"
+      - "src/scholion/cli_library.py"
+      - "tools/poodle-corpus.toml"
+      - ".github/workflows/corpus-analysis-qualification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corpus-analysis-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  corpus-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.33"
+          enable-cache: true
+
+      - name: Install locked development dependencies
+        run: uv sync --locked --all-groups --extra transcription
+
+      - name: Establish corpus analysis baseline
+        run: >-
+          uv run pytest
+          src/scholion/library/tests/test_corpus_analysis.py
+          --cov=scholion --cov-context=test --cov-report= --cov-fail-under=0
+
+      - name: Protect declared corpus analysis contracts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          for module in corpus_analysis corpus_acronyms text; do
+            path="src/scholion/library/${module}.py"
+            if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}:${path}"; then
+              uv run griffe check "scholion.library.${module}" --search src --against "$BASE_SHA" --no-inspection --format github
+            else
+              uv run griffe dump "scholion.library.${module}" --search src --no-inspection > /dev/null
+            fi
+          done
+
+      - name: Mutate corpus scope, statistics and acronym detection
+        run: uv run poodle -c tools/poodle-corpus.toml
