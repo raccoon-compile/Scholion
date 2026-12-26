@@ -178,6 +178,8 @@ Choose **Storage** to inspect backend-planned custody changes before anything de
 
 Retention is narrower: it previews old private processing workspaces, excludes running jobs, and marks failed/interrupted candidates whose resume capability would be lost. It does not age-delete canonical transcripts, source recordings, published transcripts, human research, or lightweight lifecycle manifests.
 
+For a portable copy of authoritative research, see **[Portable project backups](portable-projects.md)**.
+
 See **[Storage and lifecycle controls](storage-lifecycle.md)**.
 
 ## 9. Check application update state
