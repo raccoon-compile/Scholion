@@ -112,3 +112,22 @@ test("playback preparation remains keyboard reachable", async ({ page }) => {
     "Playback ready",
   );
 });
+
+test("sampled video context is explicit, bounded and separate from playback", async ({ page }) => {
+  const reader = await openLibraryEvidence(page, "?e2e=1&visual=available");
+  const context = reader.getByRole("region", { name: "Sampled video context" });
+  await expect(context.locator("img")).toHaveCount(0);
+  await context.getByRole("button", { name: "Show sampled frame" }).click();
+  await expect(context.getByRole("img", { name: /Sampled recording frame/ })).toBeVisible();
+  await expect(context.getByText(/not proof of the exact image/)).toBeVisible();
+  await expect(context.getByText(/requested position 14:22/)).toBeVisible();
+  await expect(context.locator("img")).toHaveAttribute("src", /^data:image\/png;base64,/);
+});
+
+test("missing visual context does not trigger decoding or invent a frame", async ({ page }) => {
+  const reader = await openLibraryEvidence(page);
+  const context = reader.getByRole("region", { name: "Sampled video context" });
+  await context.getByRole("button", { name: "Show sampled frame" }).click();
+  await expect(context.getByRole("status")).toContainText("No sampled visual context has been built");
+  await expect(context.locator("img")).toHaveCount(0);
+});
