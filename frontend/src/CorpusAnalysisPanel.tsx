@@ -56,6 +56,8 @@ export function CorpusAnalysisPanel({
   const [offset, setOffset] = useState(0);
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
+  const [reference, setReference] = useState<string[]>([]);
+  const [minSupport, setMinSupport] = useState(2);
   const [editing, setEditing] = useState<GlossaryEntry | null>(null);
   const [aliases, setAliases] = useState("");
   const [analysisLanguage, setAnalysisLanguage] = useState("");
@@ -137,6 +139,8 @@ export function CorpusAnalysisPanel({
         languages: analysisLanguage ? [analysisLanguage] : [],
         query: method === "kwic" ? query.trim() : "",
         ngram: method === "terms" ? ngram : 1,
+        reference_document_ids: method === "keyness" ? reference : [],
+        min_support: method === "collocations" || method === "keyness" ? minSupport : 1,
         glossary_revision:
           method === "abbreviations" && useGlossary && snapshot?.entries.length
             ? snapshot.revision
@@ -166,7 +170,7 @@ export function CorpusAnalysisPanel({
       ...(editing?.languages ?? []),
     ]),
   ];
-  function quote(span: CorpusSpan) {
+  function quote(span: CorpusSpan, label = "Open evidence") {
     return (
       <>
         <p className="corpus-quote">
@@ -180,7 +184,7 @@ export function CorpusAnalysisPanel({
           disabled={busy}
           onClick={() => void open(span)}
         >
-          Open evidence · {formatEvidenceTime(span.anchor.start_seconds)}
+          {label} · {formatEvidenceTime(span.anchor.start_seconds)}
         </button>
       </>
     );
@@ -226,7 +230,34 @@ export function CorpusAnalysisPanel({
             </p>
           )}
           <p role="status">{busy ? "Working locally…" : status}</p>
+          <div className="corpus-editor">
+            <label htmlFor="corpus-method">Analysis</label>
+            <select
+              disabled={busy}
+              id="corpus-method"
+              value={method}
+              onChange={(event) => {
+                const next = event.target.value as CorpusMethod;
+                setMethod(next);
+                if (next !== "keyness") setReference([]);
+                setMinSupport(2);
+                setReport(null);
+                setOpened(null);
+              }}
+            >
+              <option value="abbreviations">
+                Abbreviations and glossary mentions
+              </option>
+              <option value="terms">Common words and phrases</option>
+              <option value="kwic">Phrase in context</option>
+              <option value="collocations">Words that occur together (logDice)</option>
+              <option value="keyness">Compare two corpora (keyness)</option>
+            </select>
+          </div>
           <h3>Choose transcripts</h3>
+          {method === "keyness" && (
+            <p>Choose separate focus and reference recordings. Each recording can belong to only one group.</p>
+          )}
           <form
             className="corpus-filter"
             onSubmit={(event) => {
@@ -248,45 +279,69 @@ export function CorpusAnalysisPanel({
           </form>
           <div className="corpus-document-list">
             {docs.map((doc) => (
-              <label key={doc.document_id}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(doc.document_id)}
-                  disabled={
-                    busy ||
-                    (!selected.includes(doc.document_id) &&
-                      selected.length >= 100)
-                  }
-                  onChange={(event) => {
-                    setSelected((current) =>
-                      event.target.checked
-                        ? [...current, doc.document_id]
-                        : current.filter((id) => id !== doc.document_id),
-                    );
-                    setReport(null);
-                    setOpened(null);
-                  }}
-                />{" "}
-                {doc.name}{" "}
-                <small>
-                  (
-                  {doc.language
-                    ? languageName(doc.language)
-                    : "Language unknown"}
-                  ) · {doc.document_id}
-                </small>
-              </label>
+              <div key={doc.document_id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(doc.document_id)}
+                    disabled={
+                      busy ||
+                      reference.includes(doc.document_id) ||
+                      (!selected.includes(doc.document_id) &&
+                        selected.length + reference.length >= 100)
+                    }
+                    onChange={(event) => {
+                      setSelected((current) =>
+                        event.target.checked
+                          ? [...current, doc.document_id]
+                          : current.filter((id) => id !== doc.document_id),
+                      );
+                      setReport(null);
+                      setOpened(null);
+                    }}
+                  />{" "}
+                  {method === "keyness" ? "Focus: " : ""}{doc.name}{" "}
+                  <small>
+                    ({doc.language ? languageName(doc.language) : "Language unknown"}) · {doc.document_id}
+                  </small>
+                </label>
+                {method === "keyness" && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={reference.includes(doc.document_id)}
+                      disabled={
+                        busy || selected.includes(doc.document_id) ||
+                        (!reference.includes(doc.document_id) && selected.length + reference.length >= 100)
+                      }
+                      onChange={(event) => {
+                        setReference((current) =>
+                          event.target.checked
+                            ? [...current, doc.document_id]
+                            : current.filter((id) => id !== doc.document_id),
+                        );
+                        setReport(null);
+                        setOpened(null);
+                      }}
+                    />{" "}
+                    Reference: {doc.name}
+                  </label>
+                )}
+              </div>
             ))}
             {docs.length === 0 && <p>No matching indexed transcripts.</p>}
           </div>
           <p>
-            {selected.length} selected (maximum 100).{" "}
+            {method === "keyness"
+              ? `${selected.length} focus · ${reference.length} reference (maximum 100 combined).`
+              : `${selected.length} selected (maximum 100).`}{" "}
             <button
               className="quiet-button"
-              disabled={busy || !selected.length}
+              disabled={busy || !(selected.length + reference.length)}
               type="button"
               onClick={() => {
                 setSelected([]);
+                setReference([]);
                 setReport(null);
                 setOpened(null);
               }}
@@ -556,23 +611,6 @@ export function CorpusAnalysisPanel({
             className="corpus-editor"
             onSubmit={(event) => void analyze(event)}
           >
-            <label htmlFor="corpus-method">Analysis</label>
-            <select
-              disabled={busy}
-              id="corpus-method"
-              value={method}
-              onChange={(event) => {
-                setMethod(event.target.value as CorpusMethod);
-                setReport(null);
-                setOpened(null);
-              }}
-            >
-              <option value="abbreviations">
-                Abbreviations and glossary mentions
-              </option>
-              <option value="terms">Common words and phrases</option>
-              <option value="kwic">Phrase in context</option>
-            </select>
             <label htmlFor="corpus-analysis-language">
               Transcript language
             </label>
@@ -644,10 +682,35 @@ export function CorpusAnalysisPanel({
                 </select>
               </>
             )}
+            {(method === "collocations" || method === "keyness") && (
+              <>
+                <p>
+                  {method === "collocations"
+                    ? "Ranks adjacent word pairs by association, not simply by how often they occur."
+                    : "Compare word rates in the focus and reference recordings selected above. Language composition and repeated speakers can affect the ranking."}
+                </p>
+                <label htmlFor="corpus-support">Minimum combined occurrences</label>
+                <input
+                  id="corpus-support"
+                  type="number"
+                  min={method === "collocations" ? 2 : 1}
+                  max={250000}
+                  required
+                  disabled={busy}
+                  value={minSupport}
+                  onChange={(event) => {
+                    setMinSupport(Number(event.target.value));
+                    setReport(null);
+                    setOpened(null);
+                  }}
+                />
+              </>
+            )}
             <button
               type="submit"
               disabled={
-                busy || !snapshot || !selected.length || editing !== null
+                busy || !snapshot || !selected.length || editing !== null ||
+                (method === "keyness" && !reference.length)
               }
             >
               Run analysis
@@ -663,6 +726,9 @@ export function CorpusAnalysisPanel({
                   ? " · Glossary revision " + report.glossary_revision
                   : ""}
               </p>
+              {method === "keyness" && (
+                <p>{report.focus_token_count?.toLocaleString()} focus tokens · {report.reference_token_count?.toLocaleString()} reference tokens. Exploratory scores, not tests of speaker intent or causal significance.</p>
+              )}
               <h4>
                 {method === "abbreviations"
                   ? "Observed definitions (unconfirmed)"
@@ -677,7 +743,25 @@ export function CorpusAnalysisPanel({
                   <p>
                     {row.count} occurrences · {row.document_count} transcripts
                   </p>
-                  {quote(row.example)}
+                  {row.collocation && (
+                    <p>logDice {row.collocation.log_dice.toFixed(2)} · first word {row.collocation.left_frequency} · second word {row.collocation.right_frequency}</p>
+                  )}
+                  {row.keyness && (
+                    <p>
+                      More prevalent in {row.keyness.direction} · G² {row.keyness.likelihood_ratio.toFixed(2)} · smoothed log ratio {row.keyness.log_ratio.toFixed(2)}.
+                      {" "}Focus: {row.keyness.focus_count} ({row.keyness.focus_per_1000.toFixed(2)} per 1,000); reference: {row.keyness.reference_count} ({row.keyness.reference_per_1000.toFixed(2)} per 1,000).
+                    </p>
+                  )}
+                  {quote(
+                    row.example,
+                    row.keyness
+                      ? row.keyness.focus_count
+                        ? "Open focus evidence"
+                        : "Open reference evidence"
+                      : undefined,
+                  )}
+                  {row.reference_example &&
+                    quote(row.reference_example, "Open reference evidence")}
                   {method === "abbreviations" && (
                     <button
                       type="button"

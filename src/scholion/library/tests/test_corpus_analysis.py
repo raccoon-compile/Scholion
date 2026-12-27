@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -1106,3 +1107,322 @@ def test_glossary_requires_supported_core_metadata(
         assert connection.execute(
             "SELECT name FROM sqlite_schema WHERE type='table'"
         ).fetchall() == [("metadata",)]
+
+
+def test_log_dice_formula_and_scale_invariance() -> None:
+    from scholion.library.corpus_statistics import collocation_statistics
+
+    result = collocation_statistics(60, 100, 80)
+    assert result.log_dice == pytest.approx(13.415037499278844)
+    assert (result.left_frequency, result.right_frequency) == (100, 80)
+    assert collocation_statistics(600, 1000, 800).log_dice == result.log_dice
+    assert collocation_statistics(30, 100, 80).log_dice == pytest.approx(
+        result.log_dice - 1
+    )
+    assert collocation_statistics(1, 1, 1).log_dice == 14
+    assert collocation_statistics(2, 2, 2).log_dice == 14
+    assert collocation_statistics(2, 100_000, 100_000).log_dice < 0
+
+
+@pytest.mark.parametrize("counts", [(0, 1, 1), (-1, 2, 2), (3, 2, 3), (3, 3, 2)])
+def test_invalid_log_dice_counts(counts: tuple[int, int, int]) -> None:
+    from scholion.library.corpus_statistics import collocation_statistics
+
+    with pytest.raises(ValueError, match="^Invalid collocation counts$"):
+        collocation_statistics(*counts)
+
+
+def test_full_likelihood_ratio_effect_size_and_direction() -> None:
+    from scholion.library.corpus_statistics import keyness_statistics
+
+    # 2×2 table: 8/2 focus, 2/8 reference; every expected cell equals five.
+    observed = keyness_statistics(8, 2, 10, 10)
+    assert observed.likelihood_ratio == pytest.approx(
+        4 * (8 * math.log(8 / 5) + 2 * math.log(2 / 5))
+    )
+    assert observed.direction == "focus"
+    assert observed.log_ratio == pytest.approx(math.log2(8.5 / 2.5))
+    assert (observed.focus_per_1000, observed.reference_per_1000) == (800, 200)
+    opposite = keyness_statistics(2, 8, 10, 10)
+    assert opposite.direction == "reference"
+    assert opposite.likelihood_ratio == observed.likelihood_ratio
+    assert opposite.log_ratio == pytest.approx(-observed.log_ratio)
+    assert keyness_statistics(8, 16, 10, 20).direction == "equal"
+    assert keyness_statistics(8, 16, 10, 20).likelihood_ratio == 0
+    assert keyness_statistics(0, 0, 20, 30).likelihood_ratio == 0
+    assert keyness_statistics(2, 3, 2, 3).likelihood_ratio == 0
+    zero = keyness_statistics(10, 0, 10, 10)
+    assert zero.likelihood_ratio == pytest.approx(40 * math.log(2))
+    assert math.isfinite(zero.log_ratio)
+    assert zero.direction == "focus"
+    # Minimal cross-product difference and a score strictly between zero and one.
+    near = keyness_statistics(1, 1, 2, 3)
+    assert near.direction == "focus"
+    assert 0 < near.likelihood_ratio < 1
+    assert near.likelihood_ratio == pytest.approx(
+        2
+        * math.fsum(
+            (
+                math.log(1 / 0.8),
+                math.log(1 / 1.2),
+                math.log(1 / 1.2),
+                2 * math.log(2 / 1.8),
+            )
+        )
+    )
+    opposite_near = keyness_statistics(1, 1, 3, 2)
+    assert opposite_near.direction == "reference"
+    assert opposite_near.likelihood_ratio == near.likelihood_ratio
+    assert keyness_statistics(1, 0, 1, 1).likelihood_ratio == pytest.approx(
+        4 * math.log(2)
+    )
+    assert keyness_statistics(0, 1, 1, 1).direction == "reference"
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        (1, 0, 0, 10),
+        (0, 0, 10, 0),
+        (-1, 0, 10, 10),
+        (11, 0, 10, 10),
+        (0, -1, 10, 10),
+        (0, 11, 10, 10),
+    ],
+)
+def test_invalid_keyness_counts(counts: tuple[int, int, int, int]) -> None:
+    from scholion.library.corpus_statistics import keyness_statistics
+
+    with pytest.raises(ValueError, match="^Invalid comparison counts$"):
+        keyness_statistics(*counts)
+
+
+def test_collocations_exact_counts_rank_and_scope(tmp_path: Path) -> None:
+    from scholion.library.corpus_analysis import STATISTICAL_METHOD_VERSION
+
+    a = _doc(
+        tmp_path,
+        "a",
+        ("🎙 Risk, appetite risk appetite", "en"),
+        ("risk management risk management risk management", "en"),
+        ("risk appetite", "fr"),
+        ("singleton", "en"),
+        ("pair", "en"),
+    )
+    b = _doc(tmp_path, "b", ("risk appetite appetite", "en"), ("risk", "en"))
+    before = [Path(d.canonical_path).read_bytes() for d in (a, b)]
+    request = CorpusAnalysisRequest(
+        ("b", "a"), CorpusMethod.COLLOCATIONS, languages=("en",)
+    )
+    report = analyze_corpus((a, b), request, _store())
+    assert report.method_version == STATISTICAL_METHOD_VERSION
+    assert report.token_count == 16
+    assert report.opportunities == report.total_matches == 10
+    rows = {row.key: row for row in report.results}
+    assert ("singleton", "pair") not in rows
+    assert ("appetite", "appetite") not in rows  # hard support floor of two
+    pair = rows[("risk", "appetite")]
+    assert pair.count == 3 and pair.document_count == 2
+    assert pair.collocation.left_frequency == 7
+    assert pair.collocation.right_frequency == 4
+    assert pair.collocation.log_dice == pytest.approx(14 + math.log2(6 / 11))
+    assert pair.example.surface == "Risk, appetite"
+    assert pair.example.start == 2
+    pair.example.verify(EvidenceLocator(_store()))
+    scores = [row.collocation.log_dice for row in report.results]
+    assert scores == sorted(scores, reverse=True)
+    limited = analyze_corpus((a, b), replace(request, limit=1), _store())
+    assert limited.results == report.results[:1]
+    assert limited.eligible_results == report.eligible_results
+    assert limited.total_matches == report.total_matches
+    assert analyze_corpus((b, a), request, _store()) == report
+    higher = analyze_corpus((b, a), replace(request, min_support=4), _store())
+    assert higher.results == ()
+    assert [Path(d.canonical_path).read_bytes() for d in (a, b)] == before
+
+
+def test_keyness_disjoint_scope_direction_and_generation_anchoring(
+    tmp_path: Path,
+) -> None:
+    from scholion.library.corpus_analysis import STATISTICAL_METHOD_VERSION
+
+    # Reference ID sorts first lexically; focus evidence must still be primary.
+    reference = _doc(
+        tmp_path,
+        "a-ref",
+        ("🎙 workload workload common risk", "en"),
+        ("risk risk", "fr"),
+    )
+    focus = _doc(
+        tmp_path, "z-focus", ("risk risk common risk", "en"), ("workload", "fr")
+    )
+    request = CorpusAnalysisRequest(
+        ("z-focus",),
+        CorpusMethod.KEYNESS,
+        languages=("en",),
+        reference_document_ids=("a-ref",),
+    )
+    report = analyze_corpus((reference, focus), request, _store())
+    assert report.method_version == STATISTICAL_METHOD_VERSION
+    assert report.focus_token_count == report.reference_token_count == 4
+    assert report.token_count == report.total_matches == 8
+    assert report.eligible_segments == report.excluded_segments == 2
+    assert report.generations == (
+        ("a-ref", reference.canonical_sha256),
+        ("z-focus", focus.canonical_sha256),
+    )
+    rows = {row.key: row for row in report.results}
+    assert set(rows) == {("risk",), ("workload",)}  # equal rates omitted
+    risk = rows[("risk",)]
+    assert risk.count == 4 and risk.document_count == 2
+    assert risk.keyness.focus_count == 3
+    assert risk.keyness.reference_count == 1
+    assert risk.keyness.direction == "focus"
+    assert risk.example.anchor.document_id == "z-focus"
+    assert risk.reference_example.anchor.document_id == "a-ref"
+    risk.example.verify(EvidenceLocator(_store()))
+    risk.reference_example.verify(EvidenceLocator(_store()))
+    workload = rows[("workload",)]
+    assert workload.keyness.focus_count == 0
+    assert workload.keyness.direction == "reference"
+    assert workload.example.anchor.document_id == "a-ref"
+    assert workload.example.start == 2
+    assert (
+        workload.reference_example is None
+    )  # no duplicate quote or fabricated focus evidence
+    workload.example.verify(EvidenceLocator(_store()))
+    reverse = analyze_corpus(
+        (focus, reference),
+        replace(request, document_ids=("a-ref",), reference_document_ids=("z-focus",)),
+        _store(),
+    )
+    assert reverse.corpus_fingerprint == report.corpus_fingerprint
+    assert reverse.results[0].key == report.results[0].key
+    assert all(
+        r.keyness.direction != rows[r.key].keyness.direction for r in reverse.results
+    )
+    assert analyze_corpus((focus, reference), request, _store()) == report
+    assert analyze_corpus(
+        (focus, reference), replace(request, min_support=3), _store()
+    ).results == (risk,)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"method": CorpusMethod.KEYNESS},
+        {"method": CorpusMethod.KEYNESS, "reference_document_ids": ("focus",)},
+        {"method": CorpusMethod.KEYNESS, "reference_document_ids": ("ref", "ref")},
+        {
+            "method": CorpusMethod.KEYNESS,
+            "reference_document_ids": tuple(map(str, range(100))),
+        },
+        {"method": CorpusMethod.TERMS, "reference_document_ids": ("ref",)},
+        {"method": CorpusMethod.COLLOCATIONS, "ngram": 3},
+    ],
+)
+def test_statistical_request_invalid_scope(kwargs: dict) -> None:
+    with pytest.raises(ValueError):
+        CorpusAnalysisRequest(("focus",), **kwargs)
+
+
+def test_keyness_invalid_reference_and_shared_bounds(
+    tmp_path: Path, monkeypatch
+) -> None:
+    focus = _doc(tmp_path, "focus", ("risk risk management", "en"))
+    ref = _doc(tmp_path, "ref", ("workload staff", "en"))
+    request = CorpusAnalysisRequest(
+        ("focus",), CorpusMethod.KEYNESS, reference_document_ids=("ref",)
+    )
+    with pytest.raises(EvidenceNavigationError, match="missing or ambiguous"):
+        analyze_corpus((focus,), request, _store())
+    with pytest.raises(EvidenceNavigationError, match="identical source"):
+        analyze_corpus(
+            (focus, replace(ref, source_sha256=focus.source_sha256)), request, _store()
+        )
+    with pytest.raises(ValueError, match="Both comparison scopes"):
+        analyze_corpus((focus, ref), replace(request, languages=("fr",)), _store())
+    monkeypatch.setattr(corpus_analysis, "_MAX_TOKENS", 4)
+    with pytest.raises(ValueError, match="token analysis ceiling"):
+        analyze_corpus((focus, ref), request, _store())
+    monkeypatch.setattr(corpus_analysis, "_MAX_TOKENS", 20)
+    monkeypatch.setattr(corpus_analysis, "_MAX_VOCABULARY", 3)
+    with pytest.raises(ValueError, match="candidate analysis ceiling"):
+        analyze_corpus((focus, ref), request, _store())
+    monkeypatch.setattr(corpus_analysis, "_MAX_VOCABULARY", 100)
+    with Path(ref.canonical_path).open("ab") as canonical:
+        canonical.write(b" ")
+    with pytest.raises(EvidenceNavigationError, match="generation changed"):
+        analyze_corpus((focus, ref), request, _store())
+
+
+def test_collocation_marginal_vocabulary_and_work_ceiling(
+    tmp_path: Path, monkeypatch
+) -> None:
+    document = _doc(tmp_path, "a", ("a b a b", "en"))
+    request = CorpusAnalysisRequest(("a",), CorpusMethod.COLLOCATIONS)
+    monkeypatch.setattr(corpus_analysis, "_MAX_VOCABULARY", 3)
+    with pytest.raises(ValueError, match="candidate analysis ceiling"):
+        analyze_corpus((document,), request, _store())
+    monkeypatch.setattr(corpus_analysis, "_MAX_VOCABULARY", 4)
+    assert len(analyze_corpus((document,), request, _store()).results) == 1
+    monkeypatch.setattr(corpus_analysis, "_MAX_WORK", 9)
+    with pytest.raises(ValueError, match="bounded analysis work"):
+        analyze_corpus((document,), request, _store())
+
+
+def test_statistical_cli_and_bridge_parity(tmp_path: Path) -> None:
+    from scholion.desktop.corpus_bridge import dispatch_corpus
+
+    focus = _doc(tmp_path, "focus", ("risk risk risk appetite risk appetite", "en"))
+    ref = _doc(tmp_path, "ref", ("risk workload workload", "en"))
+    container = Mock()
+    container.transcript_library.return_value.documents.return_value = (focus, ref)
+    container.file_manager.return_value = _store()
+    app = typer.Typer()
+    register_library_commands(app, lambda _: container)
+    result = CliRunner().invoke(
+        app,
+        [
+            "library",
+            "analyze",
+            "--method",
+            "keyness",
+            "--transcript",
+            "focus",
+            "--reference-transcript",
+            "ref",
+        ],
+    )
+    assert result.exit_code == 0, result.stdout
+    cli = json.loads(result.stdout)
+    bridge = dispatch_corpus(
+        "workspace.corpus.analyze",
+        {
+            "document_ids": ["focus"],
+            "reference_document_ids": ["ref"],
+            "method": "keyness",
+        },
+        container,
+    )
+    assert cli["method_version"] == bridge["method_version"]
+    assert cli["corpus_fingerprint"] == bridge["corpus_fingerprint"]
+    assert cli["reference_token_count"] == bridge["reference_token_count"] == 3
+    risk = next(row for row in bridge["results"] if row["key"] == ("risk",))
+    for span in (risk["example"], risk["reference_example"]):
+        assert "canonical_path" not in span["anchor"]
+        assert "source_path" not in span["anchor"]
+    invalid = CliRunner().invoke(
+        app, ["library", "analyze", "--method", "keyness", "--transcript", "focus"]
+    )
+    assert invalid.exit_code != 0
+    collocation = dispatch_corpus(
+        "workspace.corpus.analyze",
+        {
+            "document_ids": ["focus"],
+            "method": "collocations",
+            "min_support": 2,
+        },
+        container,
+    )
+    assert collocation["results"][0]["collocation"]["log_dice"] > 12

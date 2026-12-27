@@ -604,6 +604,13 @@ def _register_analysis_command(
         workspace_glossary_revision: Annotated[
             int | None, typer.Option("--workspace-glossary-revision", min=1)
         ] = None,
+        reference_documents: Annotated[
+            list[str] | None,
+            typer.Option(
+                "--reference-transcript",
+                help="Explicit disjoint reference ID; repeat for keyness.",
+            ),
+        ] = None,
     ) -> None:
         """Emit a bounded, local, model-free corpus analysis as JSON."""
         try:
@@ -615,6 +622,7 @@ def _register_analysis_command(
                 ngram,
                 limit,
                 min_support,
+                tuple(reference_documents or ()),
             )
             container = container_factory(_root_context(context))
             if (

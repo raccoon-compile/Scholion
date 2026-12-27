@@ -61,7 +61,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          for module in corpus_analysis corpus_acronyms corpus_glossary sqlite_glossary_state portable_research text; do
+          for module in corpus_analysis corpus_statistics corpus_acronyms corpus_glossary sqlite_glossary_state portable_research text; do
             path="src/scholion/library/${module}.py"
             if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}:${path}"; then
               uv run griffe check "scholion.library.${module}" --search src --against "$BASE_SHA" --no-inspection --format github

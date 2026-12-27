@@ -55,6 +55,7 @@ class _Analyze(_Params):
     limit: int = Field(default=100, ge=1, le=100)
     min_support: int = Field(default=1, ge=1, le=250_000)
     glossary_revision: int | None = Field(default=None, ge=1)
+    reference_document_ids: tuple[str, ...] = Field(default=(), max_length=100)
 
 
 class _Open(_Params):
@@ -145,6 +146,7 @@ def _analyze(analyze: _Analyze, container: AppContainer) -> dict[str, object]:
             analyze.ngram,
             analyze.limit,
             analyze.min_support,
+            analyze.reference_document_ids,
         )
         if (
             analyze.glossary_revision is not None
@@ -170,8 +172,10 @@ def _analyze(analyze: _Analyze, container: AppContainer) -> dict[str, object]:
     # The renderer never receives canonical paths, only index-resolved identities.
     for channel in ("results", "glossary_mentions"):
         for row in result[channel]:
-            row["example"]["anchor"].pop("canonical_path")
-            row["example"]["anchor"].pop("source_path")
+            for span in (row["example"], row.get("reference_example")):
+                if span is not None:
+                    span["anchor"].pop("canonical_path")
+                    span["anchor"].pop("source_path")
     result["glossary_revision"] = analyze.glossary_revision
     return result
 

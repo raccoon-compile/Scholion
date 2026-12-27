@@ -3,6 +3,7 @@
 source_folders = ["."]
 only_files = [
     "src/scholion/library/corpus_analysis.py",
+    "src/scholion/library/corpus_statistics.py",
     "src/scholion/library/corpus_acronyms.py",
     "src/scholion/library/corpus_glossary.py",
     "src/scholion/library/sqlite_glossary_state.py",
