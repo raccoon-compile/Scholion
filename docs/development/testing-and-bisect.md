@@ -270,6 +270,12 @@ uv run --locked poodle -c tools/poodle-notebooks.toml
 
 The dedicated Notebook Mutation Qualification workflow exercises the isolated trial source with the repository mutation profile. Inspect each survivor for material changes to authority, evidence verification, stale writers, bounds or wire protocol; a successful job alone is not a zero-survivor result. Griffe is a locked development-only check against the PR base for the declared evidence and notebook API modules. Its public API comparison complements, rather than replaces, semantic tests, Ruff, mypy, coverage and browser qualification. Do not bypass security audits for unrelated upstream dependency blockers.
 
+## Corpus analysis and portable project qualification
+
+The #324/#325 corpus-analysis workflow uses actual canonical fixtures and focused mutation trials for scope identity, Unicode character alignment and literal aliases, dictionary revisions and scoring arithmetic. For logDice verify marginal counts include singleton segments, ordered adjacency cannot cross segments and support is at least two. For keyness verify all four cells, unequal denominators, zero counts, disjoint scopes, equal-rate omission, both available evidence spans, tie ordering and method version. Bound work before any output; a result limit is not sampling.
+
+Portable tests must restore exact authoritative bytes and every retained notebook/glossary revision into a fresh workspace; corrupt historical payloads, unsafe paths and unsupported schemas must fail before publishing a restored workspace. Exercise CLI and the actual desktop bridge where a feature has one, alongside Griffe compatibility, browser/axe and focused mutation qualification. Do not equate a mutation score with a release decision. See the [exact-head record](feature-integration-2026-12-26.md).
+
 ## Git bisect
 
 A bisect oracle must be deterministic, noninteractive, and narrow enough to run many

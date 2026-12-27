@@ -30,7 +30,7 @@ accelerator is magic extra RAM.
 No tensor-sharding opera is hiding behind this diagram. The current system is
 purposefully narrower.
 
-The planned [adaptive corpus intelligence](adaptive-corpus-intelligence.md) track will reuse the process-visible inspector and budget policy for model-free and optional deeper corpus analysis. Its requested analysis methods, plan, resource contention and output provenance require their own qualification; this implemented transcription scheduler is not proof that those future research operations are ready.
+The [adaptive corpus intelligence](adaptive-corpus-intelligence.md) track now has bounded single-worker model-free methods on #324/#325, with fixed scope/work ceilings. Separate candidate #315 proposes shared reservations using the process-visible inspector and budget policy, but is not wired into those analysis jobs. The implemented transcription scheduler is not proof of safe aggregate scheduling or representative corpus throughput.
 
 ## Why the distinction matters
 

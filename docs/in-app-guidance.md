@@ -81,3 +81,5 @@ The help layer has no filesystem, database, process, model, or network capabilit
 The broader theme/accessibility suite still qualifies the semantic colors used by help triggers, panels, and the multi-track chooser. Guidance should never require a theme-specific CSS exception.
 
 The first notebook slice adds explicit on-panel controls for immutable saves, save/discard before switching, historical revisions, evidence-note attachment, verification status and the sensitive-text export warning. The full workflow and current constraints are documented in [Research notebooks](research-notebooks.md); a dedicated extended notebook help-card flow is not part of this slice.
+
+The #324/#325 source-build candidate adds explicit corpus-method/recording scope controls, glossary editing and focus/reference selection. See [Local corpus analysis](corpus-analysis.md) for terminology, score interpretation and limitations. The visible method controls are not a new tutorial or a native portable-backup UI.

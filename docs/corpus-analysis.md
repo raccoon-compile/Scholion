@@ -1,5 +1,7 @@
 # Local corpus analysis
 
+This documentation describes the unreleased source-build stack (#323 → #324 → #325), not the current main branch or a production release. See the [qualification record](development/feature-integration-2026-12-26.md).
+
 Scholion can calculate model-free observations for explicitly selected, already
 indexed canonical transcript generations. This is an exploratory analysis, not
 a new search engine, keyword inference, entity identity resolution, or a durable
@@ -111,6 +113,8 @@ affect results. Inspect both rates and actual evidence; use the same
 language filter for linguistically comparable data.
 
 ## Explicitly reviewed glossaries
+
+Most users should use the desktop form; a JSON file is optional for automation. For example, enter `RBC` as the short form and `Royal Bank of Canada` as the meaning, then deliberately select the applicable recordings/language. Add a separate entry if the same letters have a different meaning in another context. Scholion keeps both rather than choosing a meaning for the speaker.
 
 Use the desktop glossary form to enter the short form, meaning, optional
 literal aliases (one per line), optional language and optional selected
@@ -242,6 +246,6 @@ navigation re-verifies that generation.
 Exact word-time alignment, broader scope adapters, speaker/case dispersion,
 TF-IDF per-document salience, non-adjacent collocations, contextual disambiguation, evidence-linked
 definition acceptance, named glossaries and resource coordinator integration
-are subsequent slices. The desktop form does not yet import/export glossary
+are subsequent slices. The separate resource-coordination candidate #315 does not automatically parallelize this analyzer. The desktop form does not yet import/export glossary
 files or provide historical revision browsing; retained revisions are
 available to CLI reproduction. Do not enable FTS or VSS automatically.

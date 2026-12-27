@@ -54,6 +54,6 @@ For attaching verified evidence, obtain a real note ID and its observed update t
 - Plain-text editing; 200 characters per title, 16,000 per body, 50,000 per captured reference and at most 100 references per notebook. The desktop shows the latest 50 notebooks/revisions; CLI list/history support a limit up to 200 and known historical revisions can be read directly.
 - No notebook deletion, reference removal, rich text, formal citation styles, tags/collections on notebooks, corpus search of notebook prose or template system yet.
 - Notebook records are local SQLite authority, not browser state or the DuckDB note projection. Canonical deletion may leave a historical reference unavailable; existing note deletion and retention plans do not erase notebook snapshots. Do not use these as a complete notebook data-removal mechanism.
-- Backup and portable restore are tracked separately in #307. A plain-text export cannot recover immutable revision history.
+- The unreleased #323 portable-project CLI preserves immutable notebook revisions and captured references; #324 preserves glossary history as well. See [portable projects](portable-projects.md) for verification and recovery limits. A plain-text export cannot recover immutable revision history.
 
 For the implementation and qualification boundaries, see [notebook authority](architecture/research-notebooks.md), [durable research architecture](architecture/research-state.md) and [the active research roadmap](post-mvp-roadmap.md).

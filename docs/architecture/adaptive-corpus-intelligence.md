@@ -1,6 +1,6 @@
-# Adaptive corpus intelligence — planned architecture
+# Adaptive corpus intelligence — current slice and planned architecture
 
-Status: **planned architecture; first CLI-only E1 model-free slice implemented on the feature branch, pending full hosted qualification.**
+Status: **unreleased #324/#325 desktop and CLI model-free methods, revisioned glossary authority and statistical comparison; adaptive scheduling remains planned.** See the [exact-head integration record](../development/feature-integration-2026-12-26.md).
 See [local corpus analysis](../corpus-analysis.md) for actual method, custody and scope limits, including explicit user-reviewed glossary snapshots and separate literal mention candidates. Active product roadmap: [Track E](../post-mvp-roadmap.md#e-resource-adaptive-corpus-intelligence-p1p2). Coordinate with #311 investigation and #312 Living Research Dossiers, #309 exact citations and #307 portability. Distribution gates are unchanged.
 
 ## User outcome and existing foundations
@@ -17,8 +17,9 @@ typed evidence scopes and exact-generation verification. The existing
 [adaptive execution architecture](adaptive-heterogeneous-execution.md) supplies
 `RunnerInspector` (effective CPU affinity/quota and available memory including applicable
 cgroup limits) and `RunnerPolicyPlanner` (user thread/memory ceilings and memory fraction).
-These are implemented building blocks; the proposed corpus job planning, contention control,
-and analysis methods are not implemented by them today.
+These are implemented building blocks. Corpus methods exist with conservative fixed ceilings; proposed aggregate job planning/contended scheduling is not integrated. #315 is a separate coordinator candidate, not a dependency of #324/#325.
+
+The following diagram depicts the planned end state, not the current analyzer execution path.
 
 ![Planned adaptive corpus intelligence and evidence review diagram](../diagrams/generated/adaptive-corpus-intelligence.svg)
 
@@ -33,19 +34,32 @@ read-only; no candidate or performance profile silently changes an accepted huma
 
 ## Candidate methods and compute tiers
 
-These are candidate techniques, not promised dependencies or measured performance.
+The current single-worker implementation reads exact canonical generations selected by indexed transcript IDs, optionally filters segment language, and returns bounded deterministic observations with original text spans. It uses 100 combined documents, 250,000 lexical tokens and a shared work ceiling, among other limits; these are admission bounds, not performance guarantees. The report is transient JSON/typed desktop data, not a durable result database. Glossary edits use authoritative SQLite and portable restore preserves revision history.
+
+![Current model-free corpus analysis and glossary custody diagram](../diagrams/generated/current-corpus-analysis.svg)
+
+[Diagram source (Mermaid)](../diagrams/src/current-corpus-analysis.mmd)
+
+Text fallback: verified, explicitly selected canonical generations feed the bounded
+model-free analyzer. The user chooses the method; the abbreviation method may read
+a retained reviewed glossary snapshot. Reports contain derived counts, scores and
+original text spans. Re-verification precedes interpretation; only an explicit human
+research action writes SQLite. Portable CLI backup preserves canonical evidence and
+research including glossary history, not the transient report or retrieval indexes.
+
+The following table distinguishes implemented techniques from candidates, not promised dependencies or measured performance.
 Methods and semantics must be qualified on the relevant transcript languages and domains.
 Select an explicit analysis scope (source, speaker/case, collection, selected evidence,
 comparison cohort) and record coverage, missing or excluded inputs and actual denominators.
 
 | Tier / proposed method | User outcome and constraints |
 |---|---|
-| Lightweight: keyword-in-context (KWIC), unigram/n-gram counts, normalized frequency and document/speaker dispersion | Inspect terminology in context, distinguish a repeated phrase in one source from prevalence across independent sources. Bound n-gram length/vocabulary and result count. |
-| Lightweight: Schwartz–Hearst-style abbreviation candidates, bounded literal patterns, exact alias/glossary lookup | Find observed short/long forms and variant meanings. Keep one-to-many candidates; do not invent expansions or conflate names. Verify each occurrence. |
-| Lightweight: TF-IDF and comparison keyness (e.g. smoothed log-ratio, likelihood-ratio or log-odds with stated smoothing/reference corpus) | Find terms unusually prevalent in selected sets. Display raw and normalized counts, sample sizes, support and assumptions; exploratory rankings, not causal or inferential conclusions. |
-| Lightweight/balanced: windowed collocations, pointwise mutual information with minimum support, sparse co-occurrence edges | Surface phrase associations and navigable surrounding evidence. Limit window, vocabulary, top-k and pair counts to avoid dense quadratic matrices; rare-event PMI requires support controls. |
-| Balanced: bounded edit distance, token/character n-gram similarity, user-reviewed alias dictionary | Suggest spelling/terminology variants, including transcription variants. Block candidate pairs before matching; never merge entities or overwrite words automatically. |
-| Extended: reviewed local token/entity models; clustering over existing qualified embeddings; bounded relation-pattern or model-assisted candidates | Surface possible person/place/organization mentions, topical groupings and relation candidates with source spans and method provenance. Require actual compatible local model, explicit enablement and budget; no automatic identities, claims, code assignment or truth classification. |
+| Implemented #324: keyword-in-context (KWIC), 1–3-token n-gram counts, normalized frequency and document dispersion; speaker dispersion planned | Inspect terminology in context, distinguish a repeated phrase in one source from prevalence across independent sources. Bound n-gram length/vocabulary and result count. |
+| Implemented #324: bounded Schwartz–Hearst-inspired character alignment, parenthetical and explicit EN/FR/ES/DE cues, exact Unicode literal alias/glossary lookup | Find observed short/long forms and variant meanings. Keep one-to-many candidates; do not invent expansions or conflate names. Verify each occurrence. |
+| Implemented #325: unigram keyness (full likelihood-ratio G², smoothed log ratio, raw counts/rates); TF-IDF and log-odds planned | Find terms unusually prevalent in selected sets. Display raw and normalized counts, sample sizes, support and assumptions; exploratory rankings, not causal or inferential conclusions. |
+| Implemented #325: ordered adjacent logDice with minimum support 2; windowed collocations, PMI and sparse co-occurrence edges planned | Surface phrase associations and navigable surrounding evidence. Limit window, vocabulary, top-k and pair counts to avoid dense quadratic matrices; rare-event PMI requires support controls. |
+| Implemented #324: user-reviewed literal alias dictionary; bounded edit distance and token/character n-gram similarity planned | Suggest spelling/terminology variants, including transcription variants. Block candidate pairs before matching; never merge entities or overwrite words automatically. |
+| Planned extended: reviewed local token/entity models; clustering over existing qualified embeddings; bounded relation-pattern or model-assisted candidates | Surface possible person/place/organization mentions, topical groupings and relation candidates with source spans and method provenance. Require actual compatible local model, explicit enablement and budget; no automatic identities, claims, code assignment or truth classification. |
 
 The [Schwartz and Hearst paper (2003)](https://pubmed.ncbi.nlm.nih.gov/12603049/) describes
 a training-free abbreviation-definition method in biomedical text. Its reported evaluation
@@ -61,6 +75,8 @@ guessing. Do not report statistical significance without separately validated sa
 assumptions, testing and multiple-comparison policy.
 
 ## Dynamic execution policy
+
+The policy below remains a design target. The current analyzer has one worker, fixed bounds and no optional model permission or shared reservation integration.
 
 Separate **analysis intent** (requested methods, scope, precision, windows, model permissions)
 from **execution budget** (available workers, memory, temporary disk, elapsed time).
@@ -106,7 +122,9 @@ normalization, casing, stemming, language rules and stop lists are transform con
 never replacement quotation text. A keyword result re-verifies evidence before navigation
 or citation, failing closed on stale/missing/mismatched generations.
 
-Use the existing SQLite human-research authority and rebuildable DuckDB projections;
+The current glossary extension stores immutable bounded snapshots in SQLite; analysis reads a retained snapshot, preserves distinct possible meanings, and never edits evidence or persists a finding automatically. Reports record method/version, request, selected generation hashes, fingerprint, denominators and glossary revision/byte hash as applicable. Statistical method identity is `corpus-statistics-v1`; earlier lexical methods retain their version. The fingerprint covers the generation union; focus/reference assignment is in the request. The typed desktop bridge splits Python code-point text spans before UTF-16 presentation and hides paths.
+
+For future persistence use the existing SQLite human-research authority and rebuildable DuckDB projections;
 do not introduce a new authoritative database, external vector store, lakehouse or graph
 server. Sparse candidate object/edge views are derived. Record corpus fingerprint, scoped
 generation set, method/version, tokenizer/language/configuration, stop list, window/support
@@ -129,14 +147,13 @@ disclosure policy, including exports and retention; pseudonyms do not imply anon
 
 ## Delivery slices and qualification
 
-1. **E1:** first vertical slice: bounded model-free KWIC, acronym candidates and basic
+1. **E1 (implemented on #324, not released):** first vertical slice: bounded model-free KWIC, acronym candidates and basic
    term/dispersion counts; select an evidence scope, inspect a candidate, verify a locator.
    Extend lexical tables where justified; avoid duplicating retrieval/tokenization without proof.
-2. **E2:** shared resource reservation/preflight and cancellable analytical jobs; normalized
-   contrast and bounded sparse collocations, with measured cost and stable ordering.
+2. **E2 (partial #325):** adjacent logDice and disjoint unigram keyness implemented with stable ordering. Shared reservation/preflight, cancellable analytical jobs, broader normalized contrast and measured cost remain planned.
 3. **E3:** opt-in local entity/alias/cluster/relationship adapters, only after baseline
    evaluation shows benefit and reviewed model custody is available.
-4. **E4:** durable human review and glossary/codebook/claim integration, with #307 restore,
+4. **E4 (partial #324):** durable workspace glossary with immutable revisions implemented; richer evidence-linked review and codebook/claim integration planned, with #307 restore,
    #309 citation audit and #311 investigation contracts. Export selected observations with
    method/coverage/evidence provenance, not a machine conclusion.
 

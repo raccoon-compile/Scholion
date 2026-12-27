@@ -20,6 +20,12 @@ flowchart LR
     B --> N
     N --> K
     N --> L
+    C --> O[Reviewed glossary revisions - unreleased]
+    O --> P[Glossary service and corpus analysis]
+    B --> P
+    P --> L
+    C --> Q[Portable CLI backup - unreleased]
+    A --> Q
 
     classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
     classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
@@ -32,5 +38,6 @@ flowchart LR
     class D,E,L process
     class F,G,H view
     class J,K inspect
-    class M source
-    class N inspect
+    class M,O source
+    class N,P inspect
+    class Q process

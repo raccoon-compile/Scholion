@@ -26,6 +26,8 @@ Do not disable Gatekeeper globally to run Scholion. If macOS blocks first launch
 
 ## What can it do right now?
 
+This documentation describes the unreleased source-build stack (#323 → #324 → #325), not the current main branch or a production release. See the [December integration and qualification record](docs/development/feature-integration-2026-12-26.md) for separate candidate branches and outstanding checks.
+
 Scholion is pre-production, but the backend and desktop cover a coherent path from importing a recording through local processing, evidence search, durable research, transcript/speaker management, verified local playback, custody-aware storage management, and explicit privacy-preserving update checks.
 
 | Area | Current foundation |
@@ -44,6 +46,9 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Verified playback | exact-generation/source re-verification, opaque Tauri media sessions, bounded native range streaming, current/older evidence coordinates; multi-track sources currently fail closed for playback |
 | Research workspace | authoritative SQLite notes/tags/collections, rebuildable DuckDB projection, desktop browse/create/edit/delete/filter/anchor maintenance |
 | Research notebooks | merged #308 first slice: standalone text, immutable revisions, references captured from verified evidence notes, verification and plain-text export ([guide](docs/research-notebooks.md)); not released or fully qualified |
+| Reviewed terminology | one local, revisioned workspace glossary with explicit aliases and scopes; no JSON required in the desktop editor (#324) |
+| Corpus exploration | model-free term counts/dispersion, KWIC, explicit abbreviation candidates and literal glossary mentions (#324); adjacent logDice collocations and comparative keyness (#325), with exact verified evidence ([guide](docs/corpus-analysis.md)) |
+| Portable project backup | offline CLI create/verify/fresh restore of authoritative research and canonical evidence; recordings opt-in (#323), glossary history preserved (#324) |
 | Unified discovery | grouped transcript/note/tag/collection query without fabricated cross-type scores |
 | Saved searches | durable typed query intent that re-resolves current evidence instead of freezing result snapshots |
 | Safe lifecycle | typed plan-bound deletion scopes plus private execution-state retention, exposed through a native Storage workspace with plan review, source second guard, and resume-loss warnings |
@@ -84,6 +89,7 @@ The Tauri + React desktop currently provides:
 - generation/source-verified local audio/video playback from that evidence cursor without exposing source paths to React;
 - Research note create/edit/delete, tag/collection navigation, saved-search lifecycle, typed retrieval controls, exact-generation evidence return, and explicit anchor review;
 - a first-slice Research notebook panel (merged via PR #313; not released or fully qualified) for model-free writing, revision history, explicit evidence-note attachment, verification and plain-text publication;
+- Research corpus analysis and glossary editing, explicit focus/reference selection, exact highlighted canonical evidence return; no analysis model or JSON glossary editing needed;
 - transcript details/provenance, generation-safe speaker-name management, explicit speaker-overlap presentation, and post-hoc derived publication;
 - a Storage workspace for backend-planned transcript custody changes, explicit source protection, and previewed old-processing cleanup;
 - an Updates workspace with explicit Off / Never checked / Checking / Up to date / Trusted update available / Staging / Staged / Ready for installation handoff / Failure states;
@@ -175,6 +181,12 @@ Speaker names are durable user-authored state. `speaker-02` remains anonymous ma
 
 Research metadata can constrain retrieval, and saved searches persist the question rather than today's result snapshot. See **[Research search](docs/research-search.md)**, **[Research notes](docs/research-notes.md)**, and **[Research notebooks](docs/research-notebooks.md)**. The notebook extension owns freeform text independently of evidence notes; it does not yet add notebook text to the search projection.
 
+## Explore a corpus before interpreting it
+
+Open **Research → Corpus analysis and glossary** to choose indexed transcripts, optional language, and a method. Compare recurring terms, read a concordance, inspect observed abbreviations, review literal glossary mentions, examine adjacent collocations or compare two disjoint sets of transcripts. Each result supplies representative evidence, not an inferred meaning or an automatic research conclusion. Save human observations through the existing research workflow.
+
+See [Local corpus analysis](docs/corpus-analysis.md) for the desktop and CLI paths, formulas, multilingual limits, reproducibility and resource ceilings. Search ranking remains BM25/semantic/hybrid; analysis does not require a new extension or model.
+
 ## Delete exactly what you mean
 
 Deletion remains dry-run first from the CLI:
@@ -208,6 +220,10 @@ Read **[Storage and lifecycle controls](docs/storage-lifecycle.md)** and **[Safe
 | Speaker display labels | user-authored knowledge | **No** |
 | Notes, tags, collections, evidence anchors | user-authored knowledge | **No** |
 | Saved searches | user-authored query intent | **No** |
+| Notebook revisions and captured references | user-authored knowledge and historical evidence snapshots | **No** |
+| Reviewed glossary revisions | user-authored definitions, literal aliases and scopes | **No** |
+| Corpus observations and exported analysis JSON | derived observations; private even when rebuildable | Yes, with exact inputs/settings |
+| Portable backup archive | deliberately retained copy of authority; may include recordings | Not a cache |
 | Remembered locations | durable machine-local app preference | **No** |
 | Theme preference | presentation preference | Yes / non-evidence |
 | TXT/SRT/WebVTT | publication views | Yes |
@@ -237,6 +253,6 @@ Product development and production distribution now proceed on independent track
 
 Official Linux binary packaging remains blocked by #135 for representative native qualification after the completed GTK3/GLib dependency remediation (#293). Windows/macOS distribution remains separately qualified.
 
-Scholion is intended to remain free and local-first, especially for students and independent researchers without institutional software or expensive hardware. The **active product track** prioritizes easier source setup and model-free research, portable backup/restore, notebooks/journals, evidence citations, codebooks and claim/evidence relationships, comparisons, resource-adaptive corpus intelligence (model-free linguistic/statistical analysis and optional local models), evidence packets, writing and open interoperability. Built-in export/import adapters and data-only template packs precede any executable plugin design; no plugin or paid service is required for core workflows. The notebook first slice is integrated but not released or fully qualified; the remaining capabilities are planned, not additional #175 gates. See the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md).
+Scholion is intended to remain free and local-first, especially for students and independent researchers without institutional software or expensive hardware. The **active product track** prioritizes easier source setup and model-free research, portable backup/restore, notebooks/journals, evidence citations, codebooks and claim/evidence relationships, comparisons, resource-adaptive corpus intelligence (model-free linguistic/statistical analysis and optional local models), evidence packets, writing and open interoperability. Built-in export/import adapters and data-only template packs precede any executable plugin design; no plugin or paid service is required for core workflows. The notebook first slice is integrated but not released or fully qualified. Portable CLI backup and model-free corpus exploration with desktop-reviewed glossaries and statistical comparisons are implemented on the unreleased feature stack; broader workflows, deeper methods and adaptive scheduling are not delivered. None adds #175 gates. See the [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap.md).
 
 See **[ROADMAP.md](ROADMAP.md)** for the capability audit and sequencing.

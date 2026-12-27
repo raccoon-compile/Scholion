@@ -12,6 +12,8 @@ For the project-wide user-data and network-activity contract, see **[Privacy Pol
 
 ## What can Scholion do today?
 
+This documentation describes the unreleased source-build stack (#323 → #324 → #325), not the current main branch or a production release. See the [integration and qualification record](development/feature-integration-2026-12-26.md).
+
 | You want to… | Scholion currently… |
 |---|---|
 | Transcribe privately | runs faster-whisper locally from a model you explicitly install and Scholion revalidates before use |
@@ -34,6 +36,9 @@ For the project-wide user-data and network-activity contract, see **[Privacy Pol
 | Keep durable research | stores evidence-anchored notes/tags/collections in authoritative private SQLite |
 | Reuse questions | stores and edits full typed saved-search intent, then re-resolves current evidence |
 | Remember libraries | persists explicit transcript/recording permissions without copying user media |
+| Explore a corpus locally | counts terms, displays concordances, detects explicit abbreviation candidates and literal glossary mentions, scores adjacent collocations and compares disjoint corpora without a model (#324/#325) |
+| Maintain your terminology | saves reviewed definitions, aliases and scopes through a desktop form, with revision history (#324) |
+| Back up a project | creates, verifies and restores a portable archive into a fresh workspace via CLI (#323/#324) |
 | Refresh an evolving corpus | incrementally reconciles changed canonical generations and can verify tracked evidence |
 | Remove something safely | previews backend-calculated custody scopes/actions, requires an exact plan-bound confirmation, and gives source media its own second guard |
 | Clean old processing state | previews eligible private workspaces and marks resumable interrupted/failed jobs before cleanup |
@@ -73,6 +78,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Find things across the whole local library](library-discovery.md)** for grouped Library discovery.
 - **[Research search](research-search.md)** for Match, Search options, saved searches, and the typed backend contract beneath the ordinary UI.
 - **[Your notes should survive the machinery](research-notes.md)** for evidence notes, tags, collections, saved research intent, anchor maintenance, and the freeform-notebook distinction.
+- **[Local corpus analysis](corpus-analysis.md)** for desktop glossary editing, concordance, terminology, logDice and keyness with evidence return.
 - **[Portable project backups](portable-projects.md)** for verified offline backup and fresh-workspace restore.
 - **[Research notebooks](research-notebooks.md)** for the first-slice model-free notebook editor, immutable revision history, verified evidence references and plaintext publication.
 - **[From search result to the exact evidence](evidence-navigation.md)** for verified canonical navigation and the evidence reader/cursor.
@@ -89,7 +95,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 - **[Architecture and redundancy audit](architecture/redundancy-audit.md)** for the completed architecture consolidation, post-update re-audit, and intentional remaining boundaries.
 - **[Safe deletion and retention](architecture/safe-deletion-retention.md)** for the underlying custody contract.
 - **[Active research and interoperability roadmap](post-mvp-roadmap.md)** and **[Living Research Dossiers](architecture/research-dossiers.md)** for the independent active product track and planned integrations.
-- **[Adaptive corpus intelligence](architecture/adaptive-corpus-intelligence.md)** for planned model-free terminology and corpus analysis, optional deeper analysis and resource controls.
+- **[Adaptive corpus intelligence](architecture/adaptive-corpus-intelligence.md)** for implemented bounded linguistic/statistical analysis and the future adaptive execution and review architecture.
 - **[SECURITY.md](../SECURITY.md)** for repository security reporting.
 - **[Architecture](architecture/README.md)** and **[Development docs](development/)** for maintainers.
 
@@ -99,7 +105,7 @@ An update check is network activity, but it is not behavioral telemetry. GitHub/
 
 [Diagram source (Mermaid)](./diagrams/src/scholion-family-portrait.mmd)
 
-Text fallback: canonical evidence feeds rebuildable search; search resolves back to verified evidence; durable notes/tags/collections, speaker labels, and saved searches remain authoritative human knowledge; lifecycle and refresh reuse those identities; the desktop Processing, Library, transcript-tools, playback, Research, Storage, and Updates surfaces consume the same application authorities. The first-slice notebook extension preserves revisions and references without participating in the rebuildable search projection.
+Text fallback: canonical evidence feeds rebuildable search; search resolves back to verified evidence; durable notes/tags/collections, speaker labels, and saved searches remain authoritative human knowledge; lifecycle and refresh reuse those identities; the desktop Processing, Library, transcript-tools, playback, Research, Storage, and Updates surfaces consume the same application authorities. The first-slice notebook and glossary extensions preserve revisions without participating in the rebuildable search projection. Corpus reports are derived observations, and the portable archive copies authority rather than requiring the projection. This family portrait depicts the core evidence/search boundary; later extensions are detailed in the [research-state architecture](architecture/research-state.md).
 
 ## What belongs to you, and what can the raccoon rebuild? 🦝
 
@@ -110,6 +116,10 @@ Text fallback: canonical evidence feeds rebuildable search; search resolves back
 | Speaker display labels | user-authored knowledge | **No** |
 | Research notes, tags, collections, anchors | user-authored knowledge | **No** |
 | Saved searches | user-authored query intent | **No** |
+| Notebook revisions and reference snapshots | human writing and captured evidence | **No** |
+| Reviewed glossary revisions | human definitions, aliases and scope | **No** |
+| Corpus analysis report | derived private observations with provenance | Yes, with exact inputs/settings |
+| Portable project archive | deliberately retained backup of authority | Not a cache |
 | Remembered locations | machine-local app preference | **No, but reconcile on another machine** |
 | Theme preference | presentation preference | Yes / non-evidence |
 | TXT / SRT / WebVTT | publication views | Yes |
@@ -140,6 +150,6 @@ The remaining first-release sequence is intentionally narrow:
 3. **Representative Processing qualification (#114):** exercise the real native Processing transport on a CPU-only class and a supported-accelerator class, while #173/#174 own platform-specific Windows/macOS release behavior; and
 4. **MVP release (#175):** publish the final candidate with checksums, deterministic provenance, SBOM material, signatures, and qualification evidence bound to the same bytes.
 
-Official Linux binary packaging remains blocked by #135. The active product track proceeds in parallel with distribution: #306 source setup, #307 portable backup/restore and #308 notebooks (first slice merged via PR #313; unreleased), followed by citations and structured research. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
+Official Linux binary packaging remains blocked by #135. The active track proceeds in parallel: #306 source setup, #307 portable CLI backup/restore (#323), #308 notebooks (first slice merged via #313), model-free corpus analysis and reviewed glossaries (#324), and statistical comparison (#325). Native portability, citations, structured research and adaptive corpus scheduling remain open. Packaged semantic custody and broader research features do not add gates to the first scoped Windows/macOS release.
 
 See **[ROADMAP.md](../ROADMAP.md)** for the capability audit and detailed sequencing. Editorial/Mermaid rules live in **[documentation-style.md](documentation-style.md)**.

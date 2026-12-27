@@ -46,7 +46,8 @@ Python-to-Rust paths rather than widening the general bridge.
 | [Speech enhancement](speech-enhancement.md) | How can preprocessing affect ASR without becoming source truth? |
 | [Anonymous speaker diarization](diarization.md) | How are speaker turns represented without pretending anonymous labels are identities? |
 | [Corpus search](corpus-search.md) | How do lexical/semantic/hybrid ranking and verified navigation stay separate? |
-| [Adaptive corpus intelligence](adaptive-corpus-intelligence.md) | How will planned linguistic and statistical analysis reuse resource planning, derived projections and evidence verification? |
+| [Adaptive corpus intelligence](adaptive-corpus-intelligence.md) | Which linguistic/statistical methods exist, what are their custody limits, and what adaptive scheduling remains planned? |
+| [Portable project backups](../portable-projects.md) | How does offline archive verification preserve canonical evidence and a consistent research snapshot? |
 | [Durable research state](research-state.md) | Why does SQLite own human research while DuckDB owns rebuildable acceleration? |
 | [Research notebook authority](research-notebooks.md) | How do immutable human-authored revisions, exact evidence references, verification, and plain-text publication work? |
 | [Living Research Dossiers](research-dossiers.md) | Which subsequent project, qualitative and citation capabilities are planned? |
@@ -71,7 +72,7 @@ Python-to-Rust paths rather than widening the general bridge.
 | `transcription` | Planning, normalization, enhancement, segmentation, ASR, checkpoints, language, alignment, diarization, assembly, exports |
 | `workspace` | Private job paths and public artifact allocation |
 | `benchmarking` | Privacy-minimized local execution measurement |
-| `library` | Retrieval, evidence navigation, playback authorization, research authority/projections, saved searches, discovery, refresh, locations, typed custody policy |
+| `library` | Retrieval, evidence navigation, playback authorization, research authority/projections, saved searches, discovery, refresh, locations, typed custody policy, bounded corpus analysis, reviewed glossary and portable archive services |
 | `desktop` | Versioned allowlisted Python bridges over shared capability-blind host transport plus fixed private playback and lifecycle custody bridges |
 | `frontend` | React/TypeScript presentation over typed desktop operations and fixed-command protocol transport; no direct DB/filesystem/media-probe/custody authority |
 | `src-tauri` | Thin native host/capability boundary for dialogs, allowlisted long-running child processes, fixed Python bridge commands, opened playback sessions, and bounded local media transport |
@@ -129,6 +130,8 @@ evidence scope does not. Replaying a saved search re-resolves the current corpus
 research relationships.
 
 The first notebook slice uses a separate authoritative SQLite extension and immutable revisions rather than an evidence note with a nullable anchor. NotebookService retains exact-generation evidence references; notebook writes bypass the existing note outbox and are not indexed by the DuckDB research projection. This keeps human synthesis distinct from an attached observation about exact canonical coordinates.
+
+On the #323–#325 source-build stack, the reviewed glossary is another revisioned authoritative SQLite extension: exact saved bytes and scope identities are retained independently of note projections. The corpus analyzer returns transient, bounded method-versioned reports; it does not write a DuckDB analysis table. The typed desktop corpus bridge verifies and presents evidence without renderer paths; Python owns methods, limits and glossary transactions. The #323 portable CLI preserves authority and excludes rebuildable projections. See [research-state architecture](research-state.md), [local corpus analysis](../corpus-analysis.md) and [portable projects](../portable-projects.md).
 
 ## Desktop presentation does not rename authority
 

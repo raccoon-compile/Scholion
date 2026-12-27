@@ -2,6 +2,8 @@
 
 ## Current boundary
 
+Feature-stack documentation: #323–#325 are unreleased candidates, not a production-security qualification. See the [exact-head integration record](docs/development/feature-integration-2026-12-26.md).
+
 Scholion is a local-first application. It has no cloud transcription integration or
 application telemetry. It executes locally resolved FFprobe for inspection, FFmpeg for
 canonicalization and optional noise suppression, faster-whisper/CTranslate2 for ASR,
@@ -103,7 +105,9 @@ may contain:
 - tag and collection names;
 - note-to-tag and note-to-collection relationships;
 - exact source/canonical evidence anchors;
-- saved typed query intent; and
+- saved typed query intent;
+- notebook revisions and captured evidence references;
+- reviewed glossary definitions, aliases, scopes and retained revisions; and
 - the monotonic change journal used to drive projection convergence.
 
 The separate DuckDB research database is a **rebuildable private projection**, not public
@@ -128,6 +132,12 @@ If a canonical transcript generation changes or is explicitly deleted, existing 
 remain durable historical state unless the user separately selects the `research-notes`
 deletion scope. They are not silently re-anchored or cascade-deleted. Saved searches are
 also preserved unless their own explicit deletion scope is selected. The #308 first slice adds an independent saved-reference snapshot: old notebook references are not re-anchored and are not deleted by the existing evidence-note scope. Their availability is separately re-verified; an unavailable snapshot must not be represented as presently verified. Notebook-aware custody/deletion planning is an open qualification boundary.
+
+### Corpus analysis and portable research
+
+The user selects indexed canonical generations for analysis. Python verifies canonical/source identities and exact original text spans, applies fixed input, token, candidate and work limits, and fails closed rather than publish a partial report. The desktop corpus bridge is typed and strips filesystem paths; it does not authorize evidence by accepting renderer-supplied text or paths. Glossary writes are explicit optimistic-concurrency SQLite transactions, separate from canonical evidence and retrieval projections. A literal match does not establish a meaning or identity.
+
+Portable archives are private, unencrypted offline copies. Verification checks the versioned manifest, bounded archive entries, paths, sizes, digests, SQLite schema and retained research history; restore uses a fresh workspace, not implicit merge or overwrite. Integrity checks are not publisher authentication, encryption or a malware scan. A valid archive may contain confidential or misleading user-authored material. See [portable projects](docs/portable-projects.md) and [corpus analysis](docs/corpus-analysis.md).
 
 ## Supported versions
 
