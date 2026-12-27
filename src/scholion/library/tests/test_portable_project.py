@@ -2,6 +2,7 @@ import hashlib
 import json
 import sqlite3
 import stat
+from contextlib import closing
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -11,12 +12,14 @@ from typer.testing import CliRunner
 from scholion.app.app_container import AppContainer
 from scholion.cli import app
 from scholion.core.config import AppConfig
+from scholion.library.corpus_glossary import ReviewedGlossaryEntry
 from scholion.library.evidence import EvidenceAnchor
 from scholion.library.index import SearchQuery
 from scholion.library.portable_project import (
     PortableProjectError,
     PortableProjectService,
 )
+from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
 from scholion.library.sqlite_research_anchor_state import SqliteResearchAnchorStateStore
 from scholion.library.workspace_metadata import SavedSearchIntent
 from scholion.workspace.portable_layout import project_paths
@@ -438,3 +441,230 @@ def test_manifest_rejects_identity_conflicts(tmp_path: Path) -> None:
             target.writestr(name, payload)
     with pytest.raises(PortableProjectError):
         service.verify(invalid)
+
+
+def _glossary_rows(database: Path) -> list[tuple[int, int, bytes]]:
+    with closing(sqlite3.connect(database)) as connection:
+        return connection.execute(
+            "SELECT revision, schema_version, payload FROM glossary_revisions "
+            "ORDER BY revision"
+        ).fetchall()
+
+
+def test_glossary_history_roundtrip_reproduces_scoped_analysis(tmp_path: Path) -> None:
+    root = tmp_path / "original"
+    container = _container(root)
+    recording = tmp_path / "recording.wav"
+    recording.write_bytes(b"synthetic source")
+    canonical_path = container.workspace_paths().output_dir / "lecture.json"
+    anchor = _canonical(canonical_path, recording, "🎙 R&D and N.L.P. were discussed.")
+    container.transcript_library().rebuild()
+    state = container.research_state_store()
+    store = SqliteGlossaryStateStore(state.database_path)
+    scoped = ReviewedGlossaryEntry(
+        "rd",
+        "R&D",
+        "research and development",
+        languages=("en",),
+        document_ids=("job-a", "retired-job"),
+    )
+    alternate = ReviewedGlossaryEntry(
+        "nlp", "NLP", "natural language processing", aliases=("N.L.P.",)
+    )
+    unrelated = ReviewedGlossaryEntry(
+        "other", "R&D", "different meaning", document_ids=("retired-job",)
+    )
+    first = store.save(0, (scoped, alternate, unrelated))
+    second = store.save(1, (alternate,))
+    third = store.save(2, ())
+    assert third.revision == 3 and third.glossary is None
+    rows = _glossary_rows(state.database_path)
+
+    def analyze(project: Path) -> dict:
+        return _run(
+            "--project",
+            str(project),
+            "library",
+            "analyze",
+            "--transcript",
+            "job-a",
+            "--method",
+            "abbreviations",
+            "--workspace-glossary-revision",
+            "1",
+        )
+
+    before = analyze(root)
+    assert first.glossary is not None
+    assert before["reviewed_glossary"]["sha256"] == first.glossary.sha256
+    assert before["glossary_total_mentions"] == 2
+    assert {m["surface"] for m in before["glossary_mentions"]} == {"R&D", "N.L.P."}
+    rd = next(m for m in before["glossary_mentions"] if m["surface"] == "R&D")
+    assert rd["entry_ids"] == ["rd"]
+    assert before["generations"] == [["job-a", anchor.canonical_sha256]]
+
+    archive = tmp_path / "glossary.zip"
+    service = PortableProjectService(container.file_manager())
+    result = service.backup(
+        container.transcript_library(), container.workspace_paths(), archive
+    )
+    assert service.verify(archive) == result
+    destination = tmp_path / "restored"
+    service.restore(
+        archive, destination, expected_manifest_sha256=str(result["manifest_sha256"])
+    )
+    canonical_path.unlink()
+    restored = _container(destination)
+    restored.transcript_library().rebuild()
+    restored_db = restored.research_state_store().database_path
+    restored_store = SqliteGlossaryStateStore(restored_db)
+    assert _glossary_rows(restored_db) == rows
+    assert restored_store.read(1) == first
+    assert restored_store.read(2) == second
+    assert restored_store.read() == third
+    assert restored_store.read(1).entries[0].document_ids == ("job-a", "retired-job")
+    assert restored_store.read(1).entries[0].languages == ("en",)
+    after = analyze(destination)
+    for key in (
+        "corpus_fingerprint",
+        "generations",
+        "reviewed_glossary",
+        "glossary_references",
+        "glossary_total_mentions",
+        "glossary_revision",
+    ):
+        assert after[key] == before[key]
+    restored_rd = next(m for m in after["glossary_mentions"] if m["surface"] == "R&D")
+    assert restored_rd["entry_ids"] == ["rd"]
+    assert restored_rd["example"]["surface"] == rd["example"]["surface"]
+    assert restored_rd["example"]["start"] == rd["example"]["start"]
+    assert restored_rd["example"]["end"] == rd["example"]["end"]
+    assert Path(restored_rd["example"]["anchor"]["canonical_path"]).is_file()
+    assert (
+        restored_rd["example"]["anchor"]["canonical_sha256"] == anchor.canonical_sha256
+    )
+
+    # Further edits after restoration advance the same immutable history.
+    assert restored_store.save(3, (scoped,)).revision == 4
+    assert _glossary_rows(restored_db)[:3] == rows
+    second_archive = tmp_path / "again.zip"
+    second_result = service.backup(
+        restored.transcript_library(), restored.workspace_paths(), second_archive
+    )
+    assert service.verify(second_archive) == second_result
+
+
+def _damage_glossary_revision(damaged: Path, mutation: str) -> None:
+    with closing(sqlite3.connect(damaged)) as connection:
+        if mutation == "gap":
+            connection.execute("DELETE FROM glossary_revisions WHERE revision = 1")
+        elif mutation == "malformed":
+            connection.execute(
+                "UPDATE glossary_revisions SET payload = ? WHERE revision = 1",
+                (b"invalid-json",),
+            )
+        elif mutation == "oversized":
+            connection.execute(
+                "UPDATE glossary_revisions SET payload = zeroblob(?) WHERE revision = 1",
+                (96 * 1024 + 1,),
+            )
+        elif mutation == "text-storage":
+            connection.execute(
+                "UPDATE glossary_revisions SET payload = CAST(payload AS TEXT) WHERE revision = 1"
+            )
+        elif mutation in {"noncanonical", "wrong-id"}:
+            original = connection.execute(
+                "SELECT payload FROM glossary_revisions WHERE revision = 1"
+            ).fetchone()[0]
+            parsed = json.loads(original)
+            if mutation == "wrong-id":
+                parsed["glossary_id"] = "another-glossary"
+            payload = json.dumps(
+                parsed,
+                sort_keys=True,
+                separators=(",", ":") if mutation == "wrong-id" else None,
+            ).encode()
+            connection.execute(
+                "UPDATE glossary_revisions SET payload = ? WHERE revision = 1",
+                (payload,),
+            )
+        elif mutation == "partial-schema":
+            connection.execute("DROP TABLE glossary_metadata")
+        elif mutation == "schema-trigger":
+            connection.execute(
+                "CREATE TRIGGER surprise AFTER INSERT ON glossary_revisions BEGIN SELECT 1; END"
+            )
+        elif mutation == "wrong-version":
+            connection.execute("PRAGMA ignore_check_constraints = ON")
+            connection.execute(
+                "UPDATE glossary_revisions SET schema_version = 2 WHERE revision = 1"
+            )
+        connection.commit()
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "gap",
+        "malformed",
+        "oversized",
+        "text-storage",
+        "wrong-id",
+        "noncanonical",
+        "partial-schema",
+        "schema-trigger",
+        "wrong-version",
+    ],
+)
+def test_portability_rejects_corrupt_old_glossary_revision(
+    tmp_path: Path, mutation: str
+) -> None:
+    container = _container(tmp_path / "original")
+    database = container.research_state_store().database_path
+    store = SqliteGlossaryStateStore(database)
+    store.save(0, (ReviewedGlossaryEntry("old", "AI", "artificial intelligence"),))
+    store.save(1, (ReviewedGlossaryEntry("new", "R&D", "research and development"),))
+    service = PortableProjectService(container.file_manager())
+    archive = tmp_path / "base.zip"
+    service.backup(container.transcript_library(), container.workspace_paths(), archive)
+    with ZipFile(archive) as source:
+        files = {name: source.read(name) for name in source.namelist()}
+    damaged = tmp_path / "damaged.sqlite3"
+    damaged.write_bytes(files["research.sqlite3"])
+    _damage_glossary_revision(damaged, mutation)
+
+    # Recompute inventory receipts; a syntactically well-formed archive with
+    # a correct digest still must not pass semantic/schema validation.
+    files["research.sqlite3"] = damaged.read_bytes()
+    manifest = json.loads(files["manifest.json"])
+    manifest["research"] = {
+        "sha256": hashlib.sha256(files["research.sqlite3"]).hexdigest(),
+        "size_bytes": len(files["research.sqlite3"]),
+    }
+    files["manifest.json"] = json.dumps(manifest).encode()
+    invalid = tmp_path / "invalid.zip"
+    with ZipFile(invalid, "w") as target:
+        for name, payload in files.items():
+            target.writestr(name, payload)
+    destination = tmp_path / "restored"
+    with pytest.raises(PortableProjectError):
+        service.verify(invalid)
+    with pytest.raises(PortableProjectError):
+        service.restore(
+            invalid,
+            destination,
+            expected_manifest_sha256=hashlib.sha256(files["manifest.json"]).hexdigest(),
+        )
+    assert not destination.exists()
+    # A corrupt source is rejected before any backup file is published.
+    with (
+        closing(sqlite3.connect(damaged)) as src,
+        closing(sqlite3.connect(database)) as dst,
+    ):
+        src.backup(dst)
+    rejected = tmp_path / "rejected.zip"
+    with pytest.raises(PortableProjectError):
+        service.backup(
+            container.transcript_library(), container.workspace_paths(), rejected
+        )
+    assert not rejected.exists()

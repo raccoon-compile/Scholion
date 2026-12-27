@@ -15,6 +15,10 @@ from pydantic import TypeAdapter
 from scholion.core.file_manager_facade import FileManagerFacade
 from scholion.library.evidence import EvidenceAnchor, EvidenceLocator
 from scholion.library.portable_contracts import MAX_RESEARCH_BYTES
+from scholion.library.sqlite_glossary_state import (
+    SqliteGlossaryStateStore,
+    validate_glossary_history,
+)
 from scholion.library.sqlite_notebook_state import SqliteNotebookStateStore
 from scholion.library.sqlite_research_anchor_state import SqliteResearchAnchorStateStore
 from scholion.library.sqlite_research_state import SqliteResearchStateStore
@@ -43,6 +47,7 @@ _TABLES = {
         "notebook_references",
     },
     "workspace_metadata": {"workspace_metadata", "saved_searches"},
+    "glossary_metadata": {"glossary_metadata", "glossary_revisions"},
 }
 AnchorTable = Literal["notes", "note_anchor_history", "notebook_references"]
 
@@ -72,6 +77,7 @@ def initialize_research(path: Path, file_manager: FileManagerFacade) -> None:
     SqliteResearchAnchorStateStore(path)
     SqliteNotebookStateStore(path)
     SqliteWorkspaceMetadataStore(path, file_manager)
+    SqliteGlossaryStateStore(path).read()
 
 
 def snapshot_research(
@@ -147,11 +153,19 @@ def verify_schema(
                 ).fetchall()
                 if rows != [(1, 1)]:
                     raise ValueError("Unsupported portable research schema version")
-        if incoming.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-            raise ValueError("Portable research database integrity check failed")
-        if incoming.execute("PRAGMA foreign_key_check").fetchone() is not None:
-            raise ValueError("Portable research database has broken references")
+        _validate_research_content(incoming, tables)
         return tables
+
+
+def _validate_research_content(
+    connection: sqlite3.Connection, tables: set[str]
+) -> None:
+    if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise ValueError("Portable research database integrity check failed")
+    if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+        raise ValueError("Portable research database has broken references")
+    if "glossary_metadata" in tables:
+        validate_glossary_history(connection)
 
 
 def read_anchors(

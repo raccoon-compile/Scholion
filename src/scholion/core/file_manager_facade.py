@@ -75,6 +75,13 @@ class FileManagerFacade:
             **path_log_context(self.path_disclosure, path=file_path),
         )
 
+    def read_file_bounded(self, file_path: str | Path, max_bytes: int) -> bytes:
+        return self._execute(
+            "read_file_bounded",
+            lambda: self.file_manager.read_file_bounded(file_path, max_bytes),
+            **path_log_context(self.path_disclosure, path=file_path),
+        )
+
     def file_exists(self, file_path: str | Path) -> bool:
         return self._execute(
             "file_exists",

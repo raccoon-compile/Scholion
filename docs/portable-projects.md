@@ -40,7 +40,8 @@ The archive includes:
   indexed external canonical files; exact historical generations retained for
   research or supplied explicitly.
 - Notes, tags, collections, saved searches, anchor history, notebook revisions
-  and references, and speaker display labels.
+  and references, speaker display labels, and every retained reviewed glossary
+  revision (including older definitions and empty revisions).
 - Selected matching original recordings, if requested.
 - A versioned manifest with sizes, SHA-256 receipts and current/historical
   classifications.
@@ -63,8 +64,11 @@ scholion --project /existing/private-folder/restored-research library rebuild
 The destination must not exist and its parent must exist. Restore rechecks
 the whole archive, including evidence identities, database integrity and
 historical citations, before publishing the new workspace. Research identities
-and notebook revision history are preserved; canonical and included recording
-paths are rebound to their restored locations. Omitted originals are not
+and notebook and glossary revision history are preserved; canonical and included
+recording paths are rebound to their restored locations. Glossary payloads and
+their document/language scopes remain byte-for-byte unchanged. A glossary scope
+can refer to a recording that was removed from the library; that identity stays
+in the glossary rather than being broadened or silently rewritten. Omitted originals are not
 silently rebound to old machine-local paths. Open the restored workspace with
 the global `--project` option on subsequent CLI commands. To back it up again,
 explicitly select any original recordings you still want included.
@@ -74,6 +78,9 @@ explicitly select any original recordings you still want included.
 Version 1 uses a non-compressed ZIP with a closed manifest and content-addressed
 member paths. It rejects unexpected members, duplicates, symlinks, unsupported
 schema versions, modified payloads, and incompatible SQLite schema objects.
+All glossary revisions are checked in order, including their bounded canonical
+JSON payloads. A missing revision or invalid historical definition rejects backup,
+verification and restore, even if the latest revision is valid.
 Limits are 20,000 members, 64 GiB of payload, 2 GiB for research SQLite,
 256 MiB per canonical transcript, and 16 MiB each for the manifest and labels.
 Verification and restore need sufficient private temporary disk space.

@@ -1,6 +1,7 @@
 # Adaptive corpus intelligence — planned architecture
 
-Status: **proposed, not implemented or qualified.** Active product roadmap: [Track E](../post-mvp-roadmap.md#e-resource-adaptive-corpus-intelligence-p1p2). Coordinate with #311 investigation and #312 Living Research Dossiers, #309 exact citations and #307 portability. Distribution gates are unchanged.
+Status: **planned architecture; first CLI-only E1 model-free slice implemented on the feature branch, pending full hosted qualification.**
+See [local corpus analysis](../corpus-analysis.md) for actual method, custody and scope limits, including explicit user-reviewed glossary snapshots and separate literal mention candidates. Active product roadmap: [Track E](../post-mvp-roadmap.md#e-resource-adaptive-corpus-intelligence-p1p2). Coordinate with #311 investigation and #312 Living Research Dossiers, #309 exact citations and #307 portability. Distribution gates are unchanged.
 
 ## User outcome and existing foundations
 

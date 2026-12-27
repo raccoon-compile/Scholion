@@ -331,6 +331,7 @@ No centrally hosted marketplace, account, paid plugin requirement or auto-execut
 See the [planned architecture and qualification specification](architecture/adaptive-corpus-intelligence.md).
 The existing BM25-style lexical, optional local semantic and hybrid retrieval stack is
 the foundation; analysis is not a replacement search engine or a mandatory language model.
+The first CLI-only E1 slice is described in [local corpus analysis](corpus-analysis.md); desktop presentation and full qualification remain outstanding.
 
 - **E1 (P1):** model-free concordance, term frequency/dispersion, candidate terminology
   and Schwartz–Hearst abbreviation/definition pairing. Preserve spelling, ambiguity and

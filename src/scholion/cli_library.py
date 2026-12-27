@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, cast
 
@@ -15,6 +16,12 @@ from scholion.cli_discovery import register_discovery_command
 from scholion.cli_research import register_research_commands
 from scholion.cli_speakers import register_speaker_commands
 from scholion.core.errors import ScholionError
+from scholion.library.corpus_analysis import (
+    CorpusAnalysisRequest,
+    CorpusMethod,
+    analyze_corpus,
+)
+from scholion.library.corpus_glossary import load_reviewed_glossary
 from scholion.library.evidence import (
     EvidenceContextSegment,
     EvidenceLocation,
@@ -39,6 +46,7 @@ from scholion.library.service import (
     LibraryRebuildReport,
     SemanticRebuildReport,
 )
+from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
 from scholion.media.time_coordinates import format_elapsed_timestamp
 
 ContainerFactory = Callable[[typer.Context], AppContainer]
@@ -567,6 +575,90 @@ def _embedding_status(
     Console().print(table)
 
 
+def _register_analysis_command(
+    library_app: typer.Typer, container_factory: ContainerFactory
+) -> None:
+    @library_app.command("analyze")
+    def analyze_library(
+        context: typer.Context,
+        documents: Annotated[
+            list[str],
+            typer.Option(
+                "--transcript",
+                help="Explicit transcript ID; repeat to select a corpus.",
+            ),
+        ],
+        method: Annotated[CorpusMethod, typer.Option("--method")] = CorpusMethod.TERMS,
+        languages: Annotated[list[str] | None, typer.Option("--language")] = None,
+        query: str = typer.Option("", "--query", help="KWIC phrase."),
+        ngram: int = typer.Option(1, "--ngram", min=1, max=3),
+        limit: int = typer.Option(100, "--limit", min=1, max=1000),
+        min_support: int = typer.Option(1, "--min-support", min=1),
+        reviewed_glossary: Annotated[
+            Path | None,
+            typer.Option(
+                "--reviewed-glossary",
+                help="Explicit user-reviewed glossary JSON; abbreviation analysis only.",
+            ),
+        ] = None,
+        workspace_glossary_revision: Annotated[
+            int | None, typer.Option("--workspace-glossary-revision", min=1)
+        ] = None,
+    ) -> None:
+        """Emit a bounded, local, model-free corpus analysis as JSON."""
+        try:
+            request = CorpusAnalysisRequest(
+                tuple(documents),
+                method,
+                tuple(languages or ()),
+                query,
+                ngram,
+                limit,
+                min_support,
+            )
+            container = container_factory(_root_context(context))
+            if (
+                reviewed_glossary is not None
+                and workspace_glossary_revision is not None
+            ):
+                raise ValueError(
+                    "Select either a glossary file or a workspace glossary revision"
+                )
+            if (
+                reviewed_glossary is not None or workspace_glossary_revision is not None
+            ) and method != CorpusMethod.ABBREVIATIONS:
+                raise ValueError(
+                    "Reviewed glossary applies only to abbreviation analysis"
+                )
+            file_manager = container.file_manager()
+            glossary = (
+                None
+                if reviewed_glossary is None
+                else load_reviewed_glossary(reviewed_glossary, file_manager)
+            )
+            if workspace_glossary_revision is not None:
+                glossary = (
+                    SqliteGlossaryStateStore(
+                        container.research_state_store().database_path
+                    )
+                    .read(workspace_glossary_revision)
+                    .glossary
+                )
+            report = analyze_corpus(
+                container.transcript_library().documents(),
+                request,
+                file_manager,
+                reviewed_glossary=glossary,
+            )
+        except Exception as exc:
+            _handle_error(exc)
+            return
+        payload = asdict(report)
+        if workspace_glossary_revision is not None:
+            payload["glossary_revision"] = workspace_glossary_revision
+        typer.echo(json.dumps(payload, sort_keys=True, allow_nan=False))
+
+
 def register_library_commands(
     app: typer.Typer, container_factory: ContainerFactory
 ) -> None:
@@ -735,6 +827,7 @@ def register_library_commands(
         )
 
     library_app.add_typer(embeddings_app, name="embeddings")
+    _register_analysis_command(library_app, container_factory)
     register_discovery_command(library_app, container_factory)
     register_speaker_commands(library_app, container_factory)
     register_research_commands(library_app, container_factory)

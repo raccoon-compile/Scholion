@@ -16,6 +16,7 @@ from scholion.app.app_container import AppContainer
 from scholion.app.processing_center import ProcessingCenterService
 from scholion.core.errors import ScholionError
 from scholion.desktop import research_serialization, research_validation
+from scholion.desktop.corpus_bridge import dispatch_corpus
 from scholion.desktop.host_protocol import (
     failure_response,
     run_stdio_bridge,
@@ -53,6 +54,7 @@ class DesktopServices:
     research_search: ResearchSearchControlService
     processing: ProcessingCenterService
     notebook_factory: Callable[[], NotebookService] | None = None
+    corpus_container: AppContainer | None = None
 
 
 class _DesktopRequest(BaseModel):
@@ -66,6 +68,11 @@ class _DesktopRequest(BaseModel):
         "recordings.discover",
         "transcripts.refresh",
         "workspace.discover",
+        "workspace.corpus.documents",
+        "workspace.corpus.glossary.read",
+        "workspace.corpus.glossary.save",
+        "workspace.corpus.analyze",
+        "workspace.corpus.open",
         "workspace.research.overview",
         "workspace.research.notes.filter",
         "workspace.research.note.create",
@@ -449,6 +456,12 @@ def _dispatch_control_plane(
 
 
 def _dispatch(request: _DesktopRequest, services: DesktopServices) -> object:
+    if request.method.startswith("workspace.corpus."):
+        if services.corpus_container is None:
+            raise ResearchStateError("Corpus analysis is unavailable")
+        return dispatch_corpus(
+            request.method, request.params, services.corpus_container
+        )
     if request.method == "locations.list":
         _NoParams.model_validate(request.params)
         return [item.to_dict() for item in services.locations.locations()]
@@ -551,6 +564,7 @@ def _handle_with_application_services(payload: object) -> dict[str, object]:
         research_search=container.research_search_control(),
         processing=container.processing_center(),
         notebook_factory=container.notebook_service,
+        corpus_container=container,
     )
     return handle_request(payload, services)
 

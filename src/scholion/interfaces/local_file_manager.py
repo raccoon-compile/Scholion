@@ -61,6 +61,17 @@ class LocalFileManager:
         except Exception as exc:
             raise self._error("read", path, exc) from exc
 
+    def read_file_bounded(self, file_path: str | Path, max_bytes: int) -> bytes:
+        """Read at most the specified limit plus one byte for overflow detection."""
+        if max_bytes < 1:
+            raise ValueError("Read limit must be positive")
+        path = Path(file_path)
+        try:
+            with path.open("rb") as source:
+                return source.read(max_bytes + 1)
+        except Exception as exc:
+            raise self._error("read", path, exc) from exc
+
     def file_exists(self, file_path: str | Path) -> bool:
         return Path(file_path).is_file()
 

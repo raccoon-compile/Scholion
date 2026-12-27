@@ -46,12 +46,22 @@ def load_indexed_transcript(
     *,
     source_path: Path | None,
     file_manager: FileManagerFacade,
+    max_bytes: int | None = None,
 ) -> IndexedTranscript:
     """Validate the searchable projection of one authoritative canonical artifact."""
     try:
         canonical = canonical_path.expanduser().resolve(strict=False)
         before = canonical.stat()
-        payload = file_manager.read_file(canonical)
+        limit = _MAX_CANONICAL_BYTES if max_bytes is None else max_bytes
+        if not 1 <= limit <= _MAX_CANONICAL_BYTES or before.st_size > limit:
+            raise TranscriptProjectionError(
+                "Canonical transcript is too large to index safely"
+            )
+        payload = (
+            file_manager.read_file(canonical)
+            if max_bytes is None
+            else file_manager.read_file_bounded(canonical, limit)
+        )
         after = canonical.stat()
         if (before.st_size, before.st_mtime_ns) != (
             after.st_size,
@@ -60,7 +70,7 @@ def load_indexed_transcript(
             raise TranscriptProjectionError(
                 "Canonical transcript changed while it was being indexed"
             )
-        if len(payload) > _MAX_CANONICAL_BYTES:
+        if len(payload) > limit:
             raise TranscriptProjectionError(
                 "Canonical transcript is too large to index safely"
             )

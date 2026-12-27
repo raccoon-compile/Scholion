@@ -5,6 +5,7 @@ import type { Theme } from "./components/WorkspaceHeader";
 import { ResearchAnchorReviewPanel } from "./ResearchAnchorReviewPanel";
 import { ResearchSearchControlsPanel } from "./ResearchSearchControlsPanel";
 import { ResearchWorkspace } from "./ResearchWorkspace";
+import { CorpusAnalysisPanel } from "./CorpusAnalysisPanel";
 import { NotebookPanel } from "./NotebookPanel";
 
 interface ResearchWorkspaceWithAnchorReviewProps {
@@ -34,6 +35,7 @@ export function ResearchWorkspaceWithAnchorReview({
         revision={workspaceRevision}
         onResearchChanged={researchChanged}
       />
+      <CorpusAnalysisPanel client={client} onResearchChanged={researchChanged} />
       <NotebookPanel client={client} />
       <ResearchAnchorReviewPanel
         client={client}
