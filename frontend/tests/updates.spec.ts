@@ -20,10 +20,14 @@ test("manual update check explains privacy boundaries and stays accessible", asy
   await expect(page.getByText(/IP address and request time/)).toBeVisible();
   await expect(page.getByText(/Existing local work remains available/)).toBeVisible();
 
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
   await page.getByRole("button", { name: "Check for updates" }).click();
   await expect(page.getByRole("heading", { name: "Checking for updates" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Checking…" })).toBeDisabled();
+  await page.clock.runFor(60);
   await expect(page.getByRole("heading", { name: "Up to date" })).toBeVisible();
+  await page.clock.resume();
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);
@@ -41,11 +45,15 @@ test("trusted staged update can be reverified for native handoff without claimin
   await expect(page.getByText("0.2.0", { exact: true })).toBeVisible();
   await expect(page.getByText(/46.0 MB/)).toBeVisible();
 
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+
   await page.getByRole("button", { name: "Download and verify" }).click();
   await expect(
     page.getByRole("heading", { name: "Verifying update package" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Verifying…" })).toBeDisabled();
+  await page.clock.runFor(60);
   await expect(page.getByRole("heading", { name: "Trusted update staged" })).toBeVisible();
   await expect(page.getByText(/Installation is deliberately separate/)).toBeVisible();
 
@@ -54,6 +62,7 @@ test("trusted staged update can be reverified for native handoff without claimin
     page.getByRole("heading", { name: "Re-verifying staged update" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Re-verifying…" })).toBeDisabled();
+  await page.clock.runFor(60);
   await expect(
     page.getByRole("heading", { name: "Ready for installation handoff" }),
   ).toBeVisible();
@@ -64,11 +73,13 @@ test("trusted staged update can be reverified for native handoff without claimin
     page.getByRole("heading", { name: "Handing update to the operating system" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Handing off…" })).toBeDisabled();
+  await page.clock.runFor(60);
   await expect(
     page.getByRole("heading", { name: "Installation handoff started" }),
   ).toBeVisible();
   await expect(page.getByText(/has not declared the update installed/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue installation" })).toHaveCount(0);
+  await page.clock.resume();
 });
 
 test("source build without production update key remains offline and explicit", async ({ page }) => {

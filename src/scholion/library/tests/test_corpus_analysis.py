@@ -1119,6 +1119,7 @@ def test_log_dice_formula_and_scale_invariance() -> None:
     assert collocation_statistics(30, 100, 80).log_dice == pytest.approx(
         result.log_dice - 1
     )
+    assert collocation_statistics(1, 1, 1).log_dice == 14
     assert collocation_statistics(2, 2, 2).log_dice == 14
     assert collocation_statistics(2, 100_000, 100_000).log_dice < 0
 
@@ -1127,7 +1128,7 @@ def test_log_dice_formula_and_scale_invariance() -> None:
 def test_invalid_log_dice_counts(counts: tuple[int, int, int]) -> None:
     from scholion.library.corpus_statistics import collocation_statistics
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Invalid collocation counts$"):
         collocation_statistics(*counts)
 
 
@@ -1154,6 +1155,28 @@ def test_full_likelihood_ratio_effect_size_and_direction() -> None:
     assert zero.likelihood_ratio == pytest.approx(40 * math.log(2))
     assert math.isfinite(zero.log_ratio)
     assert zero.direction == "focus"
+    # Minimal cross-product difference and a score strictly between zero and one.
+    near = keyness_statistics(1, 1, 2, 3)
+    assert near.direction == "focus"
+    assert 0 < near.likelihood_ratio < 1
+    assert near.likelihood_ratio == pytest.approx(
+        2
+        * math.fsum(
+            (
+                math.log(1 / 0.8),
+                math.log(1 / 1.2),
+                math.log(1 / 1.2),
+                2 * math.log(2 / 1.8),
+            )
+        )
+    )
+    opposite_near = keyness_statistics(1, 1, 3, 2)
+    assert opposite_near.direction == "reference"
+    assert opposite_near.likelihood_ratio == near.likelihood_ratio
+    assert keyness_statistics(1, 0, 1, 1).likelihood_ratio == pytest.approx(
+        4 * math.log(2)
+    )
+    assert keyness_statistics(0, 1, 1, 1).direction == "reference"
 
 
 @pytest.mark.parametrize(
@@ -1170,7 +1193,7 @@ def test_full_likelihood_ratio_effect_size_and_direction() -> None:
 def test_invalid_keyness_counts(counts: tuple[int, int, int, int]) -> None:
     from scholion.library.corpus_statistics import keyness_statistics
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Invalid comparison counts$"):
         keyness_statistics(*counts)
 
 
