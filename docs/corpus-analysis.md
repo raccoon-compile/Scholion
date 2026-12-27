@@ -64,12 +64,12 @@ transcript scope. Save, edit or remove a definition explicitly. The workspace
 glossary is durable in the existing authoritative research SQLite database,
 with retained immutable revisions and optimistic concurrency. The initial
 editor supports one workspace glossary (up to 512 entries and 96 KiB), not
-separate named glossary collections or reviewer authentication. The pending
-portable-project backup implementation (#323) uses a closed SQLite schema
-inventory; it must explicitly qualify the glossary metadata and immutable
-revision tables, including all historical payloads, before both features ship.
-An unknown schema must reject backup rather than discard glossary knowledge.
-Read-only
+separate named glossary collections or reviewer authentication. Portable-project
+backup and restore preserve every retained workspace glossary revision and validate
+each bounded stored snapshot against the closed SQLite schema inventory. Scope
+identities and original payload bytes are preserved, including definitions scoped
+to recordings no longer in the library. An unknown or damaged schema rejects
+backup rather than discarding glossary knowledge. Read-only
 CLI reproduction of a retained revision:
 
 ```shell

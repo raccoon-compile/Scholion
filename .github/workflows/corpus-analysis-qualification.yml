@@ -6,6 +6,8 @@ on:
     paths:
       - "src/scholion/library/corpus_*.py"
       - "src/scholion/library/sqlite_glossary_state.py"
+      - "src/scholion/library/portable_research.py"
+      - "src/scholion/library/tests/test_portable_project.py"
       - "src/scholion/desktop/corpus_bridge.py"
       - "src/scholion/library/text.py"
       - "src/scholion/library/projection.py"
@@ -46,6 +48,9 @@ jobs:
       - name: Install locked development dependencies
         run: uv sync --locked --all-groups --extra transcription
 
+      - name: Verify portable research and glossary round trips
+        run: uv run pytest src/scholion/library/tests/test_portable_project.py
+
       - name: Establish corpus analysis baseline
         run: >-
           uv run pytest
@@ -56,7 +61,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          for module in corpus_analysis corpus_acronyms corpus_glossary sqlite_glossary_state text; do
+          for module in corpus_analysis corpus_acronyms corpus_glossary sqlite_glossary_state portable_research text; do
             path="src/scholion/library/${module}.py"
             if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}:${path}"; then
               uv run griffe check "scholion.library.${module}" --search src --against "$BASE_SHA" --no-inspection --format github

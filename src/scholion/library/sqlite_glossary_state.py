@@ -12,6 +12,8 @@ from pathlib import Path
 from scholion.library.corpus_glossary import ReviewedGlossary, ReviewedGlossaryEntry
 from scholion.library.errors import ResearchStateError
 
+_MAX_SNAPSHOT_BYTES = 96 * 1024
+
 
 @dataclass(frozen=True, slots=True)
 class GlossarySnapshot:
@@ -37,13 +39,47 @@ def _decode(revision: int, payload: bytes) -> GlossarySnapshot:
     # The same validation and exact digest are used for CLI-imported snapshots.
     from scholion.library.corpus_glossary import parse_reviewed_glossary
 
-    if payload == _encode(()) and revision >= 0:
+    if revision < 1 or not 1 <= len(payload) <= _MAX_SNAPSHOT_BYTES:
+        raise ResearchStateError("Saved glossary revision or size is invalid")
+    if payload == _encode(()):
         return GlossarySnapshot(revision, (), None)
     try:
         glossary = parse_reviewed_glossary(payload)
+        if _encode(glossary.entries) != payload:
+            raise ValueError("Workspace glossary snapshot encoding is not canonical")
     except ValueError as exc:
         raise ResearchStateError("Saved glossary is invalid") from exc
     return GlossarySnapshot(revision, glossary.entries, glossary)
+
+
+def _decode_row(row: tuple[object, object, object]) -> GlossarySnapshot:
+    revision, schema_version, payload = row
+    if (
+        not isinstance(revision, int)
+        or schema_version != 1
+        or not isinstance(payload, bytes)
+    ):
+        raise ResearchStateError("Unsupported glossary snapshot")
+    return _decode(revision, payload)
+
+
+def validate_glossary_history(connection: sqlite3.Connection) -> None:
+    """Validate all retained revisions of an already schema-verified database.
+
+    Stream bounded BLOBs instead of materializing untrusted historical payloads.
+    Document and language scopes are literal identities, not relocatable paths.
+    """
+    rows = connection.execute(
+        """SELECT revision, schema_version,
+           CASE WHEN typeof(payload) = 'blob' AND length(payload) <= ?
+           THEN payload END
+           FROM glossary_revisions ORDER BY revision""",
+        (_MAX_SNAPSHOT_BYTES,),
+    )
+    for expected, row in enumerate(rows, start=1):
+        snapshot = _decode_row(row)
+        if snapshot.revision != expected:
+            raise ResearchStateError("Glossary history has a missing revision")
 
 
 class SqliteGlossaryStateStore:
@@ -105,17 +141,18 @@ class SqliteGlossaryStateStore:
         connection: sqlite3.Connection, revision: int | None = None
     ) -> GlossarySnapshot:
         row = connection.execute(
-            "SELECT revision, schema_version, payload FROM glossary_revisions "
-            "WHERE (? IS NULL OR revision = ?) ORDER BY revision DESC LIMIT 1",
-            (revision, revision),
+            """SELECT revision, schema_version,
+               CASE WHEN typeof(payload) = 'blob' AND length(payload) <= ?
+               THEN payload END
+               FROM glossary_revisions
+               WHERE (? IS NULL OR revision = ?) ORDER BY revision DESC LIMIT 1""",
+            (_MAX_SNAPSHOT_BYTES, revision, revision),
         ).fetchone()
         if row is None:
             if revision is not None:
                 raise ResearchStateError("Glossary revision does not exist")
             return GlossarySnapshot(0, (), None)
-        if row[1] != 1 or not isinstance(row[2], bytes):
-            raise ResearchStateError("Unsupported glossary snapshot")
-        return _decode(row[0], row[2])
+        return _decode_row(row)
 
     def read(self, revision: int | None = None) -> GlossarySnapshot:
         with self._connection() as connection:
@@ -124,8 +161,11 @@ class SqliteGlossaryStateStore:
     def save(
         self, expected_revision: int, entries: tuple[ReviewedGlossaryEntry, ...]
     ) -> GlossarySnapshot:
-        payload = _encode(entries)
-        if len(payload) > 96 * 1024:
+        try:
+            payload = _encode(entries)
+        except UnicodeEncodeError as exc:
+            raise ResearchStateError("Glossary contains invalid Unicode") from exc
+        if len(payload) > _MAX_SNAPSHOT_BYTES:
             raise ResearchStateError(
                 "Workspace glossary exceeds the 96 KiB editor limit"
             )

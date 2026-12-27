@@ -195,6 +195,8 @@ scholion library retention --execution-days 30
 
 The Storage workspace can preview the same private-state cleanup and marks interrupted/failed candidates whose resume capability would be lost. Retention preserves canonical transcripts, human research, source media, and lightweight lifecycle manifests.
 
+Portable project backup and fresh-workspace restore are available through the CLI. See **[Portable project backups](docs/portable-projects.md)** for verification, opt-in recordings and recovery limits.
+
 Read **[Storage and lifecycle controls](docs/storage-lifecycle.md)** and **[Safe deletion and retention](docs/architecture/safe-deletion-retention.md)** for the exact contract.
 
 ## What belongs to you?

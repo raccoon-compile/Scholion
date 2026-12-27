@@ -14,6 +14,7 @@ from scholion.cli_jobs import register_job_commands
 from scholion.cli_library import register_library_commands
 from scholion.cli_models import register_model_commands
 from scholion.cli_progress import RichTranscriptionProgress
+from scholion.cli_project import register_project_commands
 from scholion.core.config import AppConfig
 from scholion.core.errors import ScholionError
 from scholion.core.health_check import HealthReport
@@ -27,6 +28,7 @@ from scholion.transcription.models import (
 )
 from scholion.transcription.speaker_models import SpeakerDiarizationRequest
 from scholion.workspace.models import JobId, WorkspacePaths
+from scholion.workspace.portable_layout import project_paths
 
 app = typer.Typer(
     name="scholion",
@@ -39,6 +41,7 @@ app = typer.Typer(
 @dataclass(frozen=True, slots=True)
 class CliOptions:
     config_file: Path | None = None
+    project_dir: Path | None = None
 
 
 @app.callback()
@@ -56,9 +59,22 @@ def root(
             help="Explicit Scholion dotenv configuration file.",
         ),
     ] = None,
+    project_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--project",
+            exists=True,
+            file_okay=False,
+            dir_okay=True,
+            resolve_path=True,
+            help="Use a portable project's local workspace.",
+        ),
+    ] = None,
 ) -> None:
     """Scholion command-line interface."""
-    context.obj = CliOptions(config_file=config_file)
+    if config_file is not None and project_dir is not None:
+        raise typer.BadParameter("--config and --project are mutually exclusive")
+    context.obj = CliOptions(config_file=config_file, project_dir=project_dir)
     if context.invoked_subcommand is None:
         typer.echo(context.get_help())
 
@@ -68,12 +84,23 @@ def _container(context: typer.Context) -> AppContainer:
     options = context.ensure_object(CliOptions)
     if options.config_file is not None:
         container.config.override(AppConfig.load(options.config_file))
+    elif options.project_dir is not None:
+        paths = project_paths(options.project_dir)
+        container.config.override(
+            AppConfig(
+                STATE_DIR=paths.state_dir,
+                CACHE_DIR=paths.cache_dir,
+                MODEL_DIR=paths.model_dir,
+                OUTPUT_DIR=paths.output_dir,
+            )
+        )
     return container
 
 
 register_job_commands(app, _container)
 register_library_commands(app, _container)
 register_model_commands(app, _container)
+register_project_commands(app, _container)
 
 
 def _render_report(report: HealthReport, console: Console) -> None:

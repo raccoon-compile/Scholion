@@ -31,6 +31,7 @@ from scholion.library.semantic import (
 )
 from scholion.workspace.lifecycle import JobLifecycleStore, JobStatus
 from scholion.workspace.models import WorkspacePaths
+from scholion.workspace.portable_layout import relocated_source
 
 _HASH_BLOCK_SIZE = 1024 * 1024
 type EmbeddingProviderFactory = Callable[[EmbeddingProfile], EmbeddingProvider]
@@ -144,6 +145,21 @@ class TranscriptLibraryService:
             indexed_documents=len(ordered),
             skipped_files=skipped,
         )
+
+    def backup_catalog(self) -> tuple[IndexedTranscript, ...]:
+        """Read current canonical authority, including previously indexed external files."""
+        indexed = self.index.documents()
+        catalog, _ = self._load_transcripts(
+            tuple(Path(doc.canonical_path) for doc in indexed)
+        )
+        by_id = {item.document_id: item for item in catalog}
+        for document in indexed:
+            current = by_id.get(document.document_id)
+            if current is None or current.canonical_sha256 != document.canonical_sha256:
+                raise TranscriptLibraryBuildError(
+                    "Indexed evidence changed; refresh before creating a portable backup"
+                )
+        return catalog
 
     def refresh(
         self,
@@ -328,6 +344,7 @@ class TranscriptLibraryService:
                     ) from exc
                 skipped += 1
                 continue
+            transcript = self._with_restored_source(transcript)
             existing = transcripts.get(transcript.document_id)
             if (
                 existing is not None
@@ -409,6 +426,7 @@ class TranscriptLibraryService:
                     cause=exc,
                 ) from exc
             return _RefreshCandidateResult(skipped=True)
+        transcript = self._with_restored_source(transcript)
         previous = existing.get(transcript.document_id)
         if (
             transcript.source_path is None
@@ -417,6 +435,16 @@ class TranscriptLibraryService:
         ):
             transcript = replace(transcript, source_path=previous.source_path)
         return _RefreshCandidateResult(transcript=transcript)
+
+    def _with_restored_source(self, transcript: IndexedTranscript) -> IndexedTranscript:
+        if transcript.source_path is not None:
+            return transcript
+        source = relocated_source(self.paths.state_dir, transcript.source_sha256)
+        return (
+            replace(transcript, source_path=str(source))
+            if source is not None
+            else transcript
+        )
 
     def _can_fast_skip(
         self,

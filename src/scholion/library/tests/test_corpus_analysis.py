@@ -924,3 +924,185 @@ def test_glossary_extension_preserves_history_and_refuses_unknown_schema(
         connection.commit()
     with pytest.raises(ResearchStateError, match="incomplete"):
         SqliteGlossaryStateStore(backup).read()
+
+
+@pytest.mark.parametrize(
+    "sql,parameters",
+    [
+        ("DELETE FROM glossary_revisions WHERE revision=1", ()),
+        ("UPDATE glossary_revisions SET payload=? WHERE revision=1", (b"",)),
+        ("UPDATE glossary_revisions SET payload=? WHERE revision=1", (b"\xff",)),
+        ("UPDATE glossary_revisions SET payload=? WHERE revision=1", (b"{} ",)),
+        (
+            "UPDATE glossary_revisions SET payload=zeroblob(?) WHERE revision=1",
+            (96 * 1024 + 1,),
+        ),
+        (
+            "UPDATE glossary_revisions SET payload=CAST(payload AS TEXT) WHERE revision=1",
+            (),
+        ),
+        ("UPDATE glossary_revisions SET schema_version=2 WHERE revision=1", ()),
+    ],
+)
+def test_glossary_history_validates_every_retained_revision(
+    tmp_path: Path, sql: str, parameters: tuple
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    from scholion.library.corpus_glossary import ReviewedGlossaryEntry
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.sqlite_glossary_state import (
+        SqliteGlossaryStateStore,
+        validate_glossary_history,
+    )
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    primary = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(primary.database_path)
+    store.read()
+    with closing(sqlite3.connect(primary.database_path)) as connection:
+        validate_glossary_history(connection)
+    one = store.save(
+        0, (ReviewedGlossaryEntry("a", "R&D", "research and development"),)
+    )
+    two = store.save(1, ())
+    assert one.revision == 1
+    assert two.revision == 2 and two.entries == () and two.glossary is None
+    with closing(sqlite3.connect(primary.database_path)) as connection:
+        validate_glossary_history(connection)
+        connection.execute("PRAGMA ignore_check_constraints=ON")
+        connection.execute(sql, parameters)
+        connection.commit()
+        with pytest.raises(ResearchStateError):
+            validate_glossary_history(connection)
+    with pytest.raises(ResearchStateError):
+        store.read(1)
+    assert store.read() == two
+
+
+@pytest.mark.parametrize("mutation", ["other-id", "extra-space", "empty-other-id"])
+def test_glossary_rejects_noncanonical_snapshots(tmp_path: Path, mutation: str) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    from scholion.library.corpus_glossary import ReviewedGlossaryEntry
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    db = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(db.database_path)
+    store.save(0, (ReviewedGlossaryEntry("a", "AI", "artificial intelligence"),))
+    with closing(sqlite3.connect(db.database_path)) as connection:
+        original = connection.execute(
+            "SELECT payload FROM glossary_revisions"
+        ).fetchone()[0]
+        if mutation == "extra-space":
+            modified = original + b" "
+        else:
+            value = json.loads(original)
+            value["glossary_id"] = "other"
+            if mutation == "empty-other-id":
+                value["entries"] = []
+            modified = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+        connection.execute("UPDATE glossary_revisions SET payload=?", (modified,))
+        connection.commit()
+    with pytest.raises(ResearchStateError, match="Saved glossary is invalid"):
+        store.read()
+
+
+def test_glossary_save_has_bounded_payload_and_rejects_invalid_unicode(
+    tmp_path: Path,
+) -> None:
+    from scholion.library.corpus_glossary import ReviewedGlossaryEntry
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore, _encode
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    db = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(db.database_path)
+    with pytest.raises(ResearchStateError, match="invalid Unicode"):
+        store.save(0, (ReviewedGlossaryEntry("a", "AI", "valid \ud800"),))
+    entries = tuple(
+        ReviewedGlossaryEntry(f"id{i}", f"A{i}", "a" * 100) for i in range(400)
+    )
+    # Precisely fill the serialized byte allowance with valid, distinct entries.
+    remaining = 96 * 1024 - len(_encode(entries))
+    assert remaining >= 0
+    adjusted = []
+    for entry in entries:
+        added = min(remaining, 60)
+        adjusted.append(replace(entry, long=entry.long + "a" * added))
+        remaining -= added
+    exact = tuple(adjusted)
+    assert remaining == 0 and len(_encode(exact)) == 96 * 1024
+    saved = store.save(0, exact)
+    assert store.read() == saved
+    longer = (*exact[:-1], replace(exact[-1], long=exact[-1].long + "a"))
+    with pytest.raises(ResearchStateError, match="96 KiB"):
+        store.save(1, longer)
+    assert store.read() == saved
+
+
+def test_glossary_snapshot_format_is_exact_and_stable(tmp_path: Path) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    from scholion.library.corpus_glossary import ReviewedGlossaryEntry
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
+    from scholion.library.sqlite_research_state import SqliteResearchStateStore
+
+    db = SqliteResearchStateStore(tmp_path / "research.sqlite3", _store())
+    store = SqliteGlossaryStateStore(db.database_path)
+    entry = ReviewedGlossaryEntry(
+        "fr", "IA", "intelligence artificielle", ("I.A.",), ("fr",), ("doc-é",)
+    )
+    expected = (
+        '{"entries":[{"aliases":["I.A."],"document_ids":["doc-é"],"entry_id":"fr",'
+        '"languages":["fr"],"long":"intelligence artificielle","short":"IA"}],'
+        '"glossary_id":"workspace-glossary","schema_version":1}'
+    ).encode()
+    saved = store.save(0, (entry,))
+    assert saved.glossary is not None
+    assert saved.glossary.sha256 == hashlib.sha256(expected).hexdigest()
+    assert store.save(1, (entry,)) == saved
+    empty = store.save(1, ())
+    assert empty.revision == 2 and empty.glossary is None
+    with closing(sqlite3.connect(db.database_path)) as connection:
+        assert connection.execute(
+            "SELECT revision, schema_version, payload FROM glossary_revisions ORDER BY revision"
+        ).fetchall() == [
+            (1, 1, expected),
+            (
+                2,
+                1,
+                b'{"entries":[],"glossary_id":"workspace-glossary","schema_version":1}',
+            ),
+        ]
+
+
+@pytest.mark.parametrize("version", [None, 2])
+def test_glossary_requires_supported_core_metadata(
+    tmp_path: Path, version: int | None
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    from scholion.library.errors import ResearchStateError
+    from scholion.library.sqlite_glossary_state import SqliteGlossaryStateStore
+
+    path = tmp_path / "invalid.sqlite3"
+    with closing(sqlite3.connect(path)) as connection:
+        connection.execute(
+            "CREATE TABLE metadata (singleton INTEGER, schema_version INTEGER)"
+        )
+        if version is not None:
+            connection.execute("INSERT INTO metadata VALUES (1, ?)", (version,))
+        connection.commit()
+    with pytest.raises(ResearchStateError, match="requires supported research state"):
+        SqliteGlossaryStateStore(path).read()
+    with closing(sqlite3.connect(path)) as connection:
+        assert connection.execute(
+            "SELECT name FROM sqlite_schema WHERE type='table'"
+        ).fetchall() == [("metadata",)]

@@ -1,0 +1,16 @@
+# Mutation qualification for the closed, versioned portable inventory contract.
+[tool.poodle]
+source_folders = ["."]
+only_files = ["src/scholion/library/portable_contracts.py"]
+file_filters = [".git/**", ".venv/**", ".poodle-temp/**", "frontend/**", "**/tests/**"]
+file_copy_filters = [".git/**", ".venv/**", ".poodle-temp/**", ".hypothesis/**", ".mypy_cache/**", ".pytest_cache/**", ".ruff_cache/**", "frontend/**", "**/__pycache__/**"]
+max_workers = 4
+min_timeout = 10
+timeout_multiplier = 3
+reporters = ["summary", "not_found"]
+
+[tool.poodle.runner_opts]
+command_line = "pytest -x --assert=plain -o pythonpath=src src/scholion/library/tests/test_portable_contracts.py"
+
+[tool.poodle.runner_opts.command_line_env]
+RUN_MODE = "MUTATION"

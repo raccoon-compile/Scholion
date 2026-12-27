@@ -153,6 +153,10 @@ class SpeakerLabelStore:
         self.path = path.expanduser().resolve(strict=False)
         self.file_manager = file_manager
 
+    def all_labels(self) -> tuple[SpeakerDisplayLabel, ...]:
+        """Enumerate durable bindings across all evidence generations."""
+        return self._load()
+
     def set_label(
         self,
         document: IndexedDocument,
