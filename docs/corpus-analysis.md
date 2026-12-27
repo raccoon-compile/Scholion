@@ -11,6 +11,8 @@ scholion library --json
 scholion library analyze --transcript interview-a --transcript interview-b --method terms --ngram 2 --min-support 2
 scholion library analyze --transcript interview-a --method kwic --query "rent increase" --limit 30
 scholion library analyze --transcript interview-a --transcript interview-b --method abbreviations --language en
+scholion library analyze --transcript interview-a --method collocations --min-support 3
+scholion library analyze --transcript interview-a --reference-transcript interview-b --method keyness --language en --min-support 2
 ```
 
 Repeat `--transcript` for each explicit source; optionally repeat `--language`
@@ -55,6 +57,58 @@ to JavaScript (which uses UTF-16 offsets). No guessed word timestamps.
   letters, one-word expansions, uncased writing systems, punctuation-heavy short forms, unmarked definitions
   and cross-segment expansion are not automatically resolved. A candidate
   is not a confirmed meaning.
+
+## Statistical corpus exploration
+
+Choose **Words that occur together (logDice)** or **Compare two corpora
+(keyness)** in the desktop analysis selector, before selecting recordings.
+Comparison exposes separate focus and reference checkboxes; select at least
+one recording in each. Both scopes share the same optional segment language
+filter and the original resource ceilings, including a combined 100-document
+limit. The CLI uses repeated `--transcript` for focus and
+`--reference-transcript` for reference. A document ID or identical source
+recording cannot appear more than once across both sets. Both comparison scopes
+must have eligible lexical tokens.
+
+- **collocations**: ordered adjacent pairs of normalized lexical tokens within
+  one canonical segment (punctuation may intervene). Count both unigram
+  marginals over all eligible tokens, including singleton segments, and
+  pair occurrences across every eligible adjacent position. Score
+  `14 + log2(2 × pair_count / (left_frequency + right_frequency))`,
+  following [Rychlý (2008)](https://www.sketchengine.co.uk/wp-content/uploads/2015/03/Lexicographer-Friendly_2008.pdf).
+  The ceiling is 14, which is possible only when both marginals equal the
+  pair count. A minimum of two occurrences is enforced even if a lower
+  minimum support is supplied. Rank by descending score, then combined
+  count, document dispersion and lexical key. This slice does not infer
+  syntactic relations, unordered or discontinuous collocations.
+- **keyness**: compare unigram frequencies between the explicitly selected
+  focus/reference scopes. Each term forms a 2×2 table of term vs other lexical
+  tokens in each scope. Report the full likelihood-ratio statistic
+  `G² = 2 × sum(O × ln(O/E))` over the four cells, omitting zero observed
+  cells; expected cells assume an equal term rate across scopes. Report
+  per-1,000 rates, raw counts, and raw rate direction via integer
+  cross-products. Report effect size as smoothed log ratio
+  `log2(((focus_count + 0.5)/(focus_tokens + 1)) / ((reference_count + 0.5)/(reference_tokens + 1)))`;
+  adding 0.5 to every table cell keeps ratios finite where one side has zero
+  occurrences. The smoothed effect can differ from raw direction when
+  support is tiny and scopes differ substantially in size. Sort by descending
+  unsigned G², then combined count, dispersion and lexical key; equal raw
+  rates are omitted. Minimum support uses combined occurrences. Report
+  focus/reference token denominators and a representative exact evidence
+  span from each scope where the term actually occurs. A reference-only
+  term has a reference example, never a manufactured focus example.
+
+The statistical method version is `corpus-statistics-v1`; existing lexical
+methods retain their version. The corpus fingerprint identifies the union
+of exact generations independently of group membership. The request includes
+the two explicit scopes and settings, so swapping focus/reference preserves
+the fingerprint but not the report. The report never stores durable
+inferences or changes canonical evidence. Scores are exploratory association
+and contrast measures, **not semantic relationships, p-values, independent
+observations or causal evidence**. Shared speakers, repeated material,
+transcription errors, language composition and differing sample sizes may
+affect results. Inspect both rates and actual evidence; use the same
+language filter for linguistically comparable data.
 
 ## Explicitly reviewed glossaries
 
@@ -151,7 +205,7 @@ Glossary JSON must contain one versioned object, no unknown or duplicate keys,
 lookup comparisons share the corpus work/candidate ceilings. Invalid input or
 exceeded limits fail before publishing a partial report.
 
-Aggregate results rank by count, then document dispersion, then lexical key;
+Frequency and abbreviation results rank by count, then document dispersion, then lexical key;
 each contains the earliest representative original evidence span and (for
 abbreviations) that example's detection rule. The JSON reports generation IDs
 and hashes, the corpus fingerprint, request, method version, included/excluded
@@ -176,8 +230,8 @@ publishing a partial report.
 
 The first single-worker slice has conservative fixed ceilings: 100 documents,
 16 MiB per canonical file, 64 MiB total canonical input, 250,000 lexical tokens,
-50,000 candidate keys, 32,768 code points per segment, 128 code points per
-token, 750,000 combined positions, matches and glossary lookup work, and 1,000
+50,000 combined candidate and collocation marginal keys, 32,768 code points per segment, 128 code points per
+token, 750,000 combined positions, matches, collocation marginal counting and glossary lookup work, and 1,000
 returned rows per channel.
 The result limit is not a corpus sampling mechanism. These are admission
 bounds, not measured resource guarantees. Large scopes must be made smaller.
@@ -186,7 +240,7 @@ corpus: the reported generation set identifies exactly what was read, and
 navigation re-verifies that generation.
 
 Exact word-time alignment, broader scope adapters, speaker/case dispersion,
-TF-IDF/keyness, sparse collocations, contextual disambiguation, evidence-linked
+TF-IDF per-document salience, non-adjacent collocations, contextual disambiguation, evidence-linked
 definition acceptance, named glossaries and resource coordinator integration
 are subsequent slices. The desktop form does not yet import/export glossary
 files or provide historical revision browsing; retained revisions are

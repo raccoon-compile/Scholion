@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -13,13 +14,20 @@ from pathlib import Path
 from scholion.core.file_manager_facade import FileManagerFacade
 from scholion.library.corpus_acronyms import abbreviation_spans
 from scholion.library.corpus_glossary import GlossaryLookup, ReviewedGlossary
+from scholion.library.corpus_statistics import (
+    CollocationStatistics,
+    KeynessStatistics,
+    collocation_statistics,
+    keyness_statistics,
+)
 from scholion.library.errors import EvidenceNavigationError, TranscriptProjectionError
 from scholion.library.evidence import EvidenceAnchor, EvidenceLocator
 from scholion.library.index import IndexedDocument, IndexedSegment, IndexedTranscript
 from scholion.library.projection import load_indexed_transcript
-from scholion.library.text import lexical_token_spans, lexical_tokens
+from scholion.library.text import LexicalToken, lexical_token_spans, lexical_tokens
 
 METHOD_VERSION = "corpus-lexical-v3"
+STATISTICAL_METHOD_VERSION = "corpus-statistics-v1"
 _MAX_DOCUMENTS = 100
 _MAX_FILE_BYTES = 16 * 1024 * 1024
 _MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -34,6 +42,8 @@ class CorpusMethod(StrEnum):
     TERMS = "terms"
     KWIC = "kwic"
     ABBREVIATIONS = "abbreviations"
+    COLLOCATIONS = "collocations"
+    KEYNESS = "keyness"
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,11 +55,13 @@ class CorpusAnalysisRequest:
     ngram: int = 1
     limit: int = 100
     min_support: int = 1
+    reference_document_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if not 1 <= len(self.document_ids) <= _MAX_DOCUMENTS:
+        all_ids = self.document_ids + self.reference_document_ids
+        if not self.document_ids or len(all_ids) > _MAX_DOCUMENTS:
             raise ValueError("Select between 1 and 100 explicit transcript IDs")
-        for scope in (self.document_ids, self.languages):
+        for scope in (all_ids, self.languages):
             if len(scope) != len(set(scope)) or any(not item.strip() for item in scope):
                 raise ValueError("Scope values must be non-empty and unique")
         if not isinstance(self.method, CorpusMethod):
@@ -64,6 +76,13 @@ class CorpusAnalysisRequest:
             raise ValueError(
                 "Result limit or minimum support is outside supported bounds"
             )
+        if self.method == CorpusMethod.KEYNESS:
+            if not self.reference_document_ids:
+                raise ValueError(
+                    "Keyness requires a disjoint reference transcript scope"
+                )
+        elif self.reference_document_ids:
+            raise ValueError("Reference transcripts apply only to keyness")
         self._validate_query()
 
     def _validate_query(self) -> None:
@@ -126,6 +145,9 @@ class CorpusObservation:
     rule: str | None = None
     # This statistic refers to selected document scope, not independent speakers/cases.
     normalized_per_1000: float | None = None
+    collocation: CollocationStatistics | None = None
+    keyness: KeynessStatistics | None = None
+    reference_example: CorpusSpan | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +196,8 @@ class CorpusAnalysisReport:
     glossary_total_mentions: int = 0
     glossary_eligible_results: int = 0
     glossary_mentions: tuple[GlossaryMention, ...] = ()
+    focus_token_count: int | None = None
+    reference_token_count: int | None = None
 
 
 @dataclass(slots=True)
@@ -183,6 +207,8 @@ class _Aggregate:
     count: int = 0
     document_count: int = 0
     last_document: str | None = None
+    reference_count: int = 0
+    reference_example: CorpusSpan | None = None
 
     def increment(self, document_id: str) -> None:
         self.count += 1
@@ -208,16 +234,20 @@ class _State:
     )
     glossary_work: int = 0
     glossary_match_count: int = 0
+    reference_ids: frozenset[str] = frozenset()
+    reference_tokens: int = 0
+    token_frequencies: Counter[str] = field(default_factory=Counter)
 
 
 def _selected_documents(
     documents: tuple[IndexedDocument, ...], request: CorpusAnalysisRequest
 ) -> tuple[IndexedDocument, ...]:
-    selected = set(request.document_ids)
+    selected = set(request.document_ids + request.reference_document_ids)
+    references = set(request.reference_document_ids)
     matches = tuple(
         sorted(
             (doc for doc in documents if doc.document_id in selected),
-            key=lambda doc: doc.document_id,
+            key=lambda doc: (doc.document_id in references, doc.document_id),
         )
     )
     if (
@@ -294,7 +324,12 @@ def _span(
 
 
 def _check_vocabulary(state: _State) -> None:
-    if len(state.aggregates) + len(state.glossary_aggregates) >= _MAX_VOCABULARY:
+    if (
+        len(state.aggregates)
+        + len(state.glossary_aggregates)
+        + len(state.token_frequencies)
+        >= _MAX_VOCABULARY
+    ):
         raise ValueError("Scope exceeds the 50,000-candidate analysis ceiling")
 
 
@@ -324,6 +359,13 @@ def _observe_glossary(
         state.glossary_aggregates[key].increment(doc.document_id)
 
 
+def _count_collocation_tokens(tokens: tuple[LexicalToken, ...], state: _State) -> None:
+    for token in tokens:
+        if token.normalized not in state.token_frequencies:
+            _check_vocabulary(state)
+        state.token_frequencies[token.normalized] += 1
+
+
 def _candidate_spans(
     doc: IndexedDocument,
     segment: IndexedSegment,
@@ -334,6 +376,8 @@ def _candidate_spans(
     if any(len(token.surface) > _MAX_TOKEN_CHARS for token in tokens):
         raise ValueError("A token exceeds the 128-character analysis ceiling")
     state.token_count += len(tokens)
+    if doc.document_id in state.reference_ids:
+        state.reference_tokens += len(tokens)
     if state.token_count > _MAX_TOKENS:
         raise ValueError("Scope exceeds the 250,000-token analysis ceiling")
     if request.method == CorpusMethod.ABBREVIATIONS:
@@ -342,13 +386,17 @@ def _candidate_spans(
         for item in abbreviation_spans(segment.text, language=segment.language):
             yield (item.short, item.long.casefold()), item.start, item.end, item.rule
         return
+    if request.method == CorpusMethod.COLLOCATIONS:
+        _count_collocation_tokens(tokens, state)
     query = lexical_tokens(request.query)
-    width = len(query) if request.method == CorpusMethod.KWIC else request.ngram
+    width = 2 if request.method == CorpusMethod.COLLOCATIONS else request.ngram
+    if request.method == CorpusMethod.KWIC:
+        width = len(query)
     state.opportunities += max(0, len(tokens) - width + 1)
     for index in range(len(tokens) - width + 1):
         window = tokens[index : index + width]
         key = tuple(token.normalized for token in window)
-        if request.method == CorpusMethod.TERMS or key == query:
+        if request.method != CorpusMethod.KWIC or key == query:
             yield key, window[0].start, window[-1].end, None
 
 
@@ -375,7 +423,12 @@ def _observe(
         if key not in state.aggregates:
             _check_vocabulary(state)
             state.aggregates[key] = _Aggregate(_span(doc, segment, start, end), rule)
-        state.aggregates[key].increment(doc.document_id)
+        aggregate = state.aggregates[key]
+        aggregate.increment(doc.document_id)
+        if doc.document_id in state.reference_ids:
+            aggregate.reference_count += 1
+            if aggregate.reference_example is None:
+                aggregate.reference_example = _span(doc, segment, start, end)
 
 
 def _collect(
@@ -393,6 +446,8 @@ def _collect(
         state.eligible_segments += 1
         _observe(doc, segment, request, state)
         state.work = state.opportunities + state.match_count + state.glossary_work
+        if request.method == CorpusMethod.COLLOCATIONS:
+            state.work += state.token_count
         if state.work > _MAX_WORK:
             raise ValueError("Scope exceeds the bounded analysis work ceiling")
     state.eligible_documents += int(eligible)
@@ -403,6 +458,8 @@ def _results(
 ) -> tuple[int, tuple[CorpusObservation, ...]]:
     if request.method == CorpusMethod.KWIC:
         return state.match_count, tuple(state.matches)
+    if request.method in (CorpusMethod.COLLOCATIONS, CorpusMethod.KEYNESS):
+        return _statistical_results(request, state)
     rows = [
         CorpusObservation(
             key,
@@ -421,6 +478,69 @@ def _results(
     ]
     rows.sort(key=lambda row: (-row.count, -row.document_count, row.key))
     return len(rows), tuple(rows[: request.limit])
+
+
+def _statistical_results(
+    request: CorpusAnalysisRequest, state: _State
+) -> tuple[int, tuple[CorpusObservation, ...]]:
+    focus_tokens = state.token_count - state.reference_tokens
+    if request.method == CorpusMethod.KEYNESS and (
+        focus_tokens == 0 or state.reference_tokens == 0
+    ):
+        raise ValueError("Both comparison scopes need eligible lexical tokens")
+    rows = []
+    support = (
+        max(2, request.min_support)
+        if request.method == CorpusMethod.COLLOCATIONS
+        else request.min_support
+    )
+    for key, value in state.aggregates.items():
+        if value.count < support:
+            continue
+        if request.method == CorpusMethod.COLLOCATIONS:
+            statistics = collocation_statistics(
+                value.count,
+                state.token_frequencies[key[0]],
+                state.token_frequencies[key[1]],
+            )
+            row = CorpusObservation(
+                key,
+                value.count,
+                value.document_count,
+                value.example,
+                collocation=statistics,
+            )
+            score = statistics.log_dice
+        else:
+            contrast = keyness_statistics(
+                value.count - value.reference_count,
+                value.reference_count,
+                focus_tokens,
+                state.reference_tokens,
+            )
+            if contrast.direction == "equal":
+                continue
+            row = CorpusObservation(
+                key,
+                value.count,
+                value.document_count,
+                value.example,
+                keyness=contrast,
+                reference_example=value.reference_example
+                if contrast.focus_count
+                else None,
+            )
+            score = contrast.likelihood_ratio
+        rows.append((score, row))
+    rows.sort(
+        key=lambda item: (
+            -item[0],
+            -item[1].count,
+            -item[1].document_count,
+            item[1].key,
+        )
+    )
+    return len(rows), tuple(row for _, row in rows[: request.limit])
 
 
 def _glossary_results(
@@ -477,9 +597,10 @@ def analyze_corpus(
     if reviewed_glossary is not None and request.method != CorpusMethod.ABBREVIATIONS:
         raise ValueError("Reviewed glossary applies only to abbreviation analysis")
     state = _State(
+        reference_ids=frozenset(request.reference_document_ids),
         glossary_lookup=GlossaryLookup(reviewed_glossary)
         if reviewed_glossary is not None
-        else None
+        else None,
     )
     generations: list[tuple[str, str]] = []
     total_bytes = 0
@@ -490,6 +611,7 @@ def analyze_corpus(
             raise ValueError("Scope exceeds the 64 MiB total canonical input ceiling")
         generations.append((doc.document_id, transcript.canonical_sha256 or ""))
         _collect(doc, transcript, request, state)
+    generations.sort()
     fingerprint = hashlib.sha256(
         json.dumps(generations, ensure_ascii=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -500,7 +622,9 @@ def analyze_corpus(
     )
     return CorpusAnalysisReport(
         request,
-        METHOD_VERSION,
+        STATISTICAL_METHOD_VERSION
+        if request.method in (CorpusMethod.COLLOCATIONS, CorpusMethod.KEYNESS)
+        else METHOD_VERSION,
         fingerprint,
         tuple(generations),
         state.eligible_documents,
@@ -516,4 +640,8 @@ def analyze_corpus(
         state.glossary_match_count,
         glossary_eligible,
         glossary_mentions,
+        state.token_count - state.reference_tokens
+        if request.method == CorpusMethod.KEYNESS
+        else None,
+        state.reference_tokens if request.method == CorpusMethod.KEYNESS else None,
     )

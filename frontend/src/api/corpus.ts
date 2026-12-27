@@ -33,6 +33,20 @@ export interface CorpusSpan {
   surface: string;
   right: string;
 }
+export interface CollocationStatistics {
+  left_frequency: number;
+  right_frequency: number;
+  log_dice: number;
+}
+export interface KeynessStatistics {
+  focus_count: number;
+  reference_count: number;
+  focus_per_1000: number;
+  reference_per_1000: number;
+  likelihood_ratio: number;
+  log_ratio: number;
+  direction: "focus" | "reference" | "equal";
+}
 export interface CorpusObservation {
   key: string[];
   count: number;
@@ -40,6 +54,9 @@ export interface CorpusObservation {
   example: CorpusSpan;
   rule: string | null;
   normalized_per_1000: number | null;
+  collocation: CollocationStatistics | null;
+  keyness: KeynessStatistics | null;
+  reference_example: CorpusSpan | null;
 }
 export interface GlossaryMention {
   surface: string;
@@ -49,7 +66,7 @@ export interface GlossaryMention {
   example: CorpusSpan;
   ambiguous: boolean;
 }
-export type CorpusMethod = "terms" | "kwic" | "abbreviations";
+export type CorpusMethod = "terms" | "kwic" | "abbreviations" | "collocations" | "keyness";
 export interface CorpusRequest {
   document_ids: string[];
   method: CorpusMethod;
@@ -57,9 +74,13 @@ export interface CorpusRequest {
   query: string;
   ngram: number;
   glossary_revision: number | null;
+  reference_document_ids?: string[];
+  min_support?: number;
 }
 export interface CorpusReport {
   method_version: string;
+  focus_token_count: number | null;
+  reference_token_count: number | null;
   corpus_fingerprint: string;
   eligible_documents: number;
   total_matches: number;

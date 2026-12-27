@@ -84,7 +84,7 @@
   background: var(--ink);
   color: var(--surface);
 }
-.corpus-document-list > label {
+.corpus-document-list > div > label {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
