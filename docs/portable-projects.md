@@ -1,5 +1,7 @@
 # Portable project backups
 
+This describes #323 with the #324 glossary-history extension on the unreleased source-build stack. See the [integration record](development/feature-integration-2026-12-26.md). The desktop does not yet expose archive creation or restoration.
+
 Scholion's portable project format preserves authoritative research rather than a
 machine-specific installation. The first version is an offline CLI workflow;
 it restores into a new workspace and does not merge workspaces.

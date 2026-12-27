@@ -28,7 +28,7 @@ The immutable Python contracts are frozen dataclasses. Explicit schema/authority
 
 Griffe is a locked development-only tool. The Quality workflow checks the declared evidence and notebook modules for API breakage against the PR base. The initial notebook contract established its comparison baseline when #313 merged. Griffe complements contract tests, strict typing and lint; it does not establish behavioral correctness or prove a design is good.
 
-Notebook Mutation Qualification uses the existing locked Poodle engine and the repository's mutation Hypothesis profile with an explicit isolated-trial source path and focused notebook tests. The #313 exact-head run detected 396 of 507 mutants (78.1%); 111 survived. The merge was explicitly authorized with survivor review and other qualification outstanding; a mutation score alone does not establish release readiness. The Pillow 13.0.0 audit blocker, cancelled macOS public-media acceptance, and skipped downstream quality jobs remain open.
+Notebook Mutation Qualification uses the existing locked Poodle engine and the repository's mutation Hypothesis profile with an explicit isolated-trial source path and focused notebook tests. The #313 exact-head run detected 396 of 507 mutants (78.1%); 111 survived. The merge was explicitly authorized with survivor review and other qualification outstanding; a mutation score alone does not establish release readiness. At the time of #313 qualification, the Pillow 13.0.0 audit blocker, cancelled macOS public-media acceptance and skipped downstream quality jobs were outstanding. See the [subsequent integration record](../development/feature-integration-2026-12-26.md) for later exact-head checks.
 
 ## Explicitly deferred
 

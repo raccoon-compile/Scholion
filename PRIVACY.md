@@ -1,6 +1,6 @@
 # Scholion Privacy Policy
 
-**Last updated: December 22, 2026 (notebook first-slice documentation)**
+**Last updated: December 26, 2026 (unreleased #323–#325 source-build stack; see [feature integration](docs/development/feature-integration-2026-12-26.md))**
 
 Scholion is a free, open-source, local-first desktop application for recorded evidence. Its privacy model is intentionally simple: recordings, transcripts, research notes, speaker labels, saved searches, and other user research stay on the user's computer unless the user deliberately moves or publishes them.
 
@@ -14,7 +14,7 @@ Scholion does not intentionally send the project maintainers:
 
 - recordings or video;
 - transcript text or canonical transcript evidence;
-- research notes, notebook text/revisions and captured evidence references, tags, collections, saved searches, or speaker names;
+- research notes, notebook text/revisions and captured evidence references, tags, collections, saved searches, reviewed glossary revisions, corpus analysis content, or speaker names;
 - local file paths or recording names;
 - hardware or model inventory;
 - application usage history;
@@ -29,7 +29,7 @@ Scholion stores application state locally. Depending on the features a user choo
 
 - references to source recordings and their verified identity;
 - canonical transcript JSON;
-- human-authored research such as notes, notebook revisions and saved evidence-reference snapshots, tags, collections, saved searches, and speaker display names;
+- human-authored research such as notes, notebook revisions and saved evidence-reference snapshots, tags, collections, saved searches, reviewed glossary revisions and speaker display names;
 - private search and research indexes;
 - processing checkpoints and temporary working material;
 - downloaded model files and model-trust metadata;
@@ -40,7 +40,11 @@ Canonical transcript evidence and human-authored research are treated as durable
 
 Scholion does not upload this local corpus to the project maintainers.
 
-The first notebook slice keeps human writing, revision history and captured segment text locally without a model, remote account or automatic upload. A user-prepared plain-text export may contain private writing, evidence quotes, timestamps and stable evidence identifiers; it is not anonymized. Existing note/canonical deletion scopes do not erase independently captured notebook snapshots; complete notebook deletion and portable backup/restore are not yet implemented.
+The first notebook slice keeps human writing, revision history and captured segment text locally without a model, remote account or automatic upload. A user-prepared plain-text export may contain private writing, evidence quotes, timestamps and stable evidence identifiers; it is not anonymized. Existing note/canonical deletion scopes do not erase independently captured notebook snapshots; complete notebook-aware deletion planning is not yet implemented.
+
+Model-free corpus analysis reads selected verified local canonical evidence. Reports contain counts, original text spans, corpus identities and possible glossary meanings; they remain derived observations, not automatic annotations or uploads. Desktop presentation receives bounded evidence data without filesystem paths. CLI JSON reports can be redirected to a file and are private research material. Reviewed glossary definitions and every retained revision are durable local SQLite research; removing an entry does not erase historical revisions.
+
+The portable-project CLI copies authoritative canonical evidence and a consistent research snapshot, including notebook and glossary history. Source recordings are opt-in. Archives may contain private text, paths and identities from the original evidence and database; they are neither anonymized nor encrypted. Restore is to a fresh workspace. Generated indexes and caches are not required backup contents. A copied archive or report is outside subsequent local deletion controls.
 
 ## Network activity
 

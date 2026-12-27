@@ -91,6 +91,10 @@ Frontend tests explicitly check that:
 
 Help content is static local presentation text. It must not become a remote-document embed, analytics surface, or a second executable copy of backend rules.
 
+## Corpus analysis and glossary browser contract (#324/#325)
+
+Exercise the actual Research panel with explicit indexed transcript selection, disjoint focus/reference sets, language and method controls, glossary create/edit/remove, ambiguity display, and the exact highlight/evidence navigation boundary. Test an astral Unicode character before a matched span: Python offsets are not JavaScript UTF-16 offsets. The backend remains the authority for span verification and resource limits; presentation tests must not recreate scoring or glossary validation. Check keyboard access and refuse to represent failed requests as successful. Use deterministic clock control for time-sensitive update-state tests rather than weakening freshness rules. Native bridge qualification and Python tests remain independent.
+
 ## Native Rust qualification
 
 Rust owns the opened playback file handle, opaque session lifetime, and `scholion-media` byte-range transport. Those are not browser-policy questions, so they are covered beside the native implementation.

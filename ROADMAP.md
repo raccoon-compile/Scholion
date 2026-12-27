@@ -9,6 +9,8 @@ Issue #145 is complete. PR #164 established the Windows/macOS packaging foundati
 
 ## Two independent development tracks (December 2026)
 
+This documentation describes the unreleased source-build stack (#323 → #324 → #325), not the current main branch or a production release. See the [integration record](docs/development/feature-integration-2026-12-26.md) for the exact PR heads and qualification results.
+
 Scholion's intent is a free, accessible, local-first research workbench, including for students and independent researchers without institutional software or high-end hardware. The existing evidence-first foundation remains intact. The product expands through notebooks, citations, qualitative analysis, resource-adaptive corpus intelligence, evidence-linked writing, research portability, and interoperability with established specialist tools.
 
 - **Release track:** qualify and publish a safe, explicitly scoped desktop candidate when funding and representative-device evidence permit. Existing #173, #174, #114, #175 and separate Linux #135 gates remain unchanged; #168 is complete. No readiness inference from new features.
@@ -101,7 +103,7 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | Lexical/semantic/hybrid search | private retrieval | implemented | current source dependency path is adequate for MVP; packaged semantic custody is a separate productization tranche |
 | Verified evidence navigation | exact generation + timing/seek | implemented | representative-device playback qualification |
 | Notes/tags/collections | SQLite authority | implemented | optional organization polish; freeform notebooks use a separate research-document primitive |
-| Freeform research notebooks | separate versioned SQLite authority and exact-generation evidence references | first slice merged via PR #313; not released | text/revision/reference verification and plain-text export; remaining qualification, custody integration and #307 portability open |
+| Freeform research notebooks | separate versioned SQLite authority and exact-generation evidence references | first slice merged via PR #313; not released | text/revision/reference verification and plain-text export; remaining qualification and custody integration; #307 CLI portability on feature stack |
 | Saved searches | durable typed intent | implemented | optional organization polish |
 | Safe deletion/retention | typed plan-bound Python custody | implemented | representative-device/path qualification |
 | Native source playback | Python authorization + Rust session | implemented | decoder/device qualification |
@@ -110,7 +112,9 @@ The desktop now also has an explicit **Updates** workspace. Manual checks use on
 | Frontend tests | strict TS/build + Playwright/axe | primary surfaces including Updates covered | grow with features, avoid duplicated backend policy |
 | Update trust | exact-byte signed manifest + strict native Ed25519 verifier + deterministic public-input custody + fixed endpoint + rollback/expiry/equivocation + staging + pre-handoff verification + bounded native handoff | implemented mechanics | macOS handoff implemented; Windows activation remains gated on #173 publisher trust; #174 recovery/device qualification remains |
 | Packaging | managed frozen runtime + Tauri + repository-owned FFmpeg/FFprobe + deterministic trust-input overlay | Windows/macOS unsigned preview foundation, lifecycle/provenance, media custody, native verifier, and trust-input custody complete through #172/#180 | platform trust qualification, native activation, final release evidence; Linux public package blocked by #135 |
-| Backup/restore | authority boundaries known | not implemented | active P0 portability/data-safety work; not an additional #175 release gate |
+| Backup/restore | verified versioned ZIP + consistent SQLite snapshot + exact canonical bytes | CLI create/verify/fresh restore on #323; native UI not implemented | #307 native workflow and qualification; not an additional #175 release gate |
+| Reviewed glossary | revisioned SQLite authority, exact literal aliases and scopes | desktop create/edit/remove on #324 | named glossaries, import/export, evidence-linked acceptance and broader custody review |
+| Corpus exploration | model-free bounded canonical analysis | desktop and CLI on #324/#325; logDice, G² and rate contrast | broader corpus scopes, adaptive scheduling, further linguistic qualification; independent of #175 |
 | Representative hardware | platform CI + policy contracts | partial | real devices; #114 owns current task-transport evidence |
 
 # MVP critical path
@@ -242,9 +246,9 @@ The [research, accessibility and interoperability roadmap](docs/post-mvp-roadmap
 | P2 | Optional local entity/relationship suggestions, semantic clustering and other qualified advanced analysis; evidence-linked writing/script boards, evidence packets, multilingual layers, media handoff; constrained extension SDK if justified by tested adapters; separately gated executable plugins only after isolation design/qualification |
 | P3 | Live provisional research capture and other resource/native integration work |
 
-Planned corpus analysis reuses the existing resource inspector, lexical/hybrid retrieval and verified evidence locators. Cheap deterministic methods remain available without models; optional analysis depth, explicit budget ceilings and provenance are separate from the canonical record. See [adaptive corpus intelligence](docs/architecture/adaptive-corpus-intelligence.md).
+The #324/#325 corpus analyzer reuses verified evidence locators and lexical boundaries without replacing BM25/hybrid retrieval. Its deterministic fixed-ceiling methods need no model. Adaptive job scheduling, aggregate contention control and optional deeper methods remain future work; #315 is a separate coordinator candidate, not integrated into the corpus analyzer. See [adaptive corpus intelligence](docs/architecture/adaptive-corpus-intelligence.md).
 
-Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; it is still not an additional first-release prerequisite. The integrated first notebook slice has its own versioned SQLite authority and optional explicit evidence references; the existing ResearchNote anchor remains mandatory and must not be made nullable. See [notebook architecture](docs/architecture/research-notebooks.md) and [user workflow](docs/research-notebooks.md). #308 is not complete until its outstanding acceptance criteria are reviewed.
+Packaged semantic model custody and exact multi-track playback remain separate technical productization boundaries. Backup/restore is P0 for durable human-owned research; the offline CLI first slice is implemented on #323 and preserves glossary history in #324. Native backup/restore UI and broader qualification remain open. It is not an additional first-release prerequisite. The integrated first notebook slice has its own versioned SQLite authority and optional explicit evidence references; the existing ResearchNote anchor remains mandatory and must not be made nullable. See [notebook architecture](docs/architecture/research-notebooks.md) and [user workflow](docs/research-notebooks.md). #308 is not complete until its outstanding acceptance criteria are reviewed.
 
 # Sequencing and release gates
 

@@ -22,6 +22,8 @@ This area explains how Scholion turns architecture claims into failing tests ins
 
 ## Current PR quality gate
 
+See the [December 26 feature integration and qualification record](feature-integration-2026-12-26.md) for exact candidate heads, scope, pass/fail state and unresolved gates. This dated record is not a substitute for checking the current PR head.
+
 Cheap checks stop expensive jobs where possible. Normal pull-request qualification includes:
 
 - locked Python dependency verification and runtime dependency audit;

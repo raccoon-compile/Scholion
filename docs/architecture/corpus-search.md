@@ -36,6 +36,10 @@ state; ranked passages are re-verified against canonical evidence; authoritative
 research state accelerates constraints through a disposable DuckDB projection; grouped
 discovery feeds CLI and desktop Library today, with desktop Research next.
 
+## Exploratory analysis is not retrieval
+
+The unreleased #324/#325 [corpus analyzer](../corpus-analysis.md) verifies selected canonical generations and reuses lexical boundaries, but does not change BM25, semantic or hybrid ranking. Term/dispersion counts, KWIC, explicit abbreviation pairs, glossary mentions, adjacent logDice and comparative keyness are method-versioned observations, not retrieval scores. Selected generations, request settings and glossary snapshot identify inputs. Returned spans reuse verified evidence navigation; the report is not a search index or automatically accepted research. No DuckDB FTS/VSS extension is enabled by this feature.
+
 ## Durability classes
 
 **Authoritative evidence:** original recording and canonical transcript JSON.

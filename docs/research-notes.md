@@ -43,7 +43,11 @@ The integrated #308 first slice adds notebooks as **a second human knowledge pri
 
 A notebook save or attachment commits a new immutable revision; older revisions are read-only. Notebook text and references remain in the same authoritative SQLite file as existing research, but do not participate in the notebook-independent note projection journal. The first slice includes manual plain-text publication. It is not a portable research bundle, formal academic citation style, rich-text editor or notebook search index.
 
-See **[Research notebooks](research-notebooks.md)** for the workflow and limits, and [notebook authority](architecture/research-notebooks.md) for the transactional and verification contracts. The work is part of [Living Research Dossiers](architecture/research-dossiers.md) (#312), independent of first-release qualification. Before #307 backup/restore and research portability are qualified, their manifests must account for the notebook class, immutable revisions and historical references. Future richer exports remain derived publications, not the research authority.
+See **[Research notebooks](research-notebooks.md)** for the workflow and limits, and [notebook authority](architecture/research-notebooks.md) for the transactional and verification contracts. The work is part of [Living Research Dossiers](architecture/research-dossiers.md) (#312), independent of first-release qualification. The #323 portable CLI first slice preserves notebook revisions and historical references, with #324 adding glossary history; full native portability and custody qualification remain open. See [portable projects](portable-projects.md). Future richer exports remain derived publications, not the research authority.
+
+### Reviewed terminology and corpus observations
+
+The #324 desktop workspace glossary stores human-reviewed short forms, proposed meanings, literal aliases and language/transcript scopes as revisioned SQLite authority. #324/#325 analysis reports count and compare verified evidence, but never automatically create notes or glossary entries. Open the evidence and explicitly create a note to preserve an observation. Glossary definitions are not canonical speech, and historical revisions survive a current edit or removal. See [local corpus analysis](corpus-analysis.md).
 
 ## The short version
 
@@ -267,7 +271,7 @@ The first-release Research tranche is complete across:
 - phrase/ANY/ALL, speaker/language/transcript constraints, research filters, retrieval mode,
   sort, result count, and context controls.
 
-The active research track includes the first notebook slice under #308, with selected evidence packets, REFI-QDA interoperability, saved-question snapshots/diffs, comparison workspaces, writing/script boards, portable research bundles, and live provisional capture remaining planned. See **[Active research and interoperability roadmap](post-mvp-roadmap.md)**.
+The active research track includes the first notebook slice under #308, with selected evidence packets, REFI-QDA interoperability, saved-question snapshots/diffs, broader comparison workspaces, writing/script boards, selected portable research bundles, and live provisional capture remaining planned. The unreleased #323–#325 stack provides offline full-project CLI archives and bounded model-free corpus analysis; it does not deliver those broader workspaces. See **[Active research and interoperability roadmap](post-mvp-roadmap.md)**.
 
 The product does not currently provide rich-text/WYSIWYG editing,
 semantic embeddings over note prose, **automatic** cross-generation re-anchoring, or

@@ -6,6 +6,8 @@ Scholion is a private, local-first workspace for recorded evidence. You do not n
 
 Scholion is still pre-production. There is no public production installer yet, so the supported path remains a source/developer checkout while the release milestone completes Windows platform signing, the documented macOS open-source trust path, native update activation, representative-device qualification, and final publication.
 
+This documentation describes the unreleased source-build stack (#323 → #324 → #325), not the current main branch or a production release. The [integration record](development/feature-integration-2026-12-26.md) tracks readiness.
+
 ## Pick the smallest setup
 
 | Goal | First command after cloning | You do not need yet |
@@ -172,13 +174,23 @@ scholion library notes add JOB_ID segment-000042 \
 
 Saved searches persist question intent rather than frozen result snapshots. Research can reopen the exact older canonical generation cited by a durable note. See **[Research search](research-search.md)** and **[Research notes](research-notes.md)**.
 
+### Explore language and compare recordings without models
+
+1. Open **Research → Corpus analysis and glossary** and select indexed transcripts.
+2. Choose term frequency, KWIC (keyword in context), abbreviation candidates, adjacent collocations (logDice), or keyness. Optional segment-language filters restrict eligibility; unknown language does not match an explicit filter.
+3. For keyness, choose non-overlapping focus and reference sets. Inspect counts and per-1,000 token rates alongside the scores; differently sized sets are not automatically comparable.
+4. Add known short forms, definitions, optional aliases (one per line), language and transcript scope in the glossary editor. Save explicitly; no JSON or external model is required. Glossary matches suggest possible meanings, not confirmed expansions.
+5. Open a representative result to verify its original canonical span. If the evidence supports a research observation, record it through the existing note workflow; analysis does not automatically save findings or rewrite a transcript.
+
+See [Local corpus analysis](corpus-analysis.md) for method details, supported spoken cues, CLI reproduction of glossary revisions and fixed scope limits.
+
 ## 8. Review storage and retention deliberately
 
 Choose **Storage** to inspect backend-planned custody changes before anything destructive occurs. The desktop previews requested/effective scopes, concrete actions, preserved-note/affected-saved-search counts, and plan-bound confirmation. Source recording deletion requires its own scope and second acknowledgment.
 
 Retention is narrower: it previews old private processing workspaces, excludes running jobs, and marks failed/interrupted candidates whose resume capability would be lost. It does not age-delete canonical transcripts, source recordings, published transcripts, human research, or lightweight lifecycle manifests.
 
-For a portable copy of authoritative research, see **[Portable project backups](portable-projects.md)**.
+For a portable copy of authoritative research, see **[Portable project backups](portable-projects.md)**. The initial backup/verify/restore commands are CLI only; restore creates a fresh workspace, not a merge. Recordings are opt-in and archives are not encrypted.
 
 See **[Storage and lifecycle controls](storage-lifecycle.md)**.
 
@@ -235,4 +247,4 @@ The application, packaging-preview, native verification, deterministic productio
 3. complete #114 representative-device qualification, including CPU-only/accelerator task transport and offline/repair/update behavior; and
 4. complete #175 by publishing the final qualified MVP artifacts and evidence.
 
-Official Linux binary packaging remains separately blocked by #135. The active product track includes guided setup, backup/restore, and the integrated, unreleased first notebook slice; it does not add first-release gates. See [Research notebooks](research-notebooks.md) for the source-build workflow; packaged semantic custody remains separate. For the detailed sequence, see **[ROADMAP.md](../ROADMAP.md)**.
+Official Linux binary packaging remains separately blocked by #135. The active track includes guided setup, offline portable backup/restore, the integrated first notebook slice, and model-free corpus exploration with reviewed glossaries and statistical comparison. These source-build features are unreleased and do not add first-release gates. See [Research notebooks](research-notebooks.md) for the source-build workflow; packaged semantic custody remains separate. For the detailed sequence, see **[ROADMAP.md](../ROADMAP.md)**.

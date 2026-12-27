@@ -140,6 +140,10 @@ A successful result returns retrieval provenance such as backend IDs, semantic p
 hybrid fusion profile. The desktop places those fields under **Technical details**; React
 does not calculate them.
 
+## Search and corpus exploration are separate
+
+Search ranks passages matching authored question intent. On the #324/#325 unreleased stack, **Research → Corpus analysis and glossary** instead explores explicitly selected transcripts: frequency/dispersion, concordances, abbreviation candidates, literal glossary mentions, adjacent collocations and comparisons. Corpus analysis is not BM25/semantic/hybrid ranking, and reviewed glossary definitions do not change retrieval scores. Saved-search intent does not yet store corpus-analysis selections or reports. See [local corpus analysis](corpus-analysis.md).
+
 ## Saved searches store the whole question
 
 A saved search is durable intent, not a frozen result list. It can retain the same match,

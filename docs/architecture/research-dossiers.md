@@ -1,6 +1,6 @@
 # Living Research Dossiers — flagship workbench target
 
-Status: planned, not implemented. Tracking: [#312](https://github.com/raccoon-compile/Scholion/issues/312).
+Status: full workbench planned; first notebook slice integrated via #313; portable backup and corpus exploration implemented on the unreleased #323–#325 stack. Tracking: [#312](https://github.com/raccoon-compile/Scholion/issues/312).
 Product roadmap: [research, accessibility and interoperability](../post-mvp-roadmap.md).
 First implementation epic: [#308](https://github.com/raccoon-compile/Scholion/issues/308).
 The existing production release gates remain independent.
@@ -51,7 +51,7 @@ re-anchored. Human review, anchor resolution and real-world truth remain distinc
 
 [Diagram source (Mermaid)](../diagrams/src/living-research-dossiers.mmd)
 
-Text fallback: existing canonical evidence and evidence notes are the basis for the integrated first notebook slice from [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence, resource-adaptive corpus intelligence, open-format exchange and portable restore are planned, not delivered by this first slice.
+Text fallback: existing canonical evidence and evidence notes are the basis for the integrated first notebook slice from [PR #313](https://github.com/raccoon-compile/Scholion/pull/313). Human-authored text and captured evidence references have distinct roles. The first slice supports immutable revisions, attachment from existing notes, reference verification and plain-text publication. Project scope, formal citation formatting, claims/counterevidence and open-format exchange are planned. Independently, #323 implements portable CLI backup/restore and #324/#325 implement bounded model-free corpus exploration and reviewed glossary authority; these do not deliver the full dossier or adaptive execution. The diagram depicts the workbench target, not a shipped UI.
 
 ## First implementation slice: notebook + verified evidence reference (#308)
 
@@ -111,7 +111,7 @@ Use the current existing Research workspace; no new navigation surface unless ne
 | Unavailable canonical/source or invalid digest | Explicit availability or integrity state, no unsafe playback or latest-generation substitution |
 | Concurrent edit | Stale version rejected; no partial reference/entry commit |
 | Unicode, Markdown controls, malicious reference input | Safe rendering and bounded validation; no raw file path, code or script execution |
-| Export and backup | Selected human-readable report with stable locators, no leaked paths or source media; portable restore tracked by #307 |
+| Export and backup | Selected human-readable report with stable locators, no leaked paths or source media; portable CLI first slice on #323; native restore and broader qualification tracked by #307 |
 | Rebuild/drop derived projection | Notebook, revisions and references remain durable |
 
 Run the repository's affected domain, migration, application, CLI, native transport and

@@ -134,6 +134,10 @@ Text fallback: verified canonical coordinates drive result presentation, durable
 research anchors, rebuildable research projection, the desktop evidence cursor, and
 verified native playback without exposing raw source paths to React. The first notebook slice captures an existing note’s exact canonical anchor into an independent historical reference; it re-verifies the original generation, rather than projecting notebook content or authorizing playback.
 
+### Corpus observations use the same verified evidence identity
+
+On the unreleased #324/#325 stack, a term, abbreviation, concordance, collocation or keyness result includes representative original text and half-open Unicode code-point offsets within one canonical segment. When opening an observation, re-verify its exact generation and substring/context; the desktop receives already-split text because JavaScript uses UTF-16 offsets. The enclosing segment coordinate is not a word-level timestamp. Keyness supplies evidence from each selected corpus where the term occurs, not a manufactured example for a zero count. No corpus result automatically creates an evidence note or changes the source. See [local corpus analysis](corpus-analysis.md).
+
 ## Research metadata can constrain later retrieval
 
 Notes/tags/collections are not merely decorations on already-ranked results. Scholion can

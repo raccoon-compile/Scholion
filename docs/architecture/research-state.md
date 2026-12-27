@@ -5,7 +5,8 @@ research-aware retrieval, unified discovery, desktop note CRUD/labels, first-cla
 navigation, exact-generation note → evidence return, saved-search lifecycle, and explicit
 stale/unavailable-anchor review plus provenance-preserving re-anchoring are implemented.  
 Notebook first slice: versioned notebook authority and persistent evidence references were integrated via PR #313; not yet generally available or fully qualified.
-Last updated: December 22, 2026
+Source-build candidate stack: #323 portable backup, #324 glossary/corpus analysis and #325 statistical comparison; not yet merged or released.
+Last updated: December 26, 2026
 
 Scholion keeps **user-authored research knowledge durable** while still making that
 knowledge fast enough to use as part of corpus search.
@@ -13,7 +14,7 @@ knowledge fast enough to use as part of corpus search.
 The design deliberately uses two stores with different authority:
 
 - **SQLite is authoritative user state.** Notes, tags, collections, evidence anchors,
-  superseded anchor history, saved-search intent, and the notebook extension revisions and references live there because they are unique
+  superseded anchor history, saved-search intent, and the notebook extension revisions and references, and reviewed glossary revisions live there because they are unique
   work the user cannot reconstruct from the transcript.
 - **DuckDB is a rebuildable research projection.** It carries only relationships and
   lexical terms needed to query that user state efficiently alongside transcript search.
@@ -28,11 +29,17 @@ coordinates them through stable evidence identities and a deterministic projecto
 Text fallback: canonical evidence creates a verified anchor; user research commits to
 SQLite with a monotonic journal; a deterministic projector builds disposable DuckDB query
 state; saved searches remain SQLite-authored intent; CLI, unified discovery, and the
-desktop Research workspace consume the same application service boundary. The notebook extension stores immutable revisions and saved evidence references separately in the same SQLite database via NotebookService; it uses the existing evidence verifier and does not write to the projection journal.
+desktop Research workspace consume the same application service boundary. The notebook extension stores immutable revisions and saved evidence references separately in the same SQLite database via NotebookService; it uses the existing evidence verifier and does not write to the projection journal. On the feature stack, reviewed glossary revisions are also SQLite authority; corpus analysis reads those snapshots and verified evidence. The portable CLI copies canonical evidence and research authority, not the projection.
 
 ## Separate notebook authority (first slice #308)
 
-Notebook revisions and reference snapshots belong to private SQLite, not the transcript or DuckDB. The extension schema has its own version and transaction boundary. Existing evidence-note creation, update, deletion, re-anchor and search behavior remain unchanged; a reference captures the original verified evidence and does not depend on the continued existence of its originating note. Notebook revisions and reference snapshots are not projected to DuckDB. See [notebook authority](research-notebooks.md) for the schema, API, qualification and unresolved custody/portability boundaries.
+Notebook revisions and reference snapshots belong to private SQLite, not the transcript or DuckDB. The extension schema has its own version and transaction boundary. Existing evidence-note creation, update, deletion, re-anchor and search behavior remain unchanged; a reference captures the original verified evidence and does not depend on the continued existence of its originating note. Notebook revisions and reference snapshots are not projected to DuckDB. See [notebook authority](research-notebooks.md) for the schema, API, qualification and unresolved custody boundaries and the separate portability contract.
+
+## Reviewed glossary and portable authority (#323/#324)
+
+The workspace glossary uses the existing research SQLite file through a separate versioned extension. Explicit user edits commit immutable canonical JSON snapshots, including empty snapshots, with optimistic concurrency. A historical revision remains reproducible and is never replaced by the latest one. Literal aliases and optional document/language scopes are human assertions; no corpus match writes a revision or changes the note projection.
+
+The portable-project CLI verifies the closed research schema inventory and retained notebook/glossary history before preserving the consistent SQLite snapshot and exact canonical bytes. Historical glossary scopes survive even if a document is no longer present. Restore refuses a nonfresh target rather than silently combine authorities; rebuildable indexes are reconstructed separately. See [portable projects](../portable-projects.md) and [corpus analysis](../corpus-analysis.md). The diagram above shows authority and service relationships; the archive is not part of the projection journal.
 
 ## Why two stores?
 
@@ -41,7 +48,7 @@ worse.
 
 | Store | Authority | Contains | Rebuildable? |
 |---|---|---|---|
-| SQLite research state | authoritative | notes, current + superseded evidence anchors, tags, collections, saved searches, relationships, outbox sequence, separate notebook revisions/references | **No** |
+| SQLite research state | authoritative | notes, current + superseded evidence anchors, tags, collections, saved searches, relationships, outbox sequence, separate notebook revisions/references, glossary revisions | **No** |
 | DuckDB research projection | derived | evidence keys, note IDs, tag/collection IDs, lexical note terms, projection watermark | Yes |
 | DuckDB lexical index | derived | transcript terms and segment metadata | Yes |
 | DuckDB semantic index | derived | semantic chunks, segment map, numeric vectors | Yes |

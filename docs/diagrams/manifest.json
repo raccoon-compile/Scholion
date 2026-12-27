@@ -42,6 +42,11 @@
       "alt": "The human version diagram"
     },
     {
+      "id": "current-corpus-analysis",
+      "document": "docs/architecture/adaptive-corpus-intelligence.md",
+      "alt": "Current model-free corpus analysis and glossary custody diagram"
+    },
+    {
       "id": "declared-media-timecode",
       "document": "docs/time-navigation.md",
       "alt": "What if the media already declares a timecode? diagram"

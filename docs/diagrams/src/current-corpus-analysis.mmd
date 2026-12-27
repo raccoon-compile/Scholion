@@ -1,0 +1,24 @@
+flowchart TD
+    S[Explicit indexed transcript IDs and optional language] --> V[Verify canonical generations and source identities]
+    V --> A[Bounded single-worker model-free analyzer]
+    U[Requested method and scope] --> A
+    G[Desktop human glossary editor] --> R[SQLite immutable glossary revisions]
+    R -->|Selected glossary snapshot| A
+    A --> D[Derived report: counts scores and original text spans]
+    D --> E[Re-verify representative exact evidence]
+    E --> H[Human interpretation and explicit research note]
+    H --> Q[SQLite research authority]
+    R --> P[Portable project archive via CLI]
+    Q --> P
+    V -->|Exact canonical evidence| P
+
+    classDef evidence fill:#FFF0B8,stroke:#8A6B18,stroke-width:2px,color:#2C260F
+    classDef process fill:#E8D9FF,stroke:#68469B,stroke-width:2px,color:#1F1630
+    classDef source fill:#F9D5E5,stroke:#7B2E52,stroke-width:2px,color:#22151B
+    classDef view fill:#DDF5E3,stroke:#347A46,stroke-width:2px,color:#142719
+    classDef inspect fill:#D8EEFF,stroke:#2E617B,stroke-width:2px,color:#12222A
+    class S,V,E evidence
+    class A,P process
+    class R,Q source
+    class D view
+    class U,G,H inspect

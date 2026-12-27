@@ -110,7 +110,7 @@ missing tools, Unicode paths, and clear release/trust disclosure.
 
 ### A2. Portable projects and backup/restore
 
-Before durable research grows significantly, establish safe ownership and migration.
+The first CLI slice is implemented on #323: [create, verify and fresh-workspace restore](portable-projects.md). #324 preserves every retained glossary revision, including historical scopes. This is unreleased; native UI, further custody and representative recovery qualification remain open. The following is the full target, not a claim that all workflows are integrated.
 
 - Versioned manifest of IDs, schema/app compatibility, byte counts, hashes and relationships;
   transactionally consistent SQLite snapshot and exact canonical evidence; optional
@@ -132,6 +132,8 @@ research. Migration tests cover every new durable feature.
 ## B. Research-native capabilities
 
 ### B1. Notebooks, journals and memos (P0)
+
+The first notebook slice is integrated via #313, unreleased. It supports standalone text, immutable revisions, explicit evidence-note attachments, verification and plain-text publication. The remaining target below extends this without weakening the existing evidence-note contract.
 
 One authoritative research-document type, with stable ID, title, kind, timestamps,
 structured or Markdown-compatible body, local revisions and explicit relationships.
@@ -328,30 +330,27 @@ No centrally hosted marketplace, account, paid plugin requirement or auto-execut
 
 ## E. Resource-adaptive corpus intelligence (P1/P2)
 
-See the [planned architecture and qualification specification](architecture/adaptive-corpus-intelligence.md).
+See the [implementation boundary and planned architecture](architecture/adaptive-corpus-intelligence.md).
 The existing BM25-style lexical, optional local semantic and hybrid retrieval stack is
 the foundation; analysis is not a replacement search engine or a mandatory language model.
-The first CLI-only E1 slice is described in [local corpus analysis](corpus-analysis.md); desktop presentation and full qualification remain outstanding.
+The [local corpus analysis](corpus-analysis.md) guide documents the unreleased #324 and #325 desktop/CLI slices. They use fixed admission ceilings, not adaptive scheduling. See the [integration record](development/feature-integration-2026-12-26.md) for hosted qualification.
 
 - **E1 (P1):** model-free concordance, term frequency/dispersion, candidate terminology
   and Schwartz–Hearst abbreviation/definition pairing. Preserve spelling, ambiguity and
   exact evidence spans; use explicit language/tokenization assumptions and denominators.
   Review selected findings and create ordinary evidence notes through existing authority;
-  dedicated glossary/review records are a later E4 slice.
-- **E2 (P1):** normalized corpus/cohort contrasts and bounded sparse collocations with
-  minimum support; lightweight, balanced and extended analysis selections plus an Auto
-  resource planner. Reuse `RunnerInspector` and `RunnerPolicyPlanner` rather than infer
+  a single revisioned workspace glossary is implemented (#324), with explicit user-entered literal aliases and scoped possible meanings. Evidence-linked acceptance, named glossaries and richer review are still open.
+- **E2 (P1):** #325 implements adjacent ordered logDice collocations and disjoint focus/reference unigram keyness (full G², rates, smoothed log ratio), with raw denominators and evidence. Broader scope adapters, non-adjacent association, and lightweight/balanced/extended analysis selections plus an Auto resource planner remain planned. Reuse `RunnerInspector` and `RunnerPolicyPlanner` rather than infer
   performance from advertised RAM or core counts; recheck effective availability, honor
   user ceilings, share budgets across processing, search and analysis, bound intermediate
-  storage and work, and preserve deterministic ordering. Core research stays usable
+  storage and work, and preserve deterministic ordering. #315 is a separate coordinator candidate; it is not wired into corpus jobs. Core research stays usable
   without models.
 - **E3 (P2):** optional reviewed local model adapters for candidate entities, terminology
   variants, semantic clusters and explicitly sourced possible relationships; reuse qualified
   embeddings rather than require a new vector service. Do not install or activate models
   automatically, infer identities across recordings, assign credibility or assert causality.
 - **E4 (P2):** explicit versioned human review (accept/edit/reject) and evidence-linked
-  integration with glossary, codebooks, comparisons, claims and export. Candidate analysis
-  results are disposable DuckDB views; accepted research belongs in SQLite. Never rewrite
+  integration with glossary, codebooks, comparisons, claims and export. Current #324/#325 reports are in-memory derived results, not persisted DuckDB views; stored/rebuildable results are future design. Accepted human research belongs in SQLite. Never rewrite
   canonical transcripts or silently replace existing evidence references. Coordinate durable
   additions with #307 and #309.
 
