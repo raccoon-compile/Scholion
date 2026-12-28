@@ -118,3 +118,19 @@ def test_container_composes_per_execution_audio_segmentation_and_engine_services
     assert first.workspace_service is container.workspace_service()
     assert first.file_manager is container.file_manager()
     assert first.logger is container.logger()
+
+
+def test_container_composes_matching_executor_with_shared_resource_policy(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("SCHOLION_STATE_DIR", str(tmp_path))
+    container = AppContainer()
+    coordinator = container.resource_coordinator()
+    assert (
+        coordinator.database_path
+        == tmp_path / "resource-coordination" / "reservations.sqlite3"
+    )
+    assert coordinator.inspector is container.runner_inspector()
+    assert coordinator.planner is container.runner_policy_planner()
+    assert container.matching_executor().coordinator is coordinator
+    assert container.resource_coordinator() is coordinator

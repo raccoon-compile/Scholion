@@ -1,0 +1,19 @@
+# Match isolated trial imports, including the subprocess qualification fixture.
+[tool.poodle]
+source_folders = ["."]
+only_files = [
+    "src/scholion/runner/coordinator.py",
+    "src/scholion/runner/parallel_matching.py",
+]
+file_filters = [".git/**", ".venv/**", ".poodle-temp/**", "frontend/**", "**/tests/**"]
+file_copy_filters = [".git/**", ".venv/**", ".poodle-temp/**", ".hypothesis/**", ".mypy_cache/**", ".pytest_cache/**", ".ruff_cache/**", "frontend/**", "tools/mermaid/node_modules/**", "**/__pycache__/**"]
+max_workers = 4
+min_timeout = 20
+timeout_multiplier = 3
+reporters = ["summary", "not_found"]
+
+[tool.poodle.runner_opts]
+command_line = "pytest -x --assert=plain -o pythonpath=src src/scholion/runner/tests/test_coordinator.py"
+
+[tool.poodle.runner_opts.command_line_env]
+RUN_MODE = "MUTATION"

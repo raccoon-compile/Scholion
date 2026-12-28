@@ -149,3 +149,7 @@ biometric identity, or source separation for overlapping speech.
 
 > **Search may become smarter. The result should remain inspectable evidence, not an
 > uncited answer floating above the corpus.**
+
+## Future parallel matching and hubness
+
+See [resource coordination and bounded matching](resource-coordination.md#hubness-and-overlinking--candidate-policy-for-future-analysis) for the candidate execution foundation and evaluation plan. Current hybrid ranking is unchanged. Distinguish genuine topical centrality from ubiquitous terms and geometric nearest-neighbor hubness; any pruning or diversification must preserve exact evidence and be qualified against recall.

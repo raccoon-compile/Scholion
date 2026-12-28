@@ -40,6 +40,7 @@ Python-to-Rust paths rather than widening the general bridge.
 | [Verified native playback](../native-playback.md) | How does exact-generation evidence become a local media capability without exposing paths to React? |
 | [Storage and lifecycle controls](../storage-lifecycle.md) | How does the desktop expose plan-bound custody and retention without giving React filesystem authority? |
 | [Adaptive heterogeneous execution](adaptive-heterogeneous-execution.md) | How does Scholion decide what this machine can safely run? |
+| [Resource coordination and bounded matching](resource-coordination.md) | How does the candidate share admission across participating processes and avoid overlinking future corpus candidates? |
 | [Media and timeline](media-and-timeline.md) | Which source/stream did we use, and what do timestamps mean? |
 | [Word-level timestamp alignment](word-alignment.md) | How do engine timings become source-relative evidence? |
 | [Local model management](model-management.md) | Which model revision is allowed to execute, and how did it get here? |
