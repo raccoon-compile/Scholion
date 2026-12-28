@@ -214,6 +214,9 @@ with c.reserve(request(1)):
             )
             with pytest.raises(ResourceBudgetUnavailable), c.reserve(request(1)):
                 pytest.fail("other process owns remaining capacity")
+            token, _, _, workers, cpu, memory = rows(p)[0]
+            with pytest.raises(ResourceCoordinationError, match="invalid"):
+                c.check(ResourceGrant(token, workers, cpu, memory))
             process.stdin.write("exit\n")
             process.stdin.flush()
             assert process.wait(timeout=5) == 0
@@ -507,4 +510,75 @@ def test_matching_partition_limit_accepts_exact_bound_and_refuses_misreported_se
     with pytest.raises(ValueError, match="Too many matching partitions"):
         executor.run(data, lambda item: item, request=request())
     assert data.iterations == 4
+    assert rows(c.database_path) == []
+
+
+def test_locked_ledger_uses_bounded_busy_timeout_and_never_runs_unadmitted_work(
+    tmp_path, monkeypatch
+):
+    c = coordinator(tmp_path / "coord.db", cpu=1)
+    executor = OrderedMatchingExecutor(c)
+    seen = []
+    connect = sqlite3.connect
+
+    def connect_without_wait(*args, **kwargs):
+        conn = connect(*args, **kwargs)
+        assert conn.execute("PRAGMA busy_timeout").fetchone() == (2000,)
+        # Exercise real SQLite contention without waiting for the full timeout
+        # on every mutation trial. The configured timeout was checked above.
+        conn.execute("PRAGMA busy_timeout = 0")
+        return conn
+
+    def match(item):
+        seen.append(item)
+        return item
+
+    with closing(connect(c.database_path)) as blocker, blocker:
+        blocker.execute("BEGIN IMMEDIATE")
+        with monkeypatch.context() as patch:
+            patch.setattr(sqlite3, "connect", connect_without_wait)
+            with pytest.raises(
+                ResourceCoordinationError, match="no uncoordinated fallback"
+            ):
+                executor.run([1], match, request=request(1))
+    assert seen == []
+    assert rows(c.database_path) == []
+    assert executor.run([1], match, request=request(1)) == (1,)
+    assert seen == [1]
+    assert rows(c.database_path) == []
+
+
+def test_pressure_recheck_counts_other_leases_and_recovers_on_release(tmp_path):
+    path = tmp_path / "coord.db"
+    a, b = (coordinator(path, cpu=2, memory=400) for _ in range(2))
+    with a.reserve(request(1)) as first:
+        with b.reserve(request(1)):
+            a.check(first)
+            a.inspector.inspect = lambda: resources(cpus=1, memory=400)
+            with pytest.raises(ResourceBudgetUnavailable, match="decreased"):
+                a.check(first)
+            a.inspector.inspect = lambda: resources(cpus=2, memory=399)
+            with pytest.raises(ResourceBudgetUnavailable, match="decreased"):
+                a.check(first)
+        # A surviving, genuine reservation can continue once the competing
+        # reservation is released and the aggregate estimates fit again.
+        a.check(first)
+    assert rows(path) == []
+
+
+def test_cancelled_final_wave_does_not_start_another_resource_probe(tmp_path):
+    c = coordinator(tmp_path / "coord.db", cpu=1)
+    executor = OrderedMatchingExecutor(c)
+    cancel = Event()
+
+    def unexpected_probe():
+        pytest.fail("cancelled work must not start another resource probe")
+
+    def match(item):
+        c.inspector.inspect = unexpected_probe
+        cancel.set()
+        return item
+
+    with pytest.raises(MatchingCancelled):
+        executor.run([1], match, request=request(1), cancel=cancel)
     assert rows(c.database_path) == []
