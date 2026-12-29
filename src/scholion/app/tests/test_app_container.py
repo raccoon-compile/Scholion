@@ -118,3 +118,31 @@ def test_container_composes_per_execution_audio_segmentation_and_engine_services
     assert first.workspace_service is container.workspace_service()
     assert first.file_manager is container.file_manager()
     assert first.logger is container.logger()
+
+
+def test_research_diagnostics_never_invoke_processing_probes(monkeypatch):
+    container = AppContainer()
+
+    def unexpected():
+        pytest.fail("research must not invoke processing probes")
+
+    monkeypatch.setattr(
+        "scholion.core.health_probes.FfmpegProbe.check", lambda self: unexpected()
+    )
+    monkeypatch.setattr(
+        "scholion.core.health_probes.TranscriptionRuntimeProbe.check",
+        lambda self: unexpected(),
+    )
+    research = container.research_health_check().run()
+    assert {check.check_id for check in research.checks} == {
+        "workspace",
+        "disk_space",
+        "system_resources",
+    }
+    assert {probe.check_id for probe in container.health_check().probes} == {
+        "workspace",
+        "disk_space",
+        "system_resources",
+        "ffmpeg",
+        "transcription_runtime",
+    }

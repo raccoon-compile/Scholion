@@ -12,7 +12,10 @@ Scholion is still pre-production. There is no public production installer yet, s
 |---|---|---|
 | inspect/click the frontend with fake local data | `cd frontend && npm ci && npm run dev:mock` | Python backend, Rust, FFmpeg, model |
 | run the native desktop window | bootstrap repository Python, follow desktop prerequisites, run `npm run tauri dev` | transcription model until processing media |
+| use the Python CLI for existing evidence, notes and notebooks | `python3.12 scripts/bootstrap_python.py --profile research` | ASR, model downloads, media tools, frontend tooling |
 | use the Python CLI / process recordings | `python3.12 scripts/bootstrap_python.py` | frontend tooling unless you want the GUI |
+
+See [research-only source setup](research-only-setup.md) for capability-aware diagnostics and switching profiles.
 
 The repository bootstrap installs Scholion's pinned `uv` into `.tools/uv` and uses it to create/synchronize `.venv`. A system-wide `uv` installation is not required. See **[Project-local developer toolchain](development/project-local-toolchain.md)** and **[Desktop source-build troubleshooting](development/troubleshooting.md)**.
 

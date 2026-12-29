@@ -5,6 +5,11 @@ from time import perf_counter
 from typing import Protocol
 
 
+class HealthScope(StrEnum):
+    RESEARCH = "research"
+    PROCESSING = "processing"
+
+
 class CheckStatus(StrEnum):
     PASS = "pass"  # noqa: S105 - health status, not a credential
     WARN = "warn"

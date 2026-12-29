@@ -6,11 +6,12 @@ from scholion.app.processing_center import ProcessingCenterService
 from scholion.benchmarking.runner import BenchmarkRunner
 from scholion.core.config import AppConfig
 from scholion.core.file_manager_facade import FileManagerFacade
-from scholion.core.health_check import HealthCheck
+from scholion.core.health_check import HealthCheck, HealthScope
 from scholion.core.health_probes import (
     DiskSpaceProbe,
     FfmpegProbe,
     SystemResourcesProbe,
+    TranscriptionRuntimeProbe,
     WorkspaceProbe,
 )
 from scholion.core.ilogger import ILogger
@@ -80,18 +81,27 @@ def _create_logger(config: AppConfig) -> ILogger:
 
 
 def _create_health_check(
-    config: AppConfig, runner_inspector: RunnerInspector
+    config: AppConfig,
+    runner_inspector: RunnerInspector,
+    scope: HealthScope = HealthScope.PROCESSING,
 ) -> HealthCheck:
+    common = (
+        WorkspaceProbe(config.STATE_DIR),
+        DiskSpaceProbe(
+            config.STATE_DIR,
+            config.MIN_FREE_DISK_BYTES,
+            config.WARN_FREE_DISK_BYTES,
+        ),
+        SystemResourcesProbe(runner_inspector),
+    )
+    if scope is HealthScope.RESEARCH:
+        return HealthCheck(common)
     return HealthCheck(
         (
-            WorkspaceProbe(config.STATE_DIR),
-            DiskSpaceProbe(
-                config.STATE_DIR,
-                config.MIN_FREE_DISK_BYTES,
-                config.WARN_FREE_DISK_BYTES,
-            ),
+            *common[:2],
             FfmpegProbe(config.FFMPEG_TIMEOUT_SECONDS),
-            SystemResourcesProbe(runner_inspector),
+            common[2],
+            TranscriptionRuntimeProbe(),
         )
     )
 
@@ -488,6 +498,13 @@ class AppContainer(containers.DeclarativeContainer):
     health_check = providers.Factory(
         _create_health_check, config=config, runner_inspector=runner_inspector
     )
+    research_health_check = providers.Factory(
+        _create_health_check,
+        config=config,
+        runner_inspector=runner_inspector,
+        scope=HealthScope.RESEARCH,
+    )
+
     processing_center = providers.Singleton(
         ProcessingCenterService,
         health_check=health_check,

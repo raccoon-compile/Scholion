@@ -9,6 +9,7 @@ from scholion.core.health_probes import (
     DiskSpaceProbe,
     FfmpegProbe,
     SystemResourcesProbe,
+    TranscriptionRuntimeProbe,
     WorkspaceProbe,
 )
 from scholion.runner.models import RunnerResources
@@ -157,3 +158,21 @@ def test_unknown_or_zero_resources_fail(cpus, available):
     )
     result = SystemResourcesProbe(SimpleNamespace(inspect=lambda: resources)).check()
     assert result.status is CheckStatus.FAIL
+
+
+@pytest.mark.parametrize(
+    "missing", [(), ("faster_whisper",), ("lingua",), ("faster_whisper", "lingua")]
+)
+def test_transcription_runtime_probe_checks_presence_without_import(
+    missing, monkeypatch
+):
+    monkeypatch.setattr(
+        "scholion.core.health_probes.find_spec",
+        lambda name: None if name in missing else object(),
+    )
+    result = TranscriptionRuntimeProbe().check()
+    assert result.required
+    assert result.status is (CheckStatus.FAIL if missing else CheckStatus.PASS)
+    if missing:
+        assert result.error_code == "transcription_runtime_missing"
+        assert result.details["missing"] == ",".join(missing)

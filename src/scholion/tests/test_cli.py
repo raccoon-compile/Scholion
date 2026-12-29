@@ -87,6 +87,7 @@ class FakeContainer:
         service = Mock()
         service.run.return_value = health_report
         self.health_check = Provider(service)
+        self.research_health_check = Provider(service)
         workspace_service = Mock()
         workspace_service.initialize.return_value = WorkspacePaths(
             state_dir=Path("state"),
@@ -491,3 +492,15 @@ def test_transcribe_internal_failure_hides_private_detail():
     assert result.exit_code == 3
     assert "RuntimeError" in result.stderr
     assert "private participant path" not in result.output
+
+
+def test_doctor_research_scope_uses_research_provider_only():
+    container = FakeContainer(report(OverallStatus.HEALTHY))
+    container.health_check = Mock(
+        side_effect=AssertionError("processing doctor invoked")
+    )
+    with patch("scholion.cli.AppContainer", return_value=container):
+        result = runner.invoke(app, ["doctor", "--scope", "research", "--json"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["status"] == "healthy"
+    container.health_check.assert_not_called()
