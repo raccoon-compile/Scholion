@@ -112,3 +112,53 @@ def test_bounded_png_validation() -> None:
     ]:
         with pytest.raises(ValueError):
             visual.validate_png(corrupted)
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_probe_output_budget_rejects_even_fast_exit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stream: str
+) -> None:
+    import sys
+
+    monkeypatch.setattr(visual, "MAX_LOG_BYTES", 64)
+    output, log = tmp_path / "data", tmp_path / "log"
+    command = [sys.executable, "-c", f"import sys; sys.{stream}.write('x' * 65)"]
+    with (
+        output.open("xb") as stdout,
+        log.open("xb") as stderr,
+        pytest.raises(ValueError, match="budget"),
+    ):
+        visual._run_bounded(
+            command, output, log, stderr, stdout=stdout, timeout=5, max_bytes=64
+        )
+
+
+def test_probe_timeout_and_success(tmp_path: Path) -> None:
+    import sys
+
+    output, log = tmp_path / "data", tmp_path / "log"
+    with output.open("xb") as stdout, log.open("xb") as stderr:
+        visual._run_bounded(
+            [sys.executable, "-c", "print('{}')"],
+            output,
+            log,
+            stderr,
+            stdout=stdout,
+            timeout=5,
+            max_bytes=64,
+        )
+    assert output.read_bytes().strip() == b"{}"
+    with (
+        output.open("wb") as stdout,
+        log.open("wb") as stderr,
+        pytest.raises(ValueError, match="budget"),
+    ):
+        visual._run_bounded(
+            [sys.executable, "-c", "import time; time.sleep(10)"],
+            output,
+            log,
+            stderr,
+            stdout=stdout,
+            timeout=0.1,
+            max_bytes=64,
+        )

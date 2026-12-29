@@ -7,6 +7,7 @@ import math
 import re
 import struct
 import subprocess
+import tempfile
 import time
 import zlib
 from dataclasses import dataclass
@@ -64,10 +65,22 @@ def _run_metadata(source: Path) -> object:
         str(source),
     ]
     try:
-        result = subprocess.run(command, capture_output=True, check=True, timeout=15)  # noqa: S603
-        if len(result.stdout) > MAX_LOG_BYTES:
-            raise ValueError("metadata too large")
-        return json.loads(result.stdout)
+        # Redirect both streams to private temporary files. Monitor while the
+        # probe runs, and validate again after exit before reading any JSON.
+        with tempfile.TemporaryDirectory(prefix="scholion-visual-probe-") as folder:
+            output = Path(folder) / "metadata.json"
+            log = Path(folder) / "ffprobe.log"
+            with output.open("xb") as stdout, log.open("xb") as stderr:
+                _run_bounded(
+                    command,
+                    output,
+                    log,
+                    stderr,
+                    stdout=stdout,
+                    timeout=15,
+                    max_bytes=MAX_LOG_BYTES,
+                )
+            return json.loads(output.read_bytes())
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         raise UnsupportedMediaError(
             "Video track timing could not be verified", cause=exc
@@ -217,18 +230,29 @@ def decode_samples(
         ) from exc
 
 
-def _run_bounded(command: list[str], raw: Path, log: Path, stderr: BinaryIO) -> None:
-    deadline = time.monotonic() + _TIMEOUT
+def _run_bounded(
+    command: list[str],
+    raw: Path,
+    log: Path,
+    stderr: BinaryIO,
+    *,
+    stdout: BinaryIO | int = subprocess.DEVNULL,
+    timeout: float = _TIMEOUT,
+    max_bytes: int = MAX_SAMPLES * FRAME_BYTES,
+) -> None:
+    deadline = time.monotonic() + timeout
+
+    def over_budget() -> bool:
+        return log.stat().st_size > MAX_LOG_BYTES or (
+            raw.exists() and raw.stat().st_size > max_bytes
+        )
+
     with subprocess.Popen(  # noqa: S603
-        command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr
+        command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr
     ) as child:
         try:
             while child.poll() is None:
-                if (
-                    time.monotonic() >= deadline
-                    or log.stat().st_size > MAX_LOG_BYTES
-                    or (raw.exists() and raw.stat().st_size > MAX_SAMPLES * FRAME_BYTES)
-                ):
+                if time.monotonic() >= deadline or over_budget():
                     raise ValueError(
                         "Video decoding exceeded its time or storage budget"
                     )
@@ -236,8 +260,10 @@ def _run_bounded(command: list[str], raw: Path, log: Path, stderr: BinaryIO) -> 
                     child.wait(timeout=0.1)
                 except subprocess.TimeoutExpired:
                     continue
+            if over_budget():
+                raise ValueError("Video subprocess exceeded its storage budget")
             if child.returncode != 0:
-                raise ValueError("Video decoding did not complete")
+                raise ValueError("Video subprocess did not complete")
         finally:
             if child.poll() is None:
                 child.kill()
