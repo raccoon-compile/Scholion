@@ -18,6 +18,7 @@ from scholion.library.service import (
     SourceIntegrity,
     TranscriptLibraryService,
 )
+from scholion.library.visual_evidence import visual_cache_path
 from scholion.library.workspace_metadata import WorkspaceMetadataStore
 from scholion.workspace.lifecycle import (
     JobLifecycleRecord,
@@ -468,6 +469,18 @@ class LibraryCustodyService:
                         description=f"delete regenerable {suffix} publication export",
                     )
                 )
+        cache = visual_cache_path(
+            self.paths.cache_dir, document.document_id, self._canonical_digest(document)
+        )
+        if self.file_manager.file_exists(cache):
+            actions.append(
+                DeletionAction(
+                    target=DeletionTarget.DERIVED_ARTIFACT,
+                    object_id="visual-context",
+                    path=str(cache),
+                    description="delete regenerable sampled video context for this transcript generation",
+                )
+            )
         return tuple(actions)
 
     def _execution_action(self, document_id: str) -> DeletionAction | None:

@@ -601,3 +601,26 @@ def test_retention_policy_and_value_objects_reject_invalid_state() -> None:
             (),
             "token",
         )
+
+
+def test_derived_scope_removes_only_selected_visual_generation(tmp_path: Path) -> None:
+    from scholion.library.visual_evidence import visual_cache_path
+
+    service, _, _, _, document, canonical, source, _ = _service(tmp_path)
+    sha = document.canonical_sha256
+    assert sha is not None
+    current = visual_cache_path(service.paths.cache_dir, document.document_id, sha)
+    prior = visual_cache_path(service.paths.cache_dir, document.document_id, "e" * 64)
+    current.parent.mkdir(parents=True, exist_ok=True)
+    current.write_bytes(b"derived current")
+    prior.write_bytes(b"derived earlier")
+    scope = (DeletionScope.DERIVED_ARTIFACTS,)
+    plan = service.plan_deletion(document.document_id, scope)
+    assert [(action.target, action.object_id) for action in plan.actions] == [
+        (DeletionTarget.DERIVED_ARTIFACT, "visual-context")
+    ]
+    service.execute_deletion(
+        document.document_id, scope, confirmation_token=plan.confirmation_token
+    )
+    assert not current.exists()
+    assert prior.is_file() and canonical.is_file() and source.is_file()

@@ -37,6 +37,7 @@ from scholion.library.speaker_presentation import SpeakerPresentationService
 from scholion.library.sqlite_notebook_state import SqliteNotebookStateStore
 from scholion.library.sqlite_research_state import SqliteResearchStateStore
 from scholion.library.transcript_tools import TranscriptToolsService
+from scholion.library.visual_evidence import VisualEvidenceService
 from scholion.library.workspace_metadata import SqliteWorkspaceMetadataStore
 from scholion.media.probe import FfprobeMediaProbe
 from scholion.media.selection import AudioStreamSelector
@@ -317,6 +318,12 @@ class AppContainer(containers.DeclarativeContainer):
         index=transcript_index,
         file_manager=file_manager,
         media_probe=media_probe,
+    )
+    visual_evidence = providers.Singleton(
+        VisualEvidenceService,
+        playback=playback_authorization,
+        paths=workspace_paths,
+        file_manager=file_manager,
     )
     speaker_label_store = providers.Singleton(
         _create_speaker_label_store,

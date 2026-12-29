@@ -25,6 +25,7 @@ from scholion.desktop.notebook_bridge import dispatch_notebook
 from scholion.desktop.processing_bridge import dispatch_processing
 from scholion.desktop.research_anchor_bridge import dispatch_research_anchor
 from scholion.desktop.research_search_bridge import dispatch_research_search
+from scholion.desktop.visual_bridge import dispatch_visual
 from scholion.library.errors import ResearchStateError
 from scholion.library.locations import (
     LibraryLocationKind,
@@ -40,6 +41,7 @@ from scholion.library.research_workspace import (
     ResearchWorkspaceService,
     WorkspaceDiscoveryResponse,
 )
+from scholion.library.visual_evidence import VisualEvidenceService
 
 _DESKTOP_RESEARCH_LIST_LIMIT = 200
 
@@ -53,6 +55,7 @@ class DesktopServices:
     research_search: ResearchSearchControlService
     processing: ProcessingCenterService
     notebook_factory: Callable[[], NotebookService] | None = None
+    visual_factory: Callable[[], VisualEvidenceService] | None = None
 
 
 class _DesktopRequest(BaseModel):
@@ -74,6 +77,7 @@ class _DesktopRequest(BaseModel):
         "workspace.research.note.evidence",
         "workspace.research.note.anchor.review",
         "workspace.research.note.anchor.reanchor",
+        "workspace.research.visual.at",
         "workspace.research.notebook.list",
         "workspace.research.notebook.create",
         "workspace.research.notebook.read",
@@ -443,6 +447,10 @@ def _dispatch_control_plane(
         return dispatch_notebook(
             request.method, request.params, services.notebook_factory()
         )
+    if request.method == "workspace.research.visual.at":
+        if services.visual_factory is None:
+            raise ResearchStateError("Visual evidence workspace is unavailable")
+        return dispatch_visual(request.params, services.visual_factory())
     if request.method.startswith("workspace.research.note."):
         return _dispatch_research_note(request, services.workspace)
     raise ValueError("Unsupported desktop control-plane method")
@@ -551,6 +559,7 @@ def _handle_with_application_services(payload: object) -> dict[str, object]:
         research_search=container.research_search_control(),
         processing=container.processing_center(),
         notebook_factory=container.notebook_service,
+        visual_factory=container.visual_evidence,
     )
     return handle_request(payload, services)
 

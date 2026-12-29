@@ -41,6 +41,7 @@ Scholion is pre-production, but the backend and desktop cover a coherent path fr
 | Transcript output | canonical JSON plus deterministic TXT, SRT, WebVTT publication views |
 | Search | private BM25 lexical retrieval, optional semantic retrieval, hybrid reciprocal-rank fusion |
 | Evidence navigation | canonical-hash verification, aligned highlights, bounded context, speaker presentation, source seek coordinates |
+| Sampled video context | explicit local thumbnail extraction and current-generation evidence-reader lookup; bounded, rebuildable private cache ([guide](docs/visual-evidence.md)) |
 | Verified playback | exact-generation/source re-verification, opaque Tauri media sessions, bounded native range streaming, current/older evidence coordinates; multi-track sources currently fail closed for playback |
 | Research workspace | authoritative SQLite notes/tags/collections, rebuildable DuckDB projection, desktop browse/create/edit/delete/filter/anchor maintenance |
 | Research notebooks | merged #308 first slice: standalone text, immutable revisions, references captured from verified evidence notes, verification and plain-text export ([guide](docs/research-notebooks.md)); not released or fully qualified |

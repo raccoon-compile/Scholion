@@ -14,6 +14,7 @@ from scholion.app.app_container import AppContainer
 from scholion.cli_discovery import register_discovery_command
 from scholion.cli_research import register_research_commands
 from scholion.cli_speakers import register_speaker_commands
+from scholion.cli_visual import register_visual_commands
 from scholion.core.errors import ScholionError
 from scholion.library.evidence import (
     EvidenceContextSegment,
@@ -737,5 +738,6 @@ def register_library_commands(
     library_app.add_typer(embeddings_app, name="embeddings")
     register_discovery_command(library_app, container_factory)
     register_speaker_commands(library_app, container_factory)
+    register_visual_commands(library_app, container_factory)
     register_research_commands(library_app, container_factory)
     app.add_typer(library_app, name="library")

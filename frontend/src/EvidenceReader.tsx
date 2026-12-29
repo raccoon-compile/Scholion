@@ -8,6 +8,7 @@ import type {
 } from "./api/desktop";
 import { InfoPopover } from "./components/InfoPopover";
 import { EvidencePlayback } from "./EvidencePlayback";
+import { VisualEvidencePanel } from "./VisualEvidencePanel";
 import { formatEvidenceTime } from "./format";
 import { usePlaybackClient } from "./PlaybackContext";
 import "./evidence-reader.css";
@@ -243,6 +244,15 @@ export function EvidenceReader({
         cursorSeconds={cursorSeconds}
         onPositionChange={setCursorSeconds}
       />
+
+      {generationState === "current" && (
+        <VisualEvidencePanel
+          key={`${evidence.document_id}:${evidence.canonical_sha256}`}
+          documentId={evidence.document_id}
+          canonicalSha256={evidence.canonical_sha256}
+          seconds={cursorSeconds}
+        />
+      )}
 
       <footer className="evidence-seek" data-seek-seconds={evidence.seek_seconds}>
         <div>

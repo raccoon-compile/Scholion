@@ -36,6 +36,8 @@ Scholion stores application state locally. Depending on the features a user choo
 - application preferences; and
 - local release/update trust state.
 
+Explicit sampled video context can include sensitive slides, faces or other visual material. It stays in a private rebuildable cache, is not generated automatically, and can be cleared independently or through the selected generation’s derived-artifact deletion plan. Earlier generation caches remain until explicitly cleared. See [sampled visual context](docs/visual-evidence.md).
+
 Canonical transcript evidence and human-authored research are treated as durable user-owned data. Search indexes, derived exports, caches, and other rebuildable projections are treated separately so they can be recreated without becoming the only copy of unique evidence or research.
 
 Scholion does not upload this local corpus to the project maintainers.

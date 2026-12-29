@@ -298,3 +298,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+.visual-evidence-panel {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.visual-evidence-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.visual-evidence-panel figure {
+  margin: 0.75rem 0 0;
+}
+.visual-evidence-panel img {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+.visual-evidence-panel figcaption {
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
