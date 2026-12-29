@@ -16,7 +16,7 @@ from scholion.cli_models import register_model_commands
 from scholion.cli_progress import RichTranscriptionProgress
 from scholion.core.config import AppConfig
 from scholion.core.errors import ScholionError
-from scholion.core.health_check import HealthReport
+from scholion.core.health_check import HealthReport, HealthScope
 from scholion.core.measurements import ExecutionObserver
 from scholion.media.models import StreamKind
 from scholion.runner.models import ExecutionPolicy, ProcessingProfile, RunnerResources
@@ -302,6 +302,10 @@ def doctor(
             "--workspace", file_okay=False, help="Private state directory to diagnose."
         ),
     ] = None,
+    scope: Annotated[
+        HealthScope,
+        typer.Option(help="Diagnose research or recording processing prerequisites."),
+    ] = HealthScope.PROCESSING,
     json_output: Annotated[
         bool, typer.Option("--json", help="Emit a machine-readable health report.")
     ] = False,
@@ -310,7 +314,7 @@ def doctor(
         typer.Option("--strict", help="Treat warnings as a failed diagnostic."),
     ] = False,
 ) -> None:
-    """Check local state, disk, FFmpeg, and system resources."""
+    """Check local research or recording-processing prerequisites."""
     try:
         container = _container(context)
         if workspace is not None:
@@ -318,7 +322,11 @@ def doctor(
             container.config.override(
                 current.model_copy(update={"STATE_DIR": workspace})
             )
-        report = container.health_check().run()
+        report = (
+            container.research_health_check()
+            if scope is HealthScope.RESEARCH
+            else container.health_check()
+        ).run()
     except ScholionError as exc:
         typer.echo(exc.public_message, err=True)
         raise typer.Exit(code=exc.exit_code) from None

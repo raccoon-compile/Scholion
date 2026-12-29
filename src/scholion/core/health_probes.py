@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from importlib.util import find_spec
 from pathlib import Path
 
 from scholion.core.health_check import CheckResult, CheckStatus, DetailValue
@@ -209,4 +210,31 @@ class SystemResourcesProbe:
                 "memory_total_bytes": resources.memory_total_bytes,
                 "constraints": ",".join(resources.constraints),
             },
+        )
+
+
+class TranscriptionRuntimeProbe:
+    """Report installed runtime prerequisites without loading models or native engines."""
+
+    check_id = "transcription_runtime"
+    required = True
+
+    def check(self) -> CheckResult:
+        missing = tuple(
+            name for name in ("faster_whisper", "lingua") if find_spec(name) is None
+        )
+        if missing:
+            return CheckResult(
+                self.check_id,
+                CheckStatus.FAIL,
+                "Transcription packages are missing; enable the processing profile",
+                self.required,
+                error_code="transcription_runtime_missing",
+                details={"missing": ",".join(missing)},
+            )
+        return CheckResult(
+            self.check_id,
+            CheckStatus.PASS,
+            "Transcription package modules are present (not inference qualification)",
+            self.required,
         )
