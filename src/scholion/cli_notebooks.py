@@ -16,6 +16,7 @@ from scholion.library.notebook_presentation import (
     summary_dict,
 )
 from scholion.library.notebook_service import NotebookService
+from scholion.library.notebook_templates import template_body, template_catalog
 
 
 class NotebookCommands:
@@ -43,8 +44,18 @@ class NotebookCommands:
         context: typer.Context,
         title: str,
         body: Annotated[str, typer.Option()] = "",
+        template: Annotated[str | None, typer.Option()] = None,
     ) -> None:
-        self.run(lambda: notebook_dict(self.service(context).create(title, body)))
+        def operation() -> dict[str, object]:
+            if template is not None and body:
+                raise ValueError("Use either --template or --body, not both")
+            initial_body = template_body(template) if template is not None else body
+            return notebook_dict(self.service(context).create(title, initial_body))
+
+        self.run(operation)
+
+    def templates(self) -> None:
+        self.run(template_catalog)
 
     def list_notebooks(
         self, context: typer.Context, limit: Annotated[int, typer.Option()] = 50
@@ -143,6 +154,7 @@ def register_notebook_commands(
     library_app.add_typer(app, name="notebooks")
     commands = NotebookCommands(factory)
     app.command("create")(commands.create)
+    app.command("templates")(commands.templates)
     app.command("list")(commands.list_notebooks)
     app.command("read")(commands.read)
     app.command("history")(commands.history)

@@ -23,6 +23,7 @@ test("notebooks preserve drafts and historical evidence revisions across desktop
           const head = revisions.at(-1);
           let result: unknown;
           switch (action) {
+            case "templates": result = [{ template_id: "field-diary", title: "Field diary", description: "Record observations.", body: "# Observations\n" }]; break;
             case "list": result = head ? [head] : []; break;
             case "history": result = [...revisions].reverse(); break;
             case "read": result = params.revision ? revisions[Number(params.revision) - 1] : head; break;
@@ -59,10 +60,17 @@ test("notebooks preserve drafts and historical evidence revisions across desktop
   const panel = page.getByRole("region", { name: "Research notebooks" });
   await panel.getByRole("button", { name: "Open notebooks" }).click();
   await panel.getByLabel("Title", { exact: true }).fill("Journal");
+  await panel.getByLabel("Notebook template").selectOption("field-diary");
+  await panel.getByRole("button", { name: "Use template" }).click();
+  await expect(panel.getByLabel("Notebook text")).toHaveValue("# Observations\n");
+  await expect(panel.getByRole("button", { name: "Use template" })).toBeDisabled();
+  await expect(panel.getByLabel("Notebook template")).toBeDisabled();
   await panel.getByLabel("Notebook text").fill("Initial observation");
+  await expect(panel.getByRole("button", { name: "Use template" })).toBeDisabled();
   await expect(panel.getByRole("button", { name: "New notebook" })).toBeDisabled();
   await panel.getByRole("button", { name: "Save revision" }).click();
   await expect(panel.getByRole("button", { name: "Journal · revision 1" })).toBeVisible();
+  await expect(panel.getByLabel("Notebook template")).toHaveCount(0);
   await panel.getByLabel("Notebook text").fill("Revised observation");
   await expect(panel.getByRole("button", { name: "Prepare text export" })).toBeDisabled();
   await panel.getByRole("button", { name: "Save revision" }).click();

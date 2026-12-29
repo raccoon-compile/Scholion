@@ -7,6 +7,7 @@ only_files = [
     "src/scholion/library/notebook_contracts.py",
     "src/scholion/library/sqlite_notebook_state.py",
     "src/scholion/library/notebook_service.py",
+    "src/scholion/library/notebook_templates.py",
     "src/scholion/library/notebook_presentation.py",
     "src/scholion/desktop/notebook_bridge.py",
 ]

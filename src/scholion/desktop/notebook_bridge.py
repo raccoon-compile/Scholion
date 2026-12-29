@@ -11,6 +11,7 @@ from scholion.library.notebook_presentation import (
     summary_dict,
 )
 from scholion.library.notebook_service import NotebookService
+from scholion.library.notebook_templates import template_catalog
 
 
 class _Params(BaseModel):
@@ -54,6 +55,9 @@ class _Verify(_Read):
 def dispatch_notebook(
     method: str, params: dict[str, object], service: NotebookService
 ) -> object:
+    if method == "workspace.research.notebook.templates":
+        _Params.model_validate(params)
+        return template_catalog()
     if method == "workspace.research.notebook.list":
         return [
             summary_dict(item)

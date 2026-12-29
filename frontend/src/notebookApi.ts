@@ -1,5 +1,12 @@
 import { invokeNativeProtocol } from "./api/nativeProtocol";
 
+export interface NotebookTemplate {
+  template_id: string;
+  title: string;
+  description: string;
+  body: string;
+}
+
 export interface NotebookSummary {
   notebook_id: string;
   revision: number;
@@ -29,7 +36,7 @@ export type VerificationStatus =
   | "unavailable_or_invalid";
 
 export function notebookRequest<T>(
-  action: "list" | "create" | "read" | "history" | "save" | "cite" | "verify" | "export",
+  action: "templates" | "list" | "create" | "read" | "history" | "save" | "cite" | "verify" | "export",
   params: Record<string, unknown> = {},
 ): Promise<T> {
   return invokeNativeProtocol<T>(

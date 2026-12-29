@@ -7,7 +7,7 @@ A notebook is a private place to write observations, field notes, questions, jou
 ## Write and revise
 
 1. In a desktop source build containing the notebook slice, open **Research → Research notebooks → Open notebooks**.
-2. Select **New notebook**, enter a title and freeform text, and select **Save revision**.
+2. Select **New notebook**. Optionally select a built-in notebook template and choose **Use template** while the body is empty. Templates (field diary, reflexive journal, method memo, lecture notes, literature notes, essay outline) insert editable plain text; they never overwrite existing writing. Enter a title, edit the text and select **Save revision**. The saved text is owned by the notebook, not tied to the template.
 3. Reopen a notebook and save more revisions as your writing develops. Prior revisions are read-only; selecting another notebook or revision requires saving or explicitly discarding pending edits.
 4. When the source evidence matters, first create an evidence note from the verified Evidence reader. In the current notebook, select that note and choose **Attach verified evidence**. This creates another immutable revision.
 
@@ -37,7 +37,10 @@ The equivalent local commands return JSON except for the text export. Start with
 
 ```bash
 scholion library notebooks --help
-scholion library notebooks create "Field diary" --body "First observation"
+scholion library notebooks templates
+scholion library notebooks create "Field diary" --template field-diary
+# Or begin without a template:
+scholion library notebooks create "Observation" --body "First observation"
 scholion library notebooks list
 scholion library notebooks read NOTEBOOK_ID
 scholion library notebooks save NOTEBOOK_ID --expected-revision 1 \
@@ -52,7 +55,7 @@ For attaching verified evidence, obtain a real note ID and its observed update t
 ## Current boundaries
 
 - Plain-text editing; 200 characters per title, 16,000 per body, 50,000 per captured reference and at most 100 references per notebook. The desktop shows the latest 50 notebooks/revisions; CLI list/history support a limit up to 200 and known historical revisions can be read directly.
-- No notebook deletion, reference removal, rich text, formal citation styles, tags/collections on notebooks, corpus search of notebook prose or template system yet.
+- No notebook deletion, reference removal, rich text, formal citation styles, tags/collections on notebooks, corpus search of notebook prose or custom template management yet.
 - Notebook records are local SQLite authority, not browser state or the DuckDB note projection. Canonical deletion may leave a historical reference unavailable; existing note deletion and retention plans do not erase notebook snapshots. Do not use these as a complete notebook data-removal mechanism.
 - Backup and portable restore are tracked separately in #307. A plain-text export cannot recover immutable revision history.
 
