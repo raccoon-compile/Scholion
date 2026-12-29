@@ -6,12 +6,15 @@ import {
   notebookRequest,
   type NotebookRevision,
   type NotebookSummary,
+  type NotebookTemplate,
   type VerificationStatus,
 } from "./notebookApi";
 import "./notebook.css";
 
 export function NotebookPanel({ client }: { client: DesktopClient }) {
   const [opened, setOpened] = useState(false);
+  const [templates, setTemplates] = useState<NotebookTemplate[]>([]);
+  const [templateId, setTemplateId] = useState("");
   const [items, setItems] = useState<NotebookSummary[]>([]);
   const [history, setHistory] = useState<NotebookSummary[]>([]);
   const [notes, setNotes] = useState<ResearchNoteResult[]>([]);
@@ -24,10 +27,12 @@ export function NotebookPanel({ client }: { client: DesktopClient }) {
   const [exported, setExported] = useState<string | null>(null);
   const [verified, setVerified] = useState<Record<string, VerificationStatus>>({});
   const dirty = title !== (selected?.title ?? "") || body !== (selected?.body ?? "");
+  const template = templates.find((item) => item.template_id === templateId);
   const historical = selected !== null && selected.revision !== history[0]?.revision;
 
   function show(revision: NotebookRevision | null, revisions: NotebookSummary[]) {
     setSelected(revision);
+    setTemplateId("");
     setHistory(revisions);
     setTitle(revision?.title ?? "");
     setBody(revision?.body ?? "");
@@ -48,11 +53,13 @@ export function NotebookPanel({ client }: { client: DesktopClient }) {
   }
 
   async function refresh() {
-    const [list, overview] = await Promise.all([
+    const [list, overview, catalog] = await Promise.all([
       notebookRequest<NotebookSummary[]>("list"),
       client.researchOverview(),
+      notebookRequest<NotebookTemplate[]>("templates"),
     ]);
     setItems(list);
+    setTemplates(catalog);
     setNotes(overview.notes);
     setOpened(true);
   }
@@ -116,6 +123,21 @@ export function NotebookPanel({ client }: { client: DesktopClient }) {
                 {history.map((item) => <option key={item.revision} value={item.revision}>Revision {item.revision} — {item.saved_at}</option>)}
               </select>
               {historical && <p role="status">Historical revision — read only.</p>}
+            </div>
+          )}
+          {!selected && (
+            <div>
+              <label htmlFor="notebook-template">Notebook template</label>
+              <select id="notebook-template" value={templateId} disabled={busy || body !== ""}
+                onChange={(event) => setTemplateId(event.target.value)}>
+                <option value="">Blank notebook</option>
+                {templates.map((item) => <option key={item.template_id} value={item.template_id}>{item.title}</option>)}
+              </select>
+              {template && <p>{template.description}</p>}
+              <button type="button" disabled={busy || !template || body !== ""} onClick={() => {
+                if (template && body === "") setBody(template.body);
+              }}>Use template</button>
+              {body !== "" && <p>Templates can only be applied to an empty notebook body.</p>}
             </div>
           )}
           <label htmlFor="notebook-title">Title</label>

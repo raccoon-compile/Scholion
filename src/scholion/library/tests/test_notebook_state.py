@@ -330,6 +330,15 @@ def test_adapter_round_trip_and_strict_protocol(tmp_path: Path) -> None:
         assert response["ok"], response
         return response["result"]
 
+    catalog = request("templates", {})
+    assert len(catalog) == 6
+    assert catalog[0]["template_id"] == "field-diary"
+    assert "# Observations" in catalog[0]["body"]
+    assert request("list", {}) == []
+    with pytest.raises(ValidationError):
+        dispatch_notebook(
+            "workspace.research.notebook.templates", {"path": "/private"}, service
+        )
     created = request("create", {"title": "Journal", "body": "Observation"})
     identifier = created["notebook_id"]
     identity = {"notebook_id": identifier}
@@ -392,7 +401,20 @@ def test_cli_round_trip(tmp_path: Path) -> None:
         assert result.exit_code == 0, (result.output, result.exception)
         return result.stdout
 
-    created = json.loads(run("create", "Journal", "--body", "Observation"))
+    catalog = json.loads(run("templates"))
+    assert len(catalog) == 6
+    assert json.loads(run("list")) == []
+    for args in (
+        ("create", "Invalid", "--template", "../field-diary"),
+        ("create", "Invalid", "--template", "field-diary", "--body", "my text"),
+    ):
+        invalid = runner.invoke(app, ["library", "notebooks", *args])
+        assert invalid.exit_code != 0
+    assert json.loads(run("list")) == []
+    created = json.loads(run("create", "Journal", "--template", "field-diary"))
+    assert created["body"] == catalog[0]["body"]
+    assert created["references"] == []
+    assert "template_id" not in created
     identifier = created["notebook_id"]
     assert json.loads(run("list"))[0]["notebook_id"] == identifier
     assert json.loads(run("read", identifier)) == created
@@ -410,6 +432,7 @@ def test_cli_round_trip(tmp_path: Path) -> None:
         )
     )
     assert revised["revision"] == 2
+    assert json.loads(run("read", identifier, "--revision", "1")) == created
     cited = json.loads(
         run(
             "cite-note",
@@ -605,3 +628,26 @@ def test_desktop_response_wire_shape_and_params(tmp_path: Path) -> None:
         "segment_text": "text",
     }
     assert type(result["segment_ids"]) is list
+
+
+def test_builtin_templates_are_plain_text_and_independent_copies() -> None:
+    from scholion.library.notebook_contracts import MAX_BODY
+    from scholion.library.notebook_templates import template_body, template_catalog
+
+    catalog = template_catalog()
+    assert {item["template_id"] for item in catalog} == {
+        "field-diary",
+        "reflexive-journal",
+        "method-memo",
+        "lecture-notes",
+        "literature-notes",
+        "essay-outline",
+    }
+    for item in catalog:
+        assert item["description"] and item["title"]
+        assert 0 < len(item["body"]) <= MAX_BODY
+        assert template_body(item["template_id"]) == item["body"]
+    catalog[0]["body"] = "changed client copy"
+    assert template_catalog()[0]["body"] != catalog[0]["body"]
+    with pytest.raises(ValueError, match="Unknown notebook template"):
+        template_body("")

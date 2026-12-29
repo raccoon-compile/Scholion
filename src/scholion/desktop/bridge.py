@@ -75,6 +75,7 @@ class _DesktopRequest(BaseModel):
         "workspace.research.note.anchor.review",
         "workspace.research.note.anchor.reanchor",
         "workspace.research.notebook.list",
+        "workspace.research.notebook.templates",
         "workspace.research.notebook.create",
         "workspace.research.notebook.read",
         "workspace.research.notebook.history",

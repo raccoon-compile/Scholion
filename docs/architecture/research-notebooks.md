@@ -18,6 +18,8 @@ Text fallback: the desktop/CLI sends bounded document and revision intent to Not
 
 ## Use
 
+Built-in templates are a stateless catalog of editable plain-text starters. The desktop may insert one only while a new draft body is empty; the CLI selects a starter by a closed template ID. Neither stores a template ID, changes notebook tables, nor changes evidence references or export formats.
+
 In Research → Research notebooks, open notebooks, create a title and text, save a revision, select an existing evidence note to attach, and verify the reference. Browse prior revisions read-only. The text export can be copied manually. The CLI supports equivalent operations under `scholion library notebooks --help`; `export-text NOTEBOOK_ID --revision N` may be redirected to a file.
 
 For this slice, the body limit is 16,000 characters (including headroom for worst-case JSON escapes under the desktop's 128 KiB request limit), title 200, reference text 50,000, and at most 100 evidence references per notebook. Desktop list and history show the newest 50 items; CLI accepts a limit up to 200. Historical revisions remain addressable individually by CLI. No network, external models, plugin runtime, or extra database service is required.
@@ -32,6 +34,6 @@ Notebook Mutation Qualification uses the existing locked Poodle engine and the r
 
 ## Explicitly deferred
 
-- Notebook reference removal, notebook deletion, revision diff/restore, rich editing, templates and formal citation styles.
+- Notebook reference removal, notebook deletion, revision diff/restore, rich editing, custom template management and formal citation styles.
 - Direct navigation/playback from notebook references, source selection without an existing note, and retention/custody plan integration. An explicit canonical deletion can render a notebook reference unavailable; the saved quote is durable private research and is not silently deleted by the note deletion flow. This retention interaction requires explicit review before promoting notebooks as generally available.
 - Portable backup/import (#307), plugin integrations, pagination and large-document support. A text export does not address those requirements.
